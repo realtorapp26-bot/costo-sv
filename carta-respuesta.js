@@ -982,8 +982,9 @@
     }
   }
 
-  // ---------- borradores (lectura pública, sin login -- los crea Walter
-  // desde el panel; esta página solo lee para precargar) ----------
+  // ---------- borradores (los crea Walter desde el panel; esta página
+  // solo lee para precargar). La lectura YA NO es pública: hace falta la
+  // sesión del panel -- ver cargarBorradores() acá abajo ----------
   function aplicarBorrador(campos) {
     if (campos.payment_method) paymentMethod.value = campos.payment_method;
     paymentDetails.value = campos.payment_details || '';
@@ -991,11 +992,33 @@
     el('additional_terms').value = campos.additional_terms || '';
     additionalNotes.value = campos.notas_adicionales || '';
   }
+  // La sesión del panel, igual que en carta-oferta.js. El desplegable de
+  // borradores lo usa SOLO el agente: antes se leía con la clave pública, o
+  // sea que cualquiera podía listar las formas de pago y los términos
+  // guardados sin tener sesión. (La tabla está vacía hoy, por eso la
+  // auditoría del 2026-11-17 no lo vio: devolvía 0 filas por estar vacía,
+  // no por estar cerrada.)
+  function tokenDelPanel() {
+    try {
+      var s = JSON.parse(sessionStorage.getItem('costosv_admin_session'));
+      if (s && s.access_token && Date.now() < s.expires_at) return s.access_token;
+    } catch (e) { /* sin sesión */ }
+    return null;
+  }
+
   function cargarBorradores() {
     var cfg = window.SITE_CONFIG || {};
     if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+    var token = tokenDelPanel();
+    if (!token) {
+      // Esta página no tiene un `.co-help` al lado del desplegable, así que
+      // el aviso va en la propia opción, que siempre está.
+      var vacia = borradorSelect.options[0];
+      if (vacia) vacia.textContent = '— Empezar en blanco (abrí desde el panel para ver tus borradores) —';
+      return;
+    }
     fetch(cfg.SUPABASE_URL + '/rest/v1/respuesta_borradores?select=*&order=created_at.desc', {
-      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY },
+      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token },
     }).then(function (res) { return res.ok ? res.json() : []; }).then(function (borradores) {
       borradores.forEach(function (b) {
         var opt = document.createElement('option');

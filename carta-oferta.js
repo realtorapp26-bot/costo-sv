@@ -1262,8 +1262,9 @@
     return out;
   }
 
-  // ---------- borradores (lectura pública, sin login -- los crea Walter
-  // desde el panel; esta página solo lee para precargar) ----------
+  // ---------- borradores (los crea Walter desde el panel; esta página
+  // solo lee para precargar). La lectura YA NO es pública: ver
+  // cargarBorradores() acá abajo y lib/obtenerBorradorOferta.js ----------
   function aplicarBorrador(campos) {
     if (campos.tipo_oferta) { offerType.value = campos.tipo_oferta; toggleOfferType(); }
     if (campos.ciudad_emision) el('issue_city').value = campos.ciudad_emision;
@@ -1279,11 +1280,71 @@
     aplicarTituloItems(campos.titulo_inventario || '');
     renderInventoryItems(campos.inventario || []);
   }
+  // La sesión del panel, para poder LISTAR los borradores. Misma clave que
+  // usa login.js. Es sessionStorage (por pestaña), y el panel abre esta
+  // página con target="_blank", así que el navegador la copia a la pestaña
+  // nueva. Si no hay sesión no se lista nada y se avisa: el desplegable es
+  // una comodidad, no un requisito para llenar la carta.
+  function tokenDelPanel() {
+    try {
+      var s = JSON.parse(sessionStorage.getItem('costosv_admin_session'));
+      if (s && s.access_token && Date.now() < s.expires_at) return s.access_token;
+    } catch (e) { /* sin sesión */ }
+    return null;
+  }
+
+  // Aplica el borrador que venía elegido en el link y reacomoda el
+  // formulario alrededor de lo que ese borrador definió.
+  function aplicarBorradorDelLink(b) {
+    aplicarBorrador(b);
+    // Lo que el agente dejó explícito en el link le gana al borrador.
+    prefill();
+    aplicarSeleccionItems();
+    toggleLetterIssuer();
+    toggleOfferType();
+    toggleDocumentLanguage();
+    syncAmountWords();
+    // Recién acá se sabe qué quedó definido por el borrador.
+    modoSimple();
+  }
+
+  // Hay DOS usos distintos de los borradores, y antes los dos leían la tabla
+  // completa con la clave pública -- o sea que cualquiera podía listar las
+  // direcciones, los precios de lista y las condiciones de los dueños sin
+  // tener sesión. Ahora van separados:
+  //   - Cliente: su link ya trae ?borrador=<id>. Pide SOLO ese, por id, a
+  //     /api/lead (que lo lee del lado del servidor). No puede enumerar.
+  //   - Agente (?agente=1): el desplegable con todos, pero con su sesión del
+  //     panel. La política de la tabla pasa a ser solo para autenticados.
   function cargarBorradores() {
     var cfg = window.SITE_CONFIG || {};
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+    var q = new URLSearchParams(window.location.search);
+    var pedido = q.get('borrador');
+    var esAgente = q.get('agente') === '1';
+
+    // Link que manda el agente ya con el borrador aplicado: el cliente solo
+    // pone sus datos, el monto y firma.
+    if (pedido) {
+      fetch('/api/lead?borrador_id=' + encodeURIComponent(pedido))
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (b) { if (b && b.id) aplicarBorradorDelLink(b); })
+        .catch(function () { /* la carta se puede llenar igual, a mano */ });
+    }
+
+    if (!esAgente || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+
+    var token = tokenDelPanel();
+    if (!token) {
+      var ayuda = borradorSelect.parentNode && borradorSelect.parentNode.querySelector('.co-help');
+      if (ayuda) {
+        ayuda.textContent = 'Para ver tus borradores guardados, abrí esta página desde el panel. '
+          + 'Igual podés llenar la carta desde cero.';
+      }
+      return;
+    }
+
     fetch(cfg.SUPABASE_URL + '/rest/v1/oferta_borradores?select=*&order=created_at.desc', {
-      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY },
+      headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token },
     }).then(function (res) { return res.ok ? res.json() : []; }).then(function (borradores) {
       borradores.forEach(function (b) {
         var opt = document.createElement('option');
@@ -1291,30 +1352,14 @@
         opt.textContent = b.nombre;
         borradorSelect.appendChild(opt);
       });
+      // Si el link ya traía uno, acá solo se marca en el desplegable: los
+      // campos ya se aplicaron arriba, por el camino del id.
+      if (pedido) borradorSelect.value = pedido;
       borradorSelect.addEventListener('change', function () {
         var b = borradores.find(function (x) { return x.id === borradorSelect.value; });
         if (b) aplicarBorrador(b);
         else renderInventoryItems([]);
       });
-      // Link que manda el agente ya con el borrador aplicado: el cliente solo
-      // pone sus datos, el monto y firma.
-      var pedido = new URLSearchParams(window.location.search).get('borrador');
-      if (pedido) {
-        var b = borradores.find(function (x) { return x.id === pedido; });
-        if (b) {
-          borradorSelect.value = b.id;
-          aplicarBorrador(b);
-          // Lo que el agente dejó explícito en el link le gana al borrador.
-          prefill();
-          aplicarSeleccionItems();
-          toggleLetterIssuer();
-          toggleOfferType();
-          toggleDocumentLanguage();
-          syncAmountWords();
-          // Recién acá se sabe qué quedó definido por el borrador.
-          modoSimple();
-        }
-      }
     }).catch(function () {});
   }
 

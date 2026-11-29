@@ -31,6 +31,7 @@ import { guardarKyc } from '../lib/guardarKyc.js';
 import { guardarContrato } from '../lib/guardarContrato.js';
 import { guardarCarta, TIPOS_CARTA } from '../lib/guardarCarta.js';
 import { obtenerContrato } from '../lib/obtenerContrato.js';
+import { obtenerBorradorOferta } from '../lib/obtenerBorradorOferta.js';
 
 export default async function handler(req, res) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -40,6 +41,20 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
+    // Un solo borrador de carta de oferta, por su id exacto: es lo que pide
+    // carta-oferta.html cuando el cliente abre el link ?borrador=<id>. Nunca
+    // devuelve una lista -- ver lib/obtenerBorradorOferta.js.
+    const borradorId = req.query?.borrador_id;
+    if (borradorId) {
+      try {
+        res.status(200).json(await obtenerBorradorOferta(borradorId, serviceKey));
+      } catch (err) {
+        console.error('api/lead GET borrador:', err);
+        res.status(404).json({ error: err.message });
+      }
+      return;
+    }
+
     const contratoId = req.query?.contrato_id;
     if (!contratoId) {
       res.status(400).json({ error: 'Falta contrato_id' });
