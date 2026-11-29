@@ -32,3 +32,11 @@ desktop.ini
 # Logs / temporales
 *.log
 *.tmp
+
+.vercel
+.env*
+
+# Memoria compartida entre las dos sesiones de Claude. NO se sube: el repo es
+# PUBLICO y este archivo lleva hallazgos de seguridad sin cerrar, IDs de Meta
+# y datos del negocio. Backup aparte, fuera de GitHub.
+ESTADO-COMPARTIDO.md

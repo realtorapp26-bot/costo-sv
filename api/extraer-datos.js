@@ -1,6 +1,16 @@
 // Función serverless: recibe texto que el usuario YA copió a mano de una página
 // (Ctrl+A / Ctrl+C hecho por él, no un fetch nuestro) y usa Claude para extraer
 // los campos estructurados de la propiedad. Misma clave secreta que generar-copy.js.
+//
+// TÍTULO: si lo pegado es el HTML de una página de RE/MAX Connect (que es lo
+// que manda el panel cuando se usa "Traer datos del link"), el título se toma
+// del campo `listingtitle_es` de esa página y NO de lo que devuelve el modelo.
+// El <title> y el og:title de esas páginas vienen en inglés, así que el modelo
+// copiaba el inglés; el campo correcto trae el español que escribió el agente.
+// Ver lib/tituloRemax.js. Para un pegado manual que no sea de RE/MAX, el
+// título sigue saliendo del modelo (y el prompt le pide español).
+
+import { tituloEsDesdeHtml } from '../lib/tituloRemax.js';
 
 const PRECIO_INPUT_POR_TOKEN = 1 / 1_000_000;
 const PRECIO_OUTPUT_POR_TOKEN = 5 / 1_000_000;
@@ -64,6 +74,8 @@ export default async function handler(req, res) {
                     `copy_venta (string: un texto de venta persuasivo y profesional de 3-5 oraciones en español, con intención de venta clara y una llamada a la acción al final; ` +
                     `respetá siempre los datos reales del listado — precio, ubicación, características — pero reformulá libremente el texto para que se lea mejor que el original; ` +
                     `texto plano, sin emojis ni markdown, listo para pegar en Marketplace o en el sitio web). ` +
+                    `IMPORTANTE: el titulo va SIEMPRE en español — si el listado está en inglés, traducilo (ej. "HOUSE FOR SALE IN ATACO" -> ` +
+                    `"Casa en venta en Ataco"). Nunca lo dejes en MAYÚSCULAS SOSTENIDAS ni termines el titulo con punto. ` +
                     `IMPORTANTE: nunca incluyas nombre de agente, oficina, email o teléfono del agente aunque aparezcan en el texto — no son relevantes para esta extracción. ` +
                     `Si un dato no aparece en el texto, usá null o false según corresponda. No inventes datos.`,
                 messages: [{ role: 'user', content: texto.slice(0, 8000) }],
@@ -91,6 +103,12 @@ export default async function handler(req, res) {
         if (data.usage) {
             await registrarUso(data.usage.input_tokens || 0, data.usage.output_tokens || 0);
         }
+
+        // El título en español del propio listado le gana al del modelo: es el
+        // que escribió el agente, no una traducción. Solo aparece cuando lo
+        // pegado es el HTML de RE/MAX Connect; si no está, se deja el extraído.
+        const tituloEs = tituloEsDesdeHtml(texto);
+        if (tituloEs) extraido.titulo = tituloEs;
 
         res.status(200).json({ datos: extraido });
     } catch (err) {

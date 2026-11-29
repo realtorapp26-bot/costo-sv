@@ -101,6 +101,41 @@ try {
   errores.push('No se pudieron comparar los dominios de imágenes: ' + e.message);
 }
 
+// 5. El normalizador de títulos (lib/tituloRemax.js) tiene que seguir
+//    bajando las MAYÚSCULAS SOSTENIDAS y respetando las siglas. Es la pieza
+//    que evita que los títulos de RE/MAX vuelvan a entrar como
+//    "BEACH HOUSE FOR SALE IN LOS COBANOS" (pasó dos veces: 35 fichas el
+//    2026-11-25 y 3 más el 2026-11-28). Si alguien la toca y se rompe, el
+//    fallo es invisible hasta que Walter ve el título en el sitio.
+const MUESTRAS_TITULO = [
+  ['CASA DE PLAYA EN VENTA EN LOS COBANOS', 'Casa de Playa en Venta en los Cobanos'],
+  ['TERRENO EN ALQUILER A LARGO PLAZO, LOURDES-COLÓN', 'Terreno en Alquiler a Largo Plazo, Lourdes-Colón'],
+  ['LOCAL COMERCIAL EN VENTA EN GZG', 'Local Comercial en Venta en GZG'],
+  ['RESIDENCIA DE LUJO RE/MAX EXCLUSIVE', 'Residencia de Lujo RE/MAX Exclusive'],
+  ['CASA EN VENTA EN CIUDAD MERLIOT. ', 'Casa en Venta en Ciudad Merliot'],
+  // Un título ya escrito a mano NO se toca.
+  ['Casa en venta en Santa Tecla', 'Casa en venta en Santa Tecla'],
+  ['', ''],
+];
+try {
+  const { presentable, tituloEsDesdeHtml } = await import('./lib/tituloRemax.js');
+  for (const [entra, espera] of MUESTRAS_TITULO) {
+    const sale = presentable(entra);
+    if (sale !== espera) {
+      errores.push(`lib/tituloRemax.js: para ${JSON.stringify(entra)} esperaba ${JSON.stringify(espera)} y dio ${JSON.stringify(sale)}.`);
+    }
+  }
+  // Y tiene que leer listingtitle_es de una página de RE/MAX, NO title_es
+  // (ese campo es el CARGO del agente: "Agente asociado").
+  const htmlFalso = '<html><script>var information = {"listingtitle_en":"HOUSE FOR SALE","listingtitle_es":"CASA EN VENTA EN ATACO","title_es":"Agente asociado"};</script></html>';
+  const leido = tituloEsDesdeHtml(htmlFalso);
+  if (leido !== 'Casa en Venta en Ataco') {
+    errores.push(`lib/tituloRemax.js: de una página de RE/MAX esperaba "Casa en Venta en Ataco" y leyó ${JSON.stringify(leido)}.`);
+  }
+} catch (e) {
+  errores.push('No se pudo verificar lib/tituloRemax.js: ' + e.message);
+}
+
 // Resultado
 if (errores.length) {
   console.error('\n❌ PRE-DEPLOY BLOQUEADO — no publicar:\n' + errores.map(e => '  - ' + e).join('\n') + '\n');

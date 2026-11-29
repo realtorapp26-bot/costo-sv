@@ -12,7 +12,14 @@
 //  mismo patrón que api/extraer-datos.js.
 //  Mismo allowlist de host que api/traer-html.js, por la misma razón
 //  (no quedar como proxy abierto / SSRF).
+//
+//  TÍTULOS: las tarjetas de la selección vienen en INGLÉS, así que el
+//  título NO se toma de ahí sino de `listingtitle_es` de la página
+//  individual — ver lib/tituloRemax.js, que explica el campo y por qué no
+//  hace falta traducir nada.
 // ============================================================
+
+import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentable } from '../lib/tituloRemax.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -69,6 +76,47 @@ async function generarCopyVenta(propiedad) {
     return (data.content?.[0]?.text || '').trim() || null;
   } catch (e) {
     console.error('generarCopyVenta:', propiedad.id_externo, e.message);
+    return null;
+  }
+}
+
+// Último recurso para el título: cuando el agente dejó `listingtitle_es`
+// vacío y solo escribió el inglés, no hay nada que leer y hay que traducir.
+// Es raro (1 de 19 en la selección s/pWoJsHQ), así que esta llamada casi
+// nunca se hace. Se le pasa la descripción en español como contexto para que
+// no invente el tipo de propiedad. Si falla o no hay clave, devuelve null y
+// el llamador conserva el título en inglés — nunca queda vacío.
+async function traducirTitulo(tituloIngles, descripcionEs) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey || !tituloIngles) return null;
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 80,
+        system: 'Traducís al español el título de un anuncio inmobiliario de El Salvador. Devolvé ÚNICAMENTE el ' +
+          'título traducido, sin comillas, sin explicación y sin punto final. Mantené los nombres propios de ' +
+          'lugares, residenciales y proyectos tal cual están (ej. "Jardines de La Cima II", "Surf City"). ' +
+          'Usá mayúscula solo al principio y en los nombres propios, nunca MAYÚSCULAS SOSTENIDAS. ' +
+          'No agregues datos que no estén en el título original.',
+        messages: [{
+          role: 'user',
+          content: `Título en inglés:\n${tituloIngles}\n\nDescripción en español del mismo anuncio (solo como contexto, no la traduzcas):\n${String(descripcionEs || '').slice(0, 600)}`,
+        }],
+      }),
+    });
+    if (!resp.ok) {
+      console.error('traducirTitulo:', resp.status, await resp.text());
+      return null;
+    }
+    const data = await resp.json();
+    if (data.usage) await registrarUsoIa(data.usage.input_tokens || 0, data.usage.output_tokens || 0);
+    const t = presentable((data.content?.[0]?.text || '').replace(/^["']|["']$/g, ''));
+    return t || null;
+  } catch (e) {
+    console.error('traducirTitulo:', e.message);
     return null;
   }
 }
@@ -144,15 +192,9 @@ function textoDesdeHtml(s) {
 // ya en español (publicremarks_es) además de inglés (publicremarks_en). Es
 // JSON válido de verdad (lo arma el propio servidor, no un agente tipeando
 // texto libre), así que acá sí conviene JSON.parse en vez de regex.
-function datosDesdeInformation(html) {
-  const m = html.match(/var information = (\{[\s\S]*?\});/);
-  if (!m) return null;
-  try {
-    return JSON.parse(m[1]);
-  } catch (e) {
-    return null;
-  }
-}
+//  (El parseo vive en lib/tituloRemax.js para no tener dos copias del mismo
+//  regex: ese módulo también necesita este objeto para sacar el título.)
+const datosDesdeInformation = informationDesdeHtml;
 
 function areaConUnidad(valor, unidadEtiqueta) {
   const n = parseFloat(valor);
@@ -193,8 +235,18 @@ async function enriquecerConPaginaIndividual(propiedad) {
     const fotos = [...new Set([...html.matchAll(REGEX_FOTOS)].map((m) => m[1].replace(/ /g, '%20')))]
       .filter((u) => !/logo|favicon|icon|avatar|userfiles|profile/i.test(u));
 
+    // El título de la tarjeta viene en inglés; el de la página individual,
+    // en español. Si la página no lo trae (el agente lo dejó vacío) y el de
+    // la tarjeta está en inglés, recién ahí se traduce. Si todo falla se
+    // conserva el de la tarjeta: nunca se deja el título vacío.
+    let tituloEs = tituloEsDesdeInformation(info);
+    if (!tituloEs && pareceIngles(propiedad.titulo)) {
+      tituloEs = await traducirTitulo(propiedad.titulo, descripcion);
+    }
+
     const enriquecida = {
       ...propiedad,
+      titulo: tituloEs || propiedad.titulo,
       descripcion_original: descripcion,
       fotos: fotos.length ? fotos : (propiedad.foto ? [propiedad.foto] : []),
       latitud: info && info.latitude ? parseFloat(info.latitude) || null : null,

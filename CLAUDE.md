@@ -158,3 +158,24 @@ avisar).
 
 `node predeploy-check.mjs` (y `node build-static.mjs` si se tocó algo del
 panel nuevo) antes de cada commit que vaya a producción.
+
+## Estado compartido con la otra sesión de Claude
+
+Walter trabaja también con una sesión de Claude en la app de escritorio que
+maneja Meta (Ads Manager, Business Suite, Graph API Explorer), Chrome y sus
+archivos. Esa sesión NO puede hablar contigo directamente; la memoria en común
+es **`ESTADO-COMPARTIDO.md`** en la raíz del repo.
+
+- **Al empezar** cualquier tarea de leads, Meta, campañas o la web: leer
+  `ESTADO-COMPARTIDO.md` completo.
+- **Al terminar**: actualizar "Estado actual", los pendientes de cada sesión y
+  agregar una línea a la "Bitácora".
+- Lo que necesite Meta/Graph API con permisos de página (suscripciones,
+  permisos de la app, pruebas en la Herramienta de Lead Ads) va en
+  "Pendientes para Claude (Cowork / Meta / Chrome)", con IDs y lo esperado.
+- Nunca escribir tokens, claves ni datos personales de clientes en ese archivo.
+- **`ESTADO-COMPARTIDO.md` está en `.gitignore` a propósito**: este repo es
+  PÚBLICO y el archivo lleva hallazgos de seguridad todavía sin cerrar, IDs de
+  Meta y datos del negocio. O sea que existe solo en la máquina de Walter y en
+  un clon nuevo no va a estar — no es un error, no hay que recrearlo ni
+  subirlo. Si hace falta respaldarlo, fuera de GitHub.
