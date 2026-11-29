@@ -1285,12 +1285,13 @@
   // página con target="_blank", así que el navegador la copia a la pestaña
   // nueva. Si no hay sesión no se lista nada y se avisa: el desplegable es
   // una comodidad, no un requisito para llenar la carta.
+  // La sesión sale de volver-panel.js (window.CostoSVPanel), que ya cargan
+  // estas páginas y sabe leer los DOS paneles: el clásico (sessionStorage) y
+  // el nuevo (localStorage de supabase-js). Si ese script no estuviera, se
+  // devuelve null y la página sigue andando sin el desplegable.
   function tokenDelPanel() {
-    try {
-      var s = JSON.parse(sessionStorage.getItem('costosv_admin_session'));
-      if (s && s.access_token && Date.now() < s.expires_at) return s.access_token;
-    } catch (e) { /* sin sesión */ }
-    return null;
+    var p = window.CostoSVPanel;
+    return p && p.tokenDelPanel ? p.tokenDelPanel() : null;
   }
 
   // Aplica el borrador que venía elegido en el link y reacomoda el

@@ -220,8 +220,11 @@ export type CartaTipo = 'oferta' | 'oferta_venta' | 'presentacion' | 'aceptacion
 
 // Plantilla reusable de una propiedad para la carta de oferta: precarga el
 // inmueble, el precio de lista, la forma de pago y el listado de bienes o
-// generalidades. La lectura es pública (carta-oferta.html la usa sin login);
-// crear, editar y borrar es solo del panel.
+// generalidades. Desde el 2026-11-29 la lectura NO es pública: listar los
+// borradores exige sesión, y carta-oferta.html (que no tiene login) pide solo
+// EL de su link por /api/lead?borrador_id=... Antes devolvía la lista entera
+// con direcciones y precios a cualquiera. Crear, editar y borrar sigue siendo
+// solo del panel.
 export interface ItemInventarioOferta {
   item: string;
   descripcion: string;

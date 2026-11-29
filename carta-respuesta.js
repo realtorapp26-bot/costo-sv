@@ -998,12 +998,13 @@
   // guardados sin tener sesión. (La tabla está vacía hoy, por eso la
   // auditoría del 2026-11-17 no lo vio: devolvía 0 filas por estar vacía,
   // no por estar cerrada.)
+  // La sesión sale de volver-panel.js (window.CostoSVPanel), que ya cargan
+  // estas páginas y sabe leer los DOS paneles: el clásico (sessionStorage) y
+  // el nuevo (localStorage de supabase-js). Si ese script no estuviera, se
+  // devuelve null y la página sigue andando sin el desplegable.
   function tokenDelPanel() {
-    try {
-      var s = JSON.parse(sessionStorage.getItem('costosv_admin_session'));
-      if (s && s.access_token && Date.now() < s.expires_at) return s.access_token;
-    } catch (e) { /* sin sesión */ }
-    return null;
+    var p = window.CostoSVPanel;
+    return p && p.tokenDelPanel ? p.tokenDelPanel() : null;
   }
 
   function cargarBorradores() {

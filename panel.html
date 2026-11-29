@@ -330,9 +330,9 @@
                         <div class="herr-tool-actions">
                             <!-- Siempre con agente=1: así ves el selector de borrador y los
                                  botones de link. El link sin agente=1 es el que se le manda al cliente. -->
-                            <a class="herr-mini" href="carta-oferta.html?agente=1" target="_blank" rel="noopener" title="El comprador le ofrece al propietario">Oferta de compra</a>
-                            <a class="herr-mini" href="carta-oferta.html?agente=1&amp;emisor=PROPIETARIO" target="_blank" rel="noopener" title="El propietario le ofrece al comprador y firma él">Oferta de venta</a>
-                            <a class="herr-mini" href="carta-oferta.html?agente=1&amp;emisor=ASESOR" target="_blank" rel="noopener" title="Carta a quien interese sobre un proyecto, la firmás vos como asesor">A quien interese</a>
+                            <a class="herr-mini" href="carta-oferta.html?agente=1" target="_blank" onclick="return abrirHerramienta(this)" title="El comprador le ofrece al propietario">Oferta de compra</a>
+                            <a class="herr-mini" href="carta-oferta.html?agente=1&amp;emisor=PROPIETARIO" target="_blank" onclick="return abrirHerramienta(this)" title="El propietario le ofrece al comprador y firma él">Oferta de venta</a>
+                            <a class="herr-mini" href="carta-oferta.html?agente=1&amp;emisor=ASESOR" target="_blank" onclick="return abrirHerramienta(this)" title="Carta a quien interese sobre un proyecto, la firmás vos como asesor">A quien interese</a>
                             <button class="herr-mini" type="button" onclick="copiarLinkHerramienta('carta-oferta.html', 'la carta de oferta', 'el cliente')">Copiar link</button>
                             <button class="herr-mini" type="button" onclick="abrirModalBorradoresOferta()">Borradores</button>
                         </div>
@@ -340,7 +340,7 @@
                     <div class="herr-tool">
                         <span class="herr-tool-name">📩 Carta de Respuesta</span>
                         <div class="herr-tool-actions">
-                            <a class="herr-mini" href="carta-respuesta.html" target="_blank" rel="noopener">Abrir</a>
+                            <a class="herr-mini" href="carta-respuesta.html" target="_blank" onclick="return abrirHerramienta(this)">Abrir</a>
                             <button class="herr-mini" type="button" onclick="copiarLinkHerramienta('carta-respuesta.html', 'la carta de respuesta', 'el propietario')">Copiar link</button>
                             <button class="herr-mini" type="button" onclick="abrirModalBorradoresRespuesta()">Borradores</button>
                         </div>
@@ -1821,6 +1821,22 @@
         function copiarTexto() {
             navigator.clipboard.writeText(document.getElementById('cp-texto').value);
             alert('Copiado — listo para pegar en Marketplace.');
+        }
+
+        // Abre una herramienta de documentos (carta de oferta / de respuesta)
+        // en pestaña nueva CON la sesión del panel.
+        //
+        // Va con window.open y SIN rel="noopener" a propósito: el desplegable
+        // de borradores de esas páginas ya no lee la tabla con la clave
+        // pública (era una fuga: devolvía direcciones, precios de lista y
+        // condiciones de los dueños a cualquiera). Ahora lista con la sesión,
+        // y el navegador solo copia sessionStorage a la pestaña nueva cuando
+        // NO se usa noopener — verificado: con noopener llega vacía.
+        // Son páginas del mismo origen, así que acá noopener no protege de
+        // nada; los enlaces a otros destinos sí lo conservan.
+        function abrirHerramienta(a) {
+            window.open(a.href, '_blank');
+            return false;
         }
 
         function copiarLinkHerramienta(pagina, nombre, quien) {

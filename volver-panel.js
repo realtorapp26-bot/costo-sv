@@ -81,4 +81,55 @@
   } else {
     montar();
   }
+
+  // ----------------------------------------------------------------
+  //  La sesión del panel, para las páginas que necesitan LISTAR algo
+  //  privado (hoy: el desplegable de borradores de carta-oferta.js y
+  //  carta-respuesta.js). Antes esas listas se leían con la clave pública
+  //  y quedaban expuestas a cualquiera; ahora piden sesión.
+  //
+  //  Hay DOS paneles conviviendo y cada uno guarda la sesión distinto:
+  //    - Panel clásico (panel.html): sessionStorage, clave
+  //      'costosv_admin_session', con expires_at en MILISEGUNDOS.
+  //      Ojo: sessionStorage es por pestaña y el navegador solo la copia a
+  //      una pestaña nueva si el enlace NO lleva rel="noopener" (está
+  //      verificado). Por eso panel.html abre estas páginas con
+  //      window.open y sin ese atributo.
+  //    - Panel nuevo (panel/): localStorage, clave 'guerrero-panel-auth'
+  //      (la que configura supabase-js), con expires_at en SEGUNDOS unix.
+  //      localStorage sí se comparte entre pestañas, así que ahí da igual
+  //      cómo se abra.
+  //
+  //  Devuelve el access_token, o null si no hay sesión válida. Nunca tira:
+  //  en modo privado o con el almacenamiento bloqueado, simplemente no hay
+  //  sesión y la página sigue funcionando sin el desplegable.
+  // ----------------------------------------------------------------
+  function vigente(token, expiraMs) {
+    if (!token) return null;
+    if (expiraMs && Date.now() >= expiraMs) return null;
+    return token;
+  }
+
+  function tokenDelPanel() {
+    try {
+      var cl = JSON.parse(sessionStorage.getItem('costosv_admin_session'));
+      if (cl) {
+        var t = vigente(cl.access_token, cl.expires_at);
+        if (t) return t;
+      }
+    } catch (e) { /* sin sesión del panel clásico */ }
+
+    try {
+      var nv = JSON.parse(localStorage.getItem('guerrero-panel-auth'));
+      // supabase-js guarda expires_at en segundos unix, no milisegundos.
+      if (nv) {
+        var t2 = vigente(nv.access_token, nv.expires_at ? nv.expires_at * 1000 : 0);
+        if (t2) return t2;
+      }
+    } catch (e) { /* sin sesión del panel nuevo */ }
+
+    return null;
+  }
+
+  window.CostoSVPanel = { tokenDelPanel: tokenDelPanel };
 })();
