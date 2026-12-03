@@ -60,42 +60,42 @@
     },
     {
       "source": "/p/gp-01",
-      "destination": "/propiedad/terreno-golden-lake-costa-del-sol",
+      "destination": "/propiedad/terreno-golden-lake-costa-del-sol?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-01",
       "statusCode": 301
     },
     {
       "source": "/p/gp-02",
-      "destination": "/propiedad/rancho-eco-sostenible-en-venta-suenos-dorados-cost",
+      "destination": "/propiedad/rancho-eco-sostenible-en-venta-suenos-dorados-cost?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-02",
       "statusCode": 301
     },
     {
       "source": "/p/gp-03",
-      "destination": "/propiedad/luxury-residence-in-golden-lake-san-luis-la-herrad",
+      "destination": "/propiedad/luxury-residence-in-golden-lake-san-luis-la-herrad?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-03",
       "statusCode": 301
     },
     {
       "source": "/p/gp-04",
-      "destination": "/propiedad/finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah",
+      "destination": "/propiedad/finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-04",
       "statusCode": 301
     },
     {
       "source": "/p/gp-05",
-      "destination": "/propiedad/terreno-de-esquina-en-venta-en-quintas-montecristo",
+      "destination": "/propiedad/terreno-de-esquina-en-venta-en-quintas-montecristo?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-05",
       "statusCode": 301
     },
     {
       "source": "/p/gp-06",
-      "destination": "/propiedad/commercial-space-for-sale-in-gzg-condominio-san-sa",
+      "destination": "/propiedad/commercial-space-for-sale-in-gzg-condominio-san-sa?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-06",
       "statusCode": 301
     },
     {
       "source": "/p/gp-07",
-      "destination": "/propiedad/casa-en-alquiler-en-metropolis-san-gabriel-nejapa",
+      "destination": "/propiedad/casa-en-alquiler-en-metropolis-san-gabriel-nejapa?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-07",
       "statusCode": 301
     },
     {
       "source": "/p/gp-08",
-      "destination": "/propiedad/new-contemporary-home-for-sale-in-golden-lake-cost",
+      "destination": "/propiedad/new-contemporary-home-for-sale-in-golden-lake-cost?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-08",
       "statusCode": 301
     }
   ],
