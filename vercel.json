@@ -61,42 +61,42 @@
     {
       "source": "/p/gp-01",
       "destination": "/propiedad/terreno-golden-lake-costa-del-sol",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-02",
       "destination": "/propiedad/rancho-eco-sostenible-en-venta-suenos-dorados-cost",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-03",
       "destination": "/propiedad/luxury-residence-in-golden-lake-san-luis-la-herrad",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-04",
       "destination": "/propiedad/finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-05",
       "destination": "/propiedad/terreno-de-esquina-en-venta-en-quintas-montecristo",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-06",
       "destination": "/propiedad/commercial-space-for-sale-in-gzg-condominio-san-sa",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-07",
       "destination": "/propiedad/casa-en-alquiler-en-metropolis-san-gabriel-nejapa",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/p/gp-08",
       "destination": "/propiedad/new-contemporary-home-for-sale-in-golden-lake-cost",
-      "permanent": true
+      "statusCode": 301
     }
   ],
   "headers": [
