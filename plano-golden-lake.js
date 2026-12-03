@@ -9,8 +9,8 @@
 (function () {
 'use strict';
 
-const WA = "50370381941";
-const WA_TXT = "+503 7038-1941";
+const WA = "50370381376";
+const WA_TXT = "+503 7038-1376";
 
 const POLY = {
   1:{m2:6701.54,lotes:19}, 2:{m2:3645.33,lotes:8}, 3:{m2:5104.52,lotes:14}, 4:{m2:5146.21,lotes:14},
@@ -29,7 +29,7 @@ const PROPS = [
        la porcion se declara aproximada, nunca inventada al centimetro. */
     id:"casa4", n:1, name:"Casa nueva en Golden Lake", sub:"Polígono 7 · Lote 4 · porción disponible",
     notaUnidades:"Ninguna de las dos porciones está segregada todavía: el lote se recorta al reservar y el topógrafo fija las medidas definitivas. Los tamaños de arriba salen de las medidas del plano aprobado.",
-    price:"$350,000", priceRegular:"$400,000", tag:null, priceNote:"Promoción en planos · amueblada · la construcción inicia al reservar", poly:7, lote:"4", xy:[342,776],
+    price:"$350,000", priceRegular:"$400,000", tag:null, priceNote:"Promoción solo en diciembre · $350,000 en plano, amueblada, reservando con el 30% · Terminada: $400,000 sin muebles · Entrega proyectada septiembre 2027", poly:7, lote:"4", xy:[342,776],
     kv:[["Terreno","321.14 m² (460 v²) — la mitad del lote, que mide 649.13 m² (929 v²)"],["Medidas del lote","20.00 m de frente, con lados de 33.14 y 31.77 m"],["Frente a","Calle Barcelona"],["Acceso","A pocos metros de la entrada principal"]],
     units:[
       {t:"Porción 1 · 321.14 m² (460 v²)", s:"En venta · por recortar", ok:true},

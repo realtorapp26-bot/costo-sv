@@ -17,7 +17,7 @@ export function cap(s: string): string {
 }
 
 // El Salvador: los teléfonos se guardan a veces sin código de país
-// ("7038-1941", "70381941"). wa.me necesita el número completo.
+// ("7038-1376", "70381376"). wa.me necesita el número completo.
 export function waHref(telefono: string | null | undefined): string | null {
   const digitos = (telefono || '').replace(/\D/g, '');
   if (!digitos) return null;

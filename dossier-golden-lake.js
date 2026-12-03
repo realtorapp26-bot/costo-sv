@@ -28,7 +28,7 @@
   var AGENTE = {
     nombre: 'Walter Guerrero',
     titulo: 'Asociado · RE/MAX Elite',
-    telefono: '+503 7038-1941',
+    telefono: '+503 7038-1376',
     email: 'walter.guerrero@remax.com.sv',
     foto: '/assets/walter-guerrero-retocada.png',
   };
@@ -170,7 +170,7 @@
   }
 
   function abrirWhatsApp(nombre) {
-    var n = '50370381941';
+    var n = '50370381376';
     var msg = 'Hola Walter, soy ' + nombre + '. Descargué el dossier de Golden Lake y quiero más información.';
     var url = 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg);
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {

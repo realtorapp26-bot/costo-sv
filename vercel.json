@@ -8,18 +8,44 @@
       "remaxaltius.com",
       "remaxcentrum.com"
     ],
-    "sizes": [160, 280, 400, 600, 800, 1080, 1600, 1920],
+    "sizes": [
+      160,
+      280,
+      400,
+      600,
+      800,
+      1080,
+      1600,
+      1920
+    ],
     "minimumCacheTTL": 604800,
-    "formats": ["image/webp"]
+    "formats": [
+      "image/webp"
+    ]
   },
   "crons": [
-    { "path": "/api/resumen-diario", "schedule": "0 1 * * *" },
-    { "path": "/api/chequear-disponibilidad", "schedule": "0 14 * * *" }
+    {
+      "path": "/api/resumen-diario",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/chequear-disponibilidad",
+      "schedule": "0 14 * * *"
+    }
   ],
   "rewrites": [
-    { "source": "/propiedad/:slug", "destination": "/api/propiedad?slug=:slug" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/panel/:path*", "destination": "/panel/index.html" }
+    {
+      "source": "/propiedad/:slug",
+      "destination": "/api/propiedad?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/panel/:path*",
+      "destination": "/panel/index.html"
+    }
   ],
   "redirects": [
     {
@@ -31,104 +57,264 @@
       "source": "/propiedad",
       "destination": "/propiedades.html",
       "permanent": false
+    },
+    {
+      "source": "/p/gp-01",
+      "destination": "/propiedad/terreno-golden-lake-costa-del-sol",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-02",
+      "destination": "/propiedad/rancho-eco-sostenible-en-venta-suenos-dorados-cost",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-03",
+      "destination": "/propiedad/luxury-residence-in-golden-lake-san-luis-la-herrad",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-04",
+      "destination": "/propiedad/finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-05",
+      "destination": "/propiedad/terreno-de-esquina-en-venta-en-quintas-montecristo",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-06",
+      "destination": "/propiedad/commercial-space-for-sale-in-gzg-condominio-san-sa",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-07",
+      "destination": "/propiedad/casa-en-alquiler-en-metropolis-san-gabriel-nejapa",
+      "permanent": true
+    },
+    {
+      "source": "/p/gp-08",
+      "destination": "/propiedad/new-contemporary-home-for-sale-in-golden-lake-cost",
+      "permanent": true
     }
   ],
   "headers": [
     {
       "source": "/panel.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/propiedades-admin.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/config.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/app.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/formato.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/dossier.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/dossier-golden-lake.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/plano-golden-lake.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/golden-lake.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/carta-oferta.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/volver-panel.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/carta-oferta.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/carta-respuesta.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/carta-respuesta.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/agendar-visita.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/agendar-visita.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/login.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/kyc-cliente.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/kyc-cliente.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/contrato-firma.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/contrato-firma.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/propiedades.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/panel/index.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/panel/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

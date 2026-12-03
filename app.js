@@ -270,7 +270,7 @@ window.imgOpt = function (url, w, q) {
     waAvisoTimer = setTimeout(() => { aviso.style.opacity = '0'; aviso.style.pointerEvents = 'none'; }, 9000);
   }
   function formatearTelefono(soloDigitos) {
-    // "50370381941" -> "+503 7038-1941" (formato ya usado en el resto del sitio).
+    // "50370381376" -> "+503 7038-1376" (formato ya usado en el resto del sitio).
     const m = soloDigitos.match(/^(\d{3})(\d{4})(\d{4})$/);
     return m ? `+${m[1]} ${m[2]}-${m[3]}` : `+${soloDigitos}`;
   }

@@ -2641,8 +2641,8 @@
             }
         }
 
-        // El Salvador: los teléfonos se guardan a veces como "7038-1941" u
-        // "70381941" sin código de país. wa.me necesita el número completo.
+        // El Salvador: los teléfonos se guardan a veces como "7038-1376" u
+        // "70381376" sin código de país. wa.me necesita el número completo.
         function waHref(telefono) {
             const digitos = (telefono || '').replace(/\D/g, '');
             if (!digitos) return null;

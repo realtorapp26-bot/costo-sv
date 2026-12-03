@@ -15,12 +15,12 @@
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
 const SITE_URL = 'https://guerrero-properties.com';
-const WHATSAPP_NUMBER = '50370381941';
+const WHATSAPP_NUMBER = '50370381376';
 const PIXEL_ID = '1592044346046889';
 const AGENTE = {
   nombre: 'Walter Guerrero',
   titulo: 'Asociado · RE/MAX Elite',
-  telefono: '+503 7038-1941',
+  telefono: '+503 7038-1376',
   email: 'walter.guerrero@remax.com.sv',
   foto: '/assets/walter-guerrero-retocada.png',
 };
@@ -348,6 +348,13 @@ function render(p) {
 
   const waMsg = `Hola Walter, me interesa "${p.titulo}" (${precioLegible(p.precio, p.tipo_contrato)}) que vi en ${url}. ¿Me das más información?`;
   const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+  // La barra fija de celular usa un mensaje corto con el nombre de la
+  // propiedad: es el formato del catálogo de WhatsApp, y en el teléfono
+  // un texto largo con precio y URL se ve como un parrafote antes de
+  // enviarlo. El evento Lead del Pixel y el registro del lead los dispara
+  // app.js por el atributo data-whatsapp, igual que el botón de arriba.
+  const waMsgBarra = `Hola Walter, me interesa: ${p.titulo}`;
+  const waHrefBarra = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsgBarra)}`;
 
   const galeriaThumbs = fotos.length > 1
     // Las miniaturas se MUESTRAN a 96x68 px (ver .ficha-thumb abajo) pero se
@@ -516,6 +523,41 @@ function render(p) {
             .ficha-aside { position: static; width: 100%; flex-basis: auto; order: -1; }
             .ficha-titulo { font-size: 1.7rem; }
         }
+        /* Barra fija de WhatsApp, SOLO en celular. En el teléfono el botón
+           de consultar queda arriba y se pierde al bajar por las fotos y la
+           descripción; esto lo deja siempre a mano. Reemplaza al botón
+           flotante redondo en vez de sumarse (si no, quedan dos botones de
+           WhatsApp encimados en la misma esquina) y el padding del body
+           evita que la barra tape el final de la página. */
+        .ficha-barra-wa { display: none; }
+        @media (max-width: 880px) {
+            .ficha-barra-wa {
+                display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+                padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+                background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(8px);
+                border-top: 1px solid rgba(10, 15, 28, 0.12);
+                box-shadow: 0 -2px 14px rgba(10, 15, 28, 0.12);
+            }
+            .ficha-barra-wa a {
+                display: flex; align-items: center; justify-content: center; gap: 10px;
+                /* box-sizing es obligatorio acá: sin él, width:100% mide solo el
+                   contenido y los 36px de padding lateral se SUMAN, así que el
+                   botón se iba 22px fuera de la pantalla y aparecía scroll
+                   horizontal en el celular. Medido con Puppeteer a 390px. */
+                box-sizing: border-box;
+                width: 100%; min-height: 52px; padding: 13px 18px;
+                background: #25D366; color: #fff; border-radius: 10px;
+                font: 700 1.02rem/1.2 'Outfit', system-ui, sans-serif;
+                text-decoration: none; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+            }
+            .ficha-barra-wa a:active { transform: translateY(1px); }
+            .ficha-barra-wa i { font-size: 1.35rem; }
+            .floating-whatsapp { display: none; }
+            body { padding-bottom: 86px; }
+        }
+        @media (prefers-color-scheme: dark) {
+            .ficha-barra-wa { background: rgba(14, 20, 34, 0.97); border-top-color: rgba(255, 255, 255, 0.14); }
+        }
     </style>
 </head>
 <body>
@@ -654,6 +696,10 @@ function render(p) {
     </footer>
 
     <a data-whatsapp data-wa="${esc(waMsg)}" href="${esc(waHref)}" class="floating-whatsapp" aria-label="Escribir por WhatsApp a Walter Guerrero"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+
+    <div class="ficha-barra-wa">
+        <a data-whatsapp data-wa="${esc(waMsgBarra)}" href="${esc(waHrefBarra)}"><i class="fab fa-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a>
+    </div>
 
     <div class="lightbox-overlay" id="lightbox-overlay" onclick="if(event.target===this) cerrarLightbox()">
         <button class="lightbox-cerrar" onclick="cerrarLightbox()" aria-label="Cerrar"><i class="fas fa-times"></i></button>

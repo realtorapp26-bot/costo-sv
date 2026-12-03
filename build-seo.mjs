@@ -19,7 +19,7 @@ const BIZ = {
   jobTitle: 'Agente Inmobiliario',
   affiliation: 'RE/MAX Elite',
   areaServed: 'El Salvador',
-  telephone: '+503 7038-1941',
+  telephone: '+503 7038-1376',
   email: 'walter.guerrero@remax.com.sv',
   siteName: 'Walter Guerrero · RE/MAX Elite',
   ogImage: '%%SITE_URL%%/assets/walter-guerrero-retocada.png',

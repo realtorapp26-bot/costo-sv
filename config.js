@@ -9,8 +9,9 @@ window.SITE_CONFIG = {
   SITE_URL: 'https://guerrero-properties.com',
 
   // WhatsApp de contacto: número internacional LIMPIO (sin +, espacios ni guiones).
-  // Confirmado 28/07/2026: +503 7038-1941  ->  50370381941
-  WHATSAPP_NUMBER: '50370381941',
+  // Cambiado el 02/12/2026: +503 7038-1376  ->  50370381376
+  // (el anterior era 7038-1941; ya no se usa en ninguna parte del sitio).
+  WHATSAPP_NUMBER: '50370381376',
 
   // Webhook de leads (n8n/CRM). VACÍO = no configurado: no se simula éxito,
   // se degrada a WhatsApp y se guarda el lead localmente. Cuando exista uno real,
@@ -29,7 +30,7 @@ window.SITE_CONFIG = {
     jobTitle: 'Agente Inmobiliario',
     affiliation: 'RE/MAX Elite',
     areaServed: 'El Salvador',
-    telephone: '+503 7038-1941',
+    telephone: '+503 7038-1376',
     email: 'walter.guerrero@remax.com.sv',
   },
 };
