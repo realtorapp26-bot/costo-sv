@@ -1,5 +1,16 @@
 import type { Categoria, TipoContrato } from './types';
 import type { PropiedadCampos } from './queries';
+import { supabase } from './supabase';
+
+// Las funciones /api/traer-html, /api/extraer-datos y /api/traer-seleccion
+// exigen la sesion del panel desde el 2026-12-02: antes cualquiera podia
+// llamarlas y gastar los creditos de IA. Ver lib/sesionPanel.js.
+async function cabecerasConSesion(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Tu sesion expiro. Volve a entrar al panel e intenta de nuevo.');
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+}
 
 // Importación desde RE/MAX Connect -- reusa tal cual los mismos endpoints
 // de servidor que ya usa el panel clásico (api/traer-html, api/extraer-datos,
@@ -78,7 +89,7 @@ export function extraerLinkDeTexto(texto: string): string | null {
 export async function traerHtml(url: string): Promise<string> {
   const res = await fetch('/api/traer-html', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await cabecerasConSesion(),
     body: JSON.stringify({ url }),
   });
   const data = await res.json();
@@ -115,7 +126,7 @@ export interface DatosExtraidos {
 export async function extraerDatosConIA(texto: string): Promise<DatosExtraidos> {
   const res = await fetch('/api/extraer-datos', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await cabecerasConSesion(),
     body: JSON.stringify({ texto }),
   });
   const data = await res.json();
@@ -188,7 +199,7 @@ export interface PropiedadImportada {
 export async function traerSeleccion(url: string): Promise<PropiedadImportada[]> {
   const res = await fetch('/api/traer-seleccion', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await cabecerasConSesion(),
     body: JSON.stringify({ url }),
   });
   const data = await res.json();

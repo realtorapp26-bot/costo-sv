@@ -20,6 +20,7 @@
 // ============================================================
 
 import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentable } from '../lib/tituloRemax.js';
+import { exigirSesion } from '../lib/sesionPanel.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -304,6 +305,10 @@ export default async function handler(req, res) {
     res.status(405).json({ error: 'Método no permitido' });
     return;
   }
+
+  // Solo el panel. Sin esto, cualquiera que supiera la dirección podía
+  // disparar esta función -- ver lib/sesionPanel.js.
+  if (!(await exigirSesion(req, res))) return;
 
   const raw = (req.body && req.body.url) || '';
   const u = String(raw).trim();

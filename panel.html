@@ -1476,7 +1476,9 @@
             try {
                 const res = await fetch('/api/generar-copy', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    // Con la sesion: estas funciones ya no atienden a desconocidos
+                    // (gastaban creditos de IA). Ver lib/sesionPanel.js.
+                    headers: await CostoSVAuth.authHeaders(),
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();
@@ -1606,7 +1608,9 @@
             try {
                 const res = await fetch('/api/traer-html', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    // Con la sesion: estas funciones ya no atienden a desconocidos
+                    // (gastaban creditos de IA). Ver lib/sesionPanel.js.
+                    headers: await CostoSVAuth.authHeaders(),
                     body: JSON.stringify({ url }),
                 });
                 const data = await res.json();
@@ -1658,7 +1662,9 @@
             try {
                 const res = await fetch('/api/traer-seleccion', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    // Con la sesion: estas funciones ya no atienden a desconocidos
+                    // (gastaban creditos de IA). Ver lib/sesionPanel.js.
+                    headers: await CostoSVAuth.authHeaders(),
                     body: JSON.stringify({ url }),
                 });
                 const data = await res.json();
@@ -1751,7 +1757,9 @@
             try {
                 const res = await fetch('/api/extraer-datos', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    // Con la sesion: estas funciones ya no atienden a desconocidos
+                    // (gastaban creditos de IA). Ver lib/sesionPanel.js.
+                    headers: await CostoSVAuth.authHeaders(),
                     body: JSON.stringify({ texto }),
                 });
                 const data = await res.json();
@@ -2076,7 +2084,9 @@
             try {
                 const res = await fetch('/api/generar-copy', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    // Con la sesion: estas funciones ya no atienden a desconocidos
+                    // (gastaban creditos de IA). Ver lib/sesionPanel.js.
+                    headers: await CostoSVAuth.authHeaders(),
                     body: JSON.stringify(payload),
                 });
                 const data = await res.json();

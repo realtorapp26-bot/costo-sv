@@ -11,6 +11,7 @@
 // título sigue saliendo del modelo (y el prompt le pide español).
 
 import { tituloEsDesdeHtml } from '../lib/tituloRemax.js';
+import { exigirSesion } from '../lib/sesionPanel.js';
 
 const PRECIO_INPUT_POR_TOKEN = 1 / 1_000_000;
 const PRECIO_OUTPUT_POR_TOKEN = 5 / 1_000_000;
@@ -38,6 +39,10 @@ export default async function handler(req, res) {
         res.status(405).json({ error: 'Método no permitido' });
         return;
     }
+
+    // Solo el panel. Sin esto, cualquiera que supiera la dirección podía
+    // disparar esta función -- ver lib/sesionPanel.js.
+    if (!(await exigirSesion(req, res))) return;
 
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {

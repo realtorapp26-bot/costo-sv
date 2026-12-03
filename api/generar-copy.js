@@ -1,8 +1,11 @@
 // Función serverless de Vercel: redacta el copy de venta con Claude.
 // La API key vive SOLO como variable de entorno en Vercel (ANTHROPIC_API_KEY),
 // nunca en el código ni en el navegador.
+import { exigirSesion } from '../lib/sesionPanel.js';
 
 // Precios aproximados de Claude Haiku (USD por token) — ajustar si Anthropic los cambia.
+const MAX_DESCRIPCION = 8000; // caracteres de descripcion_original que se le mandan a Claude
+
 const PRECIO_INPUT_POR_TOKEN = 1 / 1_000_000;
 const PRECIO_OUTPUT_POR_TOKEN = 5 / 1_000_000;
 
@@ -28,6 +31,10 @@ export default async function handler(req, res) {
         return;
     }
 
+    // Solo el panel. Sin esto, cualquiera que supiera la dirección podía
+    // disparar esta función -- ver lib/sesionPanel.js.
+    if (!(await exigirSesion(req, res))) return;
+
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
         res.status(500).json({ error: 'Falta configurar ANTHROPIC_API_KEY en Vercel' });
@@ -35,10 +42,17 @@ export default async function handler(req, res) {
     }
 
     const {
-        tipo, titulo, precio, ubicacion, categoria, habitaciones, banos, m2, descripcion_original,
+        tipo, titulo, precio, ubicacion, categoria, habitaciones, banos, m2,
+        descripcion_original: descripcionCruda,
         nombre, aliado, inversion_total, cuota_franquicia, regalias, retorno_estimado,
         espacio_requerido, unidades_actuales, anos_en_mercado, territorios_disponibles,
     } = req.body || {};
+
+    // La descripción original la pega el usuario y se le manda entera a
+    // Claude: lo que entra es lo que se paga. Un listado de RE/MAX largo
+    // no pasa de unos 2.000 caracteres, así que 8.000 es holgado y a la vez
+    // pone techo a lo que puede costar un solo pedido.
+    const descripcion_original = String(descripcionCruda || '').slice(0, MAX_DESCRIPCION);
 
     const esFranquicia = tipo === 'franquicia';
     if (esFranquicia ? !nombre : !titulo) {

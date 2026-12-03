@@ -16,12 +16,17 @@ const HOSTS_PERMITIDOS = [
 ];
 
 const MAX_BYTES = 3 * 1024 * 1024;
+import { exigirSesion } from '../lib/sesionPanel.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Método no permitido' });
     return;
   }
+
+  // Solo el panel. Sin esto, cualquiera que supiera la dirección podía
+  // disparar esta función -- ver lib/sesionPanel.js.
+  if (!(await exigirSesion(req, res))) return;
 
   const raw = (req.body && req.body.url) || '';
   const u = String(raw).trim();
