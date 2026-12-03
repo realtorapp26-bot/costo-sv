@@ -10,7 +10,7 @@
 //
 //  Body (lead): { nombre, telefono, correo, origen, interes,
 //                 propiedad_referencia, notas, actividad?: { tipo, detalle },
-//                 pdf_base64?, pdf_bucket? }
+//                 pdf_base64? }
 //  Devuelve: { contactoId, leadId, pdfPath }
 //
 //  Body (completar el teléfono de un lead de WhatsApp, cuando viene
@@ -32,6 +32,7 @@ import { guardarContrato } from '../lib/guardarContrato.js';
 import { guardarCarta, TIPOS_CARTA } from '../lib/guardarCarta.js';
 import { obtenerContrato } from '../lib/obtenerContrato.js';
 import { obtenerBorradorOferta } from '../lib/obtenerBorradorOferta.js';
+import { frenar } from '../lib/limitarEnvios.js';
 
 export default async function handler(req, res) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -73,6 +74,13 @@ export default async function handler(req, res) {
     res.status(405).json({ error: 'Método no permitido' });
     return;
   }
+
+  // Esta ruta es pública por diseño (formularios, clic de WhatsApp, firma
+  // de contratos y de KYC no tienen login), así que necesita un freno:
+  // sin él un script podía inundar la tabla de leads y, sobre todo, el
+  // teléfono de Walter con un aviso de Telegram por cada envío.
+  // Los topes están muy por encima del uso real -- ver lib/limitarEnvios.js.
+  if (!frenar(req, res)) return;
 
   try {
     const body = req.body || {};
