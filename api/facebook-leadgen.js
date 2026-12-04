@@ -54,6 +54,7 @@ export function leadDesdeMeta(data) {
   const notasPartes = [];
   if (data.form_name) notasPartes.push('Formulario: ' + data.form_name);
   if (data.ad_name) notasPartes.push('Anuncio: ' + data.ad_name);
+  if (data.adset_name) notasPartes.push('Conjunto: ' + data.adset_name);
   if (data.campaign_name) notasPartes.push('Campaña: ' + data.campaign_name);
   notasPartes.push(...r.otras);
 
@@ -63,7 +64,12 @@ export function leadDesdeMeta(data) {
     correo: valorDe(fieldData, CAMPOS_CORREO),
     origen: 'facebook_ads',
     interes: 'comprar',
-    propiedad_referencia: data.ad_name || null,
+    // El nombre del anuncio dice de qué propiedad vino el lead: los 7 anuncios
+    // de Lead Calificador comparten un solo formulario, así que esto es lo
+    // único que distingue "preguntó por el terreno" de "preguntó por la casa".
+    // El panel lo muestra en su propia columna. Si falta (lead orgánico, sin
+    // anuncio), cae al conjunto de anuncios, que también lleva la propiedad.
+    propiedad_referencia: data.ad_name || data.adset_name || null,
     notas: notasPartes.length ? notasPartes.join('\n') : null,
     // Misma columna que usan los leads del sitio: así "de qué campaña vino"
     // se compara igual venga del formulario instantáneo o de la web.
