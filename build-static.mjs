@@ -30,6 +30,12 @@ const PANEL = join(ROOT, 'panel');
 const EXCLUIR = new Set([
   'node_modules', '.git', '.github', '.claude', '.vercel',
   'panel', 'api', 'supabase', 'dist_site', 'lib',
+  // Scripts de herramientas: se corren en la máquina o en el build, no son
+  // parte del sitio. Hasta hoy se copiaban y quedaban servidos en vivo
+  // (guerrero-properties.com/build-static.mjs devolvía 200). No filtraban
+  // nada —el repo es público— pero no tienen nada que hacer ahí.
+  'build-static.mjs', 'build-seo.mjs', 'predeploy-check.mjs',
+  'prueba-leadmeta.mjs',
 ]);
 
 function log(msg) {
