@@ -36,6 +36,7 @@ type Respuesta = {
   terminado?: boolean;
   faltan?: number;
   ya_hechas?: number;
+  no_se_pudieron?: number;
   siguiente?: string | null;
   total_con_link?: number;
   resultado?: Resultado;
@@ -70,10 +71,13 @@ export function CompletarFichas() {
     try {
       const d = await pedir('estado_relleno', [...fallidas.current]);
       setFaltan(d.faltan ?? 0);
+      const noPudo = d.no_se_pudieron
+        ? ` ${d.no_se_pudieron} no se pudieron y quedaron fuera de la cola.`
+        : '';
       setEstado(
-        d.faltan
+        (d.faltan
           ? `Faltan ${d.faltan} fichas por completar${d.ya_hechas ? ` (${d.ya_hechas} ya listas)` : ''}.`
-          : 'Todas las fichas estan completas.',
+          : 'No queda ninguna ficha en la cola.') + noPudo,
       );
     } catch (e) {
       setEstado('No se pudo revisar: ' + (e as Error).message);
@@ -138,6 +142,7 @@ export function CompletarFichas() {
     void revisar();
   }
 
+  // Si no falta ninguna y no hubo nada que mostrar, el bloque no se dibuja.
   if (faltan === 0 && !lineas.length) return null;
 
   return (

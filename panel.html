@@ -1701,9 +1701,11 @@
             const texto = document.getElementById('relleno-estado');
             try {
                 const d = await pedirRelleno('estado_relleno');
-                texto.textContent = d.faltan
+                const noPudo = d.no_se_pudieron
+                    ? ` ${d.no_se_pudieron} no se pudieron y quedaron fuera de la cola.` : '';
+                texto.textContent = (d.faltan
                     ? `Faltan ${d.faltan} fichas por completar${d.ya_hechas ? ` (${d.ya_hechas} ya listas)` : ''}.`
-                    : '✅ Todas las fichas están completas.';
+                    : '✅ No queda ninguna ficha en la cola.') + noPudo;
                 document.getElementById('btn-rellenar').disabled = !d.faltan;
             } catch (e) {
                 texto.textContent = 'No se pudo revisar: ' + e.message;

@@ -67,6 +67,7 @@ export default async function handler(req, res) {
                 res.status(200).json({
                     faltan: estado.pendientes.length,
                     ya_hechas: estado.yaHechas,
+                    no_se_pudieron: estado.noSePudieron,
                     total_con_link: estado.total,
                     siguiente: estado.pendientes.length
                         ? (estado.pendientes[0].titulo || estado.pendientes[0].slug)
@@ -84,6 +85,7 @@ export default async function handler(req, res) {
                 terminado: false,
                 faltan: estado.pendientes.length - (resultado.ok ? 1 : 0),
                 ya_hechas: estado.yaHechas,
+                no_se_pudieron: estado.noSePudieron,
                 resultado,
             });
             return;
