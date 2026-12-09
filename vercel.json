@@ -97,6 +97,11 @@
       "source": "/p/gp-08",
       "destination": "/golden-lake.html?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp_dic2026&utm_content=gp-08",
       "statusCode": 301
+    },
+    {
+      "source": "/propiedad/new-contemporary-home-for-sale-in-golden-lake-cost",
+      "destination": "/golden-lake.html?utm_source=link_viejo&utm_medium=redirect&utm_content=casa-clovis",
+      "statusCode": 301
     }
   ],
   "headers": [
