@@ -50,12 +50,34 @@ const esc = (s) => String(s == null ? '' : s)
 // vercel.json -- cualquier otro valor responde 400 y la imagen no carga.
 // Por eso se redondea siempre hacia arriba al tamaño permitido más
 // cercano, en vez de pasar el ancho pedido tal cual.
-const HOSTS_OPTIMIZABLES = /remaxcaribbeanandcentralamerica\.azureedge\.net|iseoyfiteeobzvtfjhoe\.supabase\.co/i;
+// Qué fotos se sirven por /_vercel/image en vez de enlazarlas directo al sitio
+// de origen. Son los mismos seis dominios que ya usaba `window.imgOpt` de
+// app.js para la lista pública: esta copia se había quedado con dos y por eso
+// la ficha enlazaba directo lo que el catálogo sí optimizaba.
+//
+// Pesan menos (una foto de images.remax-ccamls.com pasa de ~220 KB a ~62 KB),
+// y además el navegador del visitante le pide la foto a guerrero-properties.com
+// y no a un dominio ajeno.
+//
+// Esto último dejó de ser un detalle el 2026-12-09: Walter no veía las fotos de
+// una propiedad en la computadora pero sí en el teléfono. No estaban caídas —
+// su antivirus (Avast) bloquea `remaxaltius.com`, el sitio propio de la oficina
+// RE/MAX que tiene ese listado, marcándolo como "URL:Mal". Verificado: pedida
+// desde un servidor de afuera responde 200 y 559 KB; desde su máquina, nada.
+// Cualquier visitante con un antivirus parecido vería lo mismo, y los dominios
+// de oficinas sueltas son los que se marcan: son sitios chicos, no un CDN.
+const IMG_OPT_DOMINIOS = /(^|\.)(remaxcaribbeanandcentralamerica\.azureedge\.net|iseoyfiteeobzvtfjhoe\.supabase\.co|images\.remax-ccamls\.com|remax-central\.com\.sv|remaxaltius\.com|remaxcentrum\.com)$/i;
 const IMG_OPT_TAMANOS = [160, 280, 400, 600, 800, 1080, 1600, 1920];
 const imgOptTamano = (w) => IMG_OPT_TAMANOS.find((t) => t >= (w || 800)) || IMG_OPT_TAMANOS[IMG_OPT_TAMANOS.length - 1];
 const imgOpt = (url, w, q) => {
   if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return url;
-  if (!HOSTS_OPTIMIZABLES.test(url)) return url;
+  // Se compara el HOST, no la URL entera: si no, una foto de cualquier otro
+  // lado que llevara el nombre de un dominio permitido dentro de la ruta
+  // pasaría el filtro y el optimizador la rechazaría con 400. Mismo criterio
+  // que app.js.
+  let host;
+  try { host = new URL(url).hostname; } catch (e) { return url; }
+  if (!IMG_OPT_DOMINIOS.test(host)) return url;
   return `/_vercel/image?url=${encodeURIComponent(url)}&w=${imgOptTamano(w)}&q=${q || 75}`;
 };
 
