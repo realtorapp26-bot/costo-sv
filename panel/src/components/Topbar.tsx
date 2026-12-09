@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { nombreDe } from '../lib/usuarios';
 import { Button } from './ui';
+import { BuscadorGlobal } from './BuscadorGlobal';
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const { email, signOut } = useAuth();
@@ -43,16 +44,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
         </button>
       )}
 
-      <div className="relative hidden max-w-sm flex-1 sm:block">
-        <i className="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
-        <input
-          type="search"
-          placeholder="Buscar cliente, propiedad…"
-          className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-sm outline-none focus:border-navy focus:bg-white"
-          disabled
-          title="El buscador global llega en la próxima versión"
-        />
-      </div>
+      <BuscadorGlobal />
 
       <div className="relative ml-auto">
         <button

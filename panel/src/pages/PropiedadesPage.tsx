@@ -28,7 +28,9 @@ export function PropiedadesPage() {
   const eliminarMutacion = useDeletePropiedad();
 
   const [params, setParams] = useSearchParams();
-  const [busqueda, setBusqueda] = useState('');
+  // Arranca con lo que mande el buscador de arriba (`?q=`): si no, el clic
+  // lleva a esta página pero muestra el catálogo entero.
+  const [busqueda, setBusqueda] = useState(params.get('q') || '');
   const [fCategoria, setFCategoria] = useState<Categoria | null>(null);
   const [fContrato, setFContrato] = useState<TipoContrato | null>(null);
   const [fPublicada, setFPublicada] = useState<FiltroPublicada | null>(null);

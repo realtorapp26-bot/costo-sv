@@ -28,6 +28,8 @@ import {
 } from '../lib/queries';
 import { Badge, Button, Card, ChipRow, EmptyState, Field, Modal, StatCard, cx, inputClass } from '../components/ui';
 import { LeadsPipeline } from './LeadsPipeline';
+import { filtrarPorTexto } from '../lib/buscar';
+import { CajaBusqueda, useTextoBusqueda } from '../components/CajaBusqueda';
 
 type Vista = 'tabla' | 'pipeline';
 
@@ -58,8 +60,12 @@ export function LeadsPage() {
     [leads],
   );
 
+  const [busqueda, setBusqueda] = useTextoBusqueda();
+
   const filtrados = useMemo(() => {
-    const lista = leads.filter(
+    const lista = filtrarPorTexto(leads, busqueda,
+      (l) => [l.contactos?.nombre, l.contactos?.telefono, l.contactos?.correo,
+              l.propiedad_referencia, l.notas, l.campana]).filter(
       (l) =>
         (!fEstado || l.estado === fEstado) &&
         (!fOrigen || l.origen === fOrigen) &&
@@ -73,7 +79,7 @@ export function LeadsPage() {
     // que lleva más tiempo esperando respuesta.
     const cuando = (l: LeadConContacto) => new Date(l.fecha_ingreso || l.created_at).getTime();
     return [...lista].sort((a, b) => (antiguoPrimero ? cuando(a) - cuando(b) : cuando(b) - cuando(a)));
-  }, [leads, fEstado, fOrigen, fInteres, fPrioridad, fFormulario, fContacto, antiguoPrimero]);
+  }, [leads, fEstado, fOrigen, fInteres, fPrioridad, fFormulario, fContacto, antiguoPrimero, busqueda]);
 
   // Cuántos de los que se están viendo sirven para contactar de verdad.
   const conDatos = useMemo(
@@ -154,6 +160,12 @@ export function LeadsPage() {
           </Button>
         </div>
       </div>
+
+      <CajaBusqueda
+        valor={busqueda}
+        onChange={setBusqueda}
+        placeholder="Buscar por nombre, teléfono, correo o propiedad…"
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Nuevos hoy" value={kpis.nuevos} icon="fas fa-bolt" tono="blue" />

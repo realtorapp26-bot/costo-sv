@@ -15,6 +15,8 @@ import {
   type NuevoContrato,
 } from '../lib/queries';
 import { Badge, Button, Card, ChipRow, EmptyState, Field, Modal, cx, inputClass } from '../components/ui';
+import { filtrarPorTexto } from '../lib/buscar';
+import { CajaBusqueda, useTextoBusqueda } from '../components/CajaBusqueda';
 
 const SITE = 'https://guerrero-properties.com';
 
@@ -37,9 +39,16 @@ export function ContratosPage() {
   const [fEstado, setFEstado] = useState<ContratoEstado | null>(null);
   const [nuevoOpen, setNuevoOpen] = useState(params.get('nuevo') === '1');
 
+  const [busqueda, setBusqueda] = useTextoBusqueda();
+
   const filtrados = useMemo(
-    () => contratos.filter((c) => !fEstado || c.estado === fEstado),
-    [contratos, fEstado],
+    () =>
+      filtrarPorTexto(
+        contratos.filter((c) => !fEstado || c.estado === fEstado),
+        busqueda,
+        (c) => [c.vendedor_nombre, c.propiedad_descripcion, c.propiedad_direccion, c.numero, c.corredor_nombre],
+      ),
+    [contratos, fEstado, busqueda],
   );
 
   function eliminar(c: ContratoComercializacion) {
@@ -74,6 +83,12 @@ export function ContratosPage() {
           <span className="hidden sm:inline">Nuevo contrato</span>
         </Button>
       </div>
+
+      <CajaBusqueda
+        valor={busqueda}
+        onChange={setBusqueda}
+        placeholder="Buscar por vendedor, propiedad o número de contrato…"
+      />
 
       <Card className="flex flex-wrap items-center gap-3 p-3">
         <ChipRow label="Estado" valores={CONTRATO_ESTADOS} labelFn={(e) => CONTRATO_ESTADO_LABEL[e]} activo={fEstado} onChange={setFEstado} />

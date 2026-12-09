@@ -6,6 +6,8 @@ import { formatearFecha } from '../lib/format';
 import { kycDocumentoSignedUrl, subirDocumentoKyc } from '../lib/storageKyc';
 import { useCreateKyc, useDeleteKyc, useKyc, useUpdateKycEstado, type NuevoKyc } from '../lib/queries';
 import { Badge, Button, Card, ChipRow, EmptyState, Field, Modal, cx, inputClass } from '../components/ui';
+import { filtrarPorTexto } from '../lib/buscar';
+import { CajaBusqueda, useTextoBusqueda } from '../components/CajaBusqueda';
 
 export function KycPage() {
   const { data: casos = [], isLoading, error } = useKyc();
@@ -17,12 +19,18 @@ export function KycPage() {
   const [soloPendientes, setSoloPendientes] = useState(false);
   const [nuevoOpen, setNuevoOpen] = useState(params.get('nuevo') === '1');
 
+  const [busqueda, setBusqueda] = useTextoBusqueda();
+
   const filtrados = useMemo(
     () =>
-      casos.filter(
-        (k) => (!fEstado || k.estado === fEstado) && (!soloPendientes || k.estado === 'pendiente'),
+      filtrarPorTexto(
+        casos.filter(
+          (k) => (!fEstado || k.estado === fEstado) && (!soloPendientes || k.estado === 'pendiente'),
+        ),
+        busqueda,
+        (k) => [k.cliente_nombre, k.cliente_correo, k.cliente_telefono, k.cliente_documento_numero, k.numero],
       ),
-    [casos, fEstado, soloPendientes],
+    [casos, fEstado, soloPendientes, busqueda],
   );
 
   function eliminar(caso: KycSolicitud) {
@@ -64,6 +72,12 @@ export function KycPage() {
           <span className="hidden sm:inline">Nuevo KYC</span>
         </Button>
       </div>
+
+      <CajaBusqueda
+        valor={busqueda}
+        onChange={setBusqueda}
+        placeholder="Buscar por nombre, teléfono, documento o número de caso…"
+      />
 
       <Card className="flex flex-wrap items-center gap-3 p-3">
         <ChipRow label="Estado" valores={KYC_ESTADOS} labelFn={(e) => KYC_ESTADO_LABEL[e]} activo={fEstado} onChange={setFEstado} />

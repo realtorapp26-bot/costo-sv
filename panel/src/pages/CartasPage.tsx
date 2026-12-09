@@ -4,6 +4,8 @@ import { CARTA_TIPOS, CARTA_TIPO_CLASE, CARTA_TIPO_LABEL } from '../lib/enums';
 import { formatearFecha } from '../lib/format';
 import { ofertaSignedUrl, useCartas, useDeleteCarta } from '../lib/queries';
 import { Badge, Button, Card, ChipRow, EmptyState, Modal, cx } from '../components/ui';
+import { filtrarPorTexto } from '../lib/buscar';
+import { CajaBusqueda, useTextoBusqueda } from '../components/CajaBusqueda';
 
 function money(v: number | null | undefined) {
   if (v == null) return '—';
@@ -33,9 +35,16 @@ export function CartasPage() {
   const [fTipo, setFTipo] = useState<CartaTipo | null>(null);
   const [detalle, setDetalle] = useState<Carta | null>(null);
 
+  const [busqueda, setBusqueda] = useTextoBusqueda();
+
   const filtradas = useMemo(
-    () => cartas.filter((c) => !fTipo || c.tipo === fTipo),
-    [cartas, fTipo],
+    () =>
+      filtrarPorTexto(
+        cartas.filter((c) => !fTipo || c.tipo === fTipo),
+        busqueda,
+        (c) => [c.cliente_nombre, c.propietario_nombre, c.propiedad_direccion, c.propiedad_municipio, c.numero],
+      ),
+    [cartas, fTipo, busqueda],
   );
 
   function eliminar(c: Carta) {
@@ -52,6 +61,12 @@ export function CartasPage() {
           aceptaciones y contraofertas. Cada una guarda sus términos y el PDF firmado.
         </p>
       </div>
+
+      <CajaBusqueda
+        valor={busqueda}
+        onChange={setBusqueda}
+        placeholder="Buscar por cliente, propietario, dirección o número…"
+      />
 
       <ChipRow
         label="Tipo"
