@@ -20,18 +20,22 @@
 // ============================================================
 
 import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentable } from '../lib/tituloRemax.js';
+import {
+  MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
+  datosDeInformation, generarCopyVenta, costoDeUso,
+} from '../lib/fichaRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
 const MAX_BYTES = 5 * 1024 * 1024;
 
-const PRECIO_INPUT_POR_TOKEN = 1 / 1_000_000;
-const PRECIO_OUTPUT_POR_TOKEN = 5 / 1_000_000;
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
 
-async function registrarUsoIa(inputTokens, outputTokens) {
-  const costo = inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
+async function registrarUsoIa(inputTokens, outputTokens, uso) {
+  const costo = uso
+    ? costoDeUso(uso)
+    : inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
   try {
     await fetch(`${SUPA_URL}/rest/v1/uso_ia`, {
       method: 'POST',
@@ -40,44 +44,6 @@ async function registrarUsoIa(inputTokens, outputTokens) {
     });
   } catch (e) {
     console.error('traer-seleccion registrarUsoIa:', e);
-  }
-}
-
-// Traduce (si hace falta) y pule la descripción cruda como copy de venta en
-// español -- mismo criterio que api/extraer-datos.js: no inventar datos,
-// nunca mencionar al agente/oficina original, texto plano sin markdown.
-async function generarCopyVenta(propiedad) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey || !propiedad.descripcion_original) return null;
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 400,
-        system: 'Recibís la descripción cruda de un listado inmobiliario (puede venir en inglés u otro idioma) ' +
-          'junto a sus datos básicos. Devolvé ÚNICAMENTE el texto de venta final en español: 3-5 oraciones, ' +
-          'persuasivo y profesional, con una llamada a la acción al final. Si la descripción ya viene en español, ' +
-          'igual reformulala para que se lea mejor. Respetá siempre los datos reales (precio, ubicación, ' +
-          'características) sin inventar nada. Nunca incluyas nombre de agente, oficina, email o teléfono aunque ' +
-          'aparezcan en el texto original. Texto plano, sin emojis, sin markdown, sin comillas envolviendo la respuesta.',
-        messages: [{
-          role: 'user',
-          content: `Título: ${propiedad.titulo}\nPrecio: ${propiedad.precio || 'a consultar'}\nUbicación: ${propiedad.ubicacion || ''}\nHabitaciones: ${propiedad.habitaciones || ''}\nBaños: ${propiedad.banos || ''}\n\nDescripción original:\n${propiedad.descripcion_original.slice(0, 4000)}`,
-        }],
-      }),
-    });
-    if (!resp.ok) {
-      console.error('generarCopyVenta:', propiedad.id_externo, resp.status, await resp.text());
-      return null;
-    }
-    const data = await resp.json();
-    if (data.usage) await registrarUsoIa(data.usage.input_tokens || 0, data.usage.output_tokens || 0);
-    return (data.content?.[0]?.text || '').trim() || null;
-  } catch (e) {
-    console.error('generarCopyVenta:', propiedad.id_externo, e.message);
-    return null;
   }
 }
 
@@ -95,8 +61,10 @@ async function traducirTitulo(tituloIngles, descripcionEs) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 80,
+        model: MODELO_COPY,
+        // Thinking viene activado de fabrica en los modelos actuales y se cobra
+        // como salida, asi que 80 tokens ya no alcanzan ni para arrancar.
+        max_tokens: 4000,
         system: 'Traducís al español el título de un anuncio inmobiliario de El Salvador. Devolvé ÚNICAMENTE el ' +
           'título traducido, sin comillas, sin explicación y sin punto final. Mantené los nombres propios de ' +
           'lugares, residenciales y proyectos tal cual están (ej. "Jardines de La Cima II", "Surf City"). ' +
@@ -113,7 +81,7 @@ async function traducirTitulo(tituloIngles, descripcionEs) {
       return null;
     }
     const data = await resp.json();
-    if (data.usage) await registrarUsoIa(data.usage.input_tokens || 0, data.usage.output_tokens || 0);
+    if (data.usage) await registrarUsoIa(0, 0, data.usage);
     const t = presentable((data.content?.[0]?.text || '').replace(/^["']|["']$/g, ''));
     return t || null;
   } catch (e) {
@@ -254,8 +222,21 @@ async function enriquecerConPaginaIndividual(propiedad) {
       longitud: info && info.longitude ? parseFloat(info.longitude) || null : null,
       tamano_lote: info ? areaConUnidad(info.lotsizearea, info.lotsizeUnit_es) : null,
       tamano_construccion: info ? areaConUnidad(info.constructionsize, info.constructionsizeunit) : null,
+      // Habitaciones, banos, parqueos, niveles, ano de construccion y los
+      // si-o-no: la pagina de RE/MAX los trae en `var information` y hasta hoy
+      // se tiraban. De 109 campos disponibles el importador usaba 6.
+      ...datosDeInformation(info),
     };
-    enriquecida.copy_venta = await generarCopyVenta(enriquecida);
+    const copy = await generarCopyVenta(enriquecida, info, process.env.ANTHROPIC_API_KEY);
+    if (copy.texto) {
+      enriquecida.copy_venta = copy.texto;
+      if (copy.uso) await registrarUsoIa(0, 0, copy.uso);
+    } else {
+      // Sin copy la ficha cae a `descripcion_original`, que es la descripcion
+      // completa del listado: queda larga, solo sin secciones.
+      console.error('traer-seleccion copy:', propiedad.id_externo, copy.error);
+      enriquecida.copy_venta = null;
+    }
     return enriquecida;
   } catch (e) {
     console.error('enriquecerConPaginaIndividual:', propiedad.id_externo, e.message);

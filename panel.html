@@ -363,6 +363,21 @@
                 </div>
             </div>
 
+            <!-- Relleno del pendiente 13: rehace las fichas que se bajaron con
+                 el prompt viejo y quedaron cortas. Va de una en una porque cada
+                 llamada al modelo tarda y la función de Vercel se corta a los
+                 60 segundos; el avance queda guardado, así que se puede parar y
+                 seguir después sin repetir ninguna. -->
+            <div class="panel" style="border: 2px dashed var(--gold);">
+                <h2>✨ Completar las fichas viejas</h2>
+                <label>Las fichas que se importaron antes quedaron con una descripción de dos o tres oraciones. Esto vuelve a leer la página de RE/MAX de cada una y la reescribe completa, con secciones, medidas y amenidades — como quedaron las 7 de la campaña. <strong>Guarda el texto anterior antes de cambiarlo</strong>, así que si alguna sale peor se puede devolver.</label>
+                <div class="actions-row">
+                    <button class="btn-action btn-primary" id="btn-rellenar" onclick="alternarRelleno()">✨ Empezar</button>
+                    <span id="relleno-estado" style="font-size: .85rem; color: #64748b;">Revisando cuántas faltan…</span>
+                </div>
+                <div id="relleno-log" style="display:none; margin-top:12px; max-height:320px; overflow-y:auto; font-size:.8rem; line-height:1.5; background:#f8fafc; border-radius:8px; padding:10px;"></div>
+            </div>
+
             <div class="panel" style="border: 2px dashed var(--gold);">
                 <h2>📦 Subir una selección completa</h2>
                 <label>Pegá el link de una selección de RE/MAX Connect (share.remax-ccamls.com/s/...) — trae y sube todas las propiedades de esa selección de una sola vez, sin revisión previa.</label>
@@ -1652,6 +1667,106 @@
         // pegar selecciones repetidas sin duplicar. No pasa por Claude: el
         // HTML de la selección ya viene bien estructurado, se parsea directo
         // en el servidor (api/traer-seleccion).
+        // ------------------------------------------------------------
+        //  Completar las fichas viejas (pendiente 13)
+        //
+        //  El bucle vive acá, en el navegador, y no en el servidor: una
+        //  función de Vercel se muere a los 60 segundos y cada ficha tarda
+        //  cerca de medio minuto. Haciendo un pedido por ficha desde acá no
+        //  hay límite de tiempo total, se ve el avance, y si Walter cierra la
+        //  pestaña no se pierde nada — el servidor anota cuáles ya hizo.
+        // ------------------------------------------------------------
+        let rellenoCorriendo = false;
+
+        function rellenoLog(html) {
+            const caja = document.getElementById('relleno-log');
+            caja.style.display = 'block';
+            caja.insertAdjacentHTML('afterbegin', `<div style="padding:3px 0; border-bottom:1px solid #e2e8f0;">${html}</div>`);
+        }
+
+        async function pedirRelleno(modo) {
+            const r = await fetch('/api/generar-copy', {
+                method: 'POST',
+                headers: await CostoSVAuth.authHeaders(),
+                body: JSON.stringify({ modo }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(data.error || `el servidor respondió ${r.status}`);
+            return data;
+        }
+
+        async function revisarRelleno() {
+            const texto = document.getElementById('relleno-estado');
+            try {
+                const d = await pedirRelleno('estado_relleno');
+                texto.textContent = d.faltan
+                    ? `Faltan ${d.faltan} fichas por completar${d.ya_hechas ? ` (${d.ya_hechas} ya listas)` : ''}.`
+                    : '✅ Todas las fichas están completas.';
+                document.getElementById('btn-rellenar').disabled = !d.faltan;
+            } catch (e) {
+                texto.textContent = 'No se pudo revisar: ' + e.message;
+            }
+        }
+
+        async function alternarRelleno() {
+            const boton = document.getElementById('btn-rellenar');
+            const texto = document.getElementById('relleno-estado');
+
+            if (rellenoCorriendo) {
+                rellenoCorriendo = false;
+                boton.innerHTML = '✨ Seguir';
+                texto.textContent = 'Pausado. Lo que ya se hizo quedó guardado.';
+                return;
+            }
+
+            rellenoCorriendo = true;
+            boton.innerHTML = '⏸ Pausar';
+            let hechas = 0; let fallidas = 0; let costo = 0;
+
+            while (rellenoCorriendo) {
+                texto.textContent = `Trabajando… ${hechas} listas${fallidas ? `, ${fallidas} con problema` : ''}.`;
+                let d;
+                try {
+                    d = await pedirRelleno('rehacer_una');
+                } catch (e) {
+                    rellenoLog(`<span style="color:#b91c1c;">✖ Se cortó: ${e.message}</span>`);
+                    break;
+                }
+                if (d.terminado) {
+                    rellenoLog('<strong style="color:#15803d;">✅ No quedan fichas por completar.</strong>');
+                    break;
+                }
+                const res = d.resultado || {};
+                if (res.ok) {
+                    hechas++;
+                    costo += res.costo || 0;
+                    rellenoLog(`<span style="color:#15803d;">✔</span> <strong>${res.titulo}</strong>`
+                        + ` — de ${res.largoAntes} a ${res.largoDespues} letras, ${res.vinetas} viñetas`
+                        + (res.slug ? ` · <a href="/propiedad/${res.slug}" target="_blank" rel="noopener">ver ficha</a>` : ''));
+                } else {
+                    fallidas++;
+                    // Una que falla NO detiene el resto, pero tampoco se marca
+                    // como hecha, así que la próxima pasada la vuelve a intentar.
+                    rellenoLog(`<span style="color:#b45309;">⚠</span> <strong>${res.titulo || 'una propiedad'}</strong> — ${res.error}`);
+                    if (fallidas >= 5 && hechas === 0) {
+                        rellenoLog('<strong style="color:#b91c1c;">Se detuvo: fallaron 5 seguidas sin ninguna bien. Revisá el error de arriba antes de seguir.</strong>');
+                        break;
+                    }
+                }
+                if (d.faltan === 0) {
+                    rellenoLog('<strong style="color:#15803d;">✅ Listo, no queda ninguna.</strong>');
+                    break;
+                }
+            }
+
+            rellenoCorriendo = false;
+            boton.innerHTML = '✨ Seguir';
+            boton.disabled = false;
+            texto.textContent = `${hechas} fichas completadas${fallidas ? `, ${fallidas} con problema` : ''}`
+                + (costo ? ` · costó $${costo.toFixed(2)}` : '');
+            revisarRelleno();
+        }
+
         async function subirSeleccionCompleta() {
             const btn = document.getElementById('btn-traer-seleccion');
             const url = document.getElementById('f-link-seleccion').value.trim();
@@ -3823,6 +3938,7 @@
         CostoSVAuth.requireLogin(() => {
             agregarBotonesAtras();
             cargarPropiedades();
+            revisarRelleno();
             cargarFranquicias();
             cargarLeads();
             cargarKyc();

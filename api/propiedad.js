@@ -305,6 +305,11 @@ function render(p) {
     p.m2 ? `<span><i class="fas fa-vector-square"></i> ${esc(areaFmt(p.m2))}</span>` : '',
     p.tamano_lote ? `<span><i class="fas fa-ruler-combined"></i> Lote ${esc(areaFmt(p.tamano_lote))}</span>` : '',
     p.tamano_construccion ? `<span><i class="fas fa-drafting-compass"></i> Construcción ${esc(areaFmt(p.tamano_construccion))}</span>` : '',
+    // Tres datos que la página de RE/MAX siempre traía y el importador tiraba
+    // (`garagespaces`, `stories`, `yearbuilt`). Ver lib/fichaRemax.js.
+    p.parqueos ? `<span><i class="fas fa-car"></i> ${esc(p.parqueos)} ${Number(p.parqueos) === 1 ? 'parqueo' : 'parqueos'}</span>` : '',
+    p.plantas ? `<span><i class="fas fa-layer-group"></i> ${esc(p.plantas)} ${Number(p.plantas) === 1 ? 'nivel' : 'niveles'}</span>` : '',
+    p.anio_construccion ? `<span><i class="fas fa-hammer"></i> Construida en ${esc(p.anio_construccion)}</span>` : '',
     fmtFecha(p.fecha_publicacion) ? `<span><i class="fas fa-calendar-day"></i> Publicado: ${esc(fmtFecha(p.fecha_publicacion))}</span>` : '',
   ].filter(Boolean).join('');
 

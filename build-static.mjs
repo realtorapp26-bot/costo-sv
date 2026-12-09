@@ -35,7 +35,7 @@ const EXCLUIR = new Set([
   // (guerrero-properties.com/build-static.mjs devolvía 200). No filtraban
   // nada —el repo es público— pero no tienen nada que hacer ahí.
   'build-static.mjs', 'build-seo.mjs', 'predeploy-check.mjs',
-  'prueba-leadmeta.mjs',
+  'prueba-leadmeta.mjs', 'prueba-fichas.mjs',
 ]);
 
 function log(msg) {

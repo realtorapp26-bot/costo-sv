@@ -2,18 +2,24 @@
 // La API key vive SOLO como variable de entorno en Vercel (ANTHROPIC_API_KEY),
 // nunca en el código ni en el navegador.
 import { exigirSesion } from '../lib/sesionPanel.js';
+import {
+    MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN, costoDeUso,
+} from '../lib/fichaRemax.js';
+import { estadoDelRelleno, rehacerUna } from '../lib/rellenarFichas.js';
 
-// Precios aproximados de Claude Haiku (USD por token) — ajustar si Anthropic los cambia.
+// Una llamada al modelo con una ficha larga puede tardar medio minuto, y el
+// relleno hace una por pedido. Sin esto, Vercel corta a los 10 segundos.
+export const config = { maxDuration: 60 };
+
 const MAX_DESCRIPCION = 8000; // caracteres de descripcion_original que se le mandan a Claude
-
-const PRECIO_INPUT_POR_TOKEN = 1 / 1_000_000;
-const PRECIO_OUTPUT_POR_TOKEN = 5 / 1_000_000;
 
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
 
-async function registrarUso(inputTokens, outputTokens) {
-    const costo = inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
+async function registrarUso(inputTokens, outputTokens, uso) {
+    const costo = uso
+        ? costoDeUso(uso)
+        : inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
     try {
         await fetch(`${SUPA_URL}/rest/v1/uso_ia`, {
             method: 'POST',
@@ -39,6 +45,48 @@ export default async function handler(req, res) {
     if (!apiKey) {
         res.status(500).json({ error: 'Falta configurar ANTHROPIC_API_KEY en Vercel' });
         return;
+    }
+
+    // ------------------------------------------------------------
+    //  Modo relleno: rehacer las fichas que quedaron cortas.
+    //  Va en ESTA función y no en una nueva porque Vercel Hobby topa en 12
+    //  funciones y ya estamos en 12 (ver CLAUDE.md). Pasarse rompe el build
+    //  sin dar error: el sitio sigue sirviendo el deploy anterior.
+    // ------------------------------------------------------------
+    const modo = (req.body || {}).modo;
+    if (modo === 'estado_relleno' || modo === 'rehacer_una') {
+        const cabecera = req.headers.authorization || req.headers.Authorization || '';
+        const token = String(cabecera).replace(/^Bearer\s+/i, '').trim();
+        try {
+            const estado = await estadoDelRelleno(token);
+            if (modo === 'estado_relleno') {
+                res.status(200).json({
+                    faltan: estado.pendientes.length,
+                    ya_hechas: estado.yaHechas,
+                    total_con_link: estado.total,
+                    siguiente: estado.pendientes.length
+                        ? (estado.pendientes[0].titulo || estado.pendientes[0].slug)
+                        : null,
+                });
+                return;
+            }
+            if (!estado.pendientes.length) {
+                res.status(200).json({ terminado: true, faltan: 0, ya_hechas: estado.yaHechas });
+                return;
+            }
+            const resultado = await rehacerUna(estado.pendientes[0], token, apiKey);
+            if (resultado.ok && resultado.uso) await registrarUso(0, 0, resultado.uso);
+            res.status(200).json({
+                terminado: false,
+                faltan: estado.pendientes.length - (resultado.ok ? 1 : 0),
+                ya_hechas: estado.yaHechas,
+                resultado,
+            });
+            return;
+        } catch (e) {
+            res.status(502).json({ error: e.message });
+            return;
+        }
     }
 
     const {
@@ -105,8 +153,12 @@ export default async function handler(req, res) {
                 'anthropic-version': '2023-06-01',
             },
             body: JSON.stringify({
-                model: 'claude-haiku-4-5-20251001',
-                max_tokens: 300,
+                model: MODELO_COPY,
+                // 300 alcanzaba con Haiku, que no razonaba antes de responder.
+                // Los modelos actuales piensan de fábrica y ese razonamiento se
+                // cobra como salida y sale del mismo presupuesto: con 300 la
+                // respuesta vuelve vacía.
+                max_tokens: 4000,
                 system: esFranquicia ? systemFranquicia : systemPropiedad,
                 messages: [{ role: 'user', content: `Redactá el copy de venta para ${esFranquicia ? 'esta franquicia' : 'esta propiedad'}:\n\n${datos}` }],
             }),
@@ -119,11 +171,15 @@ export default async function handler(req, res) {
         }
 
         const data = await resp.json();
-        const copy = data.content?.[0]?.text || '';
+        // Con thinking activado la respuesta trae bloques de varios tipos, no
+        // solo texto: `content[0]` puede ser el razonamiento y venir vacío.
+        const copy = (data.content || [])
+            .filter((b) => b && b.type === 'text')
+            .map((b) => b.text)
+            .join('')
+            .trim();
 
-        if (data.usage) {
-            await registrarUso(data.usage.input_tokens || 0, data.usage.output_tokens || 0);
-        }
+        if (data.usage) await registrarUso(0, 0, data.usage);
 
         res.status(200).json({ copy });
     } catch (err) {

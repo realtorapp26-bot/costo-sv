@@ -10,17 +10,20 @@
 // Ver lib/tituloRemax.js. Para un pegado manual que no sea de RE/MAX, el
 // título sigue saliendo del modelo (y el prompt le pide español).
 
-import { tituloEsDesdeHtml } from '../lib/tituloRemax.js';
+import { tituloEsDesdeHtml, informationDesdeHtml } from '../lib/tituloRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
-
-const PRECIO_INPUT_POR_TOKEN = 1 / 1_000_000;
-const PRECIO_OUTPUT_POR_TOKEN = 5 / 1_000_000;
+import {
+    MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
+    datosDeInformation, generarCopyVenta, costoDeUso,
+} from '../lib/fichaRemax.js';
 
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
 
-async function registrarUso(inputTokens, outputTokens) {
-    const costo = inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
+async function registrarUso(inputTokens, outputTokens, uso) {
+    const costo = uso
+        ? costoDeUso(uso)
+        : inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
     try {
         await fetch(`${SUPA_URL}/rest/v1/uso_ia`, {
             method: 'POST',
@@ -65,20 +68,23 @@ export default async function handler(req, res) {
                 'anthropic-version': '2023-06-01',
             },
             body: JSON.stringify({
-                model: 'claude-haiku-4-5-20251001',
-                max_tokens: 800,
+                model: MODELO_COPY,
+                // 800 era suficiente cuando la descripcion se pedia resumida en
+                // 1-2 oraciones. Ahora se pide completa, y los modelos actuales
+                // razonan antes de responder: ese razonamiento se cobra como
+                // salida y sale del mismo presupuesto.
+                max_tokens: 8000,
                 system: `Extraés datos de un listado inmobiliario a partir de texto pegado por el usuario (copiado por él de una página web). ` +
                     `Respondé ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni markdown, con estas claves exactas: ` +
                     `titulo (string), precio (string, con símbolo $ si corresponde), ubicacion (string), categoria (una de: ${CATEGORIAS_VALIDAS.join(' | ')}), ` +
-                    `habitaciones (string o null), banos (string o null), m2 (string o null), descripcion (string, resumen breve de 1-2 oraciones), ` +
+                    `habitaciones (string o null), banos (string o null), m2 (string o null), `
+                    + `descripcion (string: el texto COMPLETO de la descripcion del listado, tal cual, SIN resumir ni recortar — es la materia prima del texto de venta, `
+                    + `asi que si se resume se pierden medidas, distancias, amenidades y estado legal), ` +
                     `tipo_contrato ("venta" o "alquiler", default "venta"), tipo_propiedad_detalle (string o null, ej "Casa", "Apartamento", "Lote/Terreno"), ` +
                     `id_externo (string o null, el código/ID interno del listado si aparece), tamano_lote (string o null), tamano_construccion (string o null), ` +
                     `latitud (número o null), longitud (número o null), tour_virtual_url (string o null), video_url (string o null), ` +
                     `fecha_publicacion (string ISO "YYYY-MM-DD" o null — la fecha en que se publicó el listado, ej. de "Publicado: septiembre 03, 2026" → "2026-09-03"), ` +
                     `garage (boolean), hoa (boolean, si tiene cuota de mantenimiento/asociación), comunidad_cerrada (boolean), propiedad_nueva (boolean), ` +
-                    `copy_venta (string: un texto de venta persuasivo y profesional de 3-5 oraciones en español, con intención de venta clara y una llamada a la acción al final; ` +
-                    `respetá siempre los datos reales del listado — precio, ubicación, características — pero reformulá libremente el texto para que se lea mejor que el original; ` +
-                    `texto plano, sin emojis ni markdown, listo para pegar en Marketplace o en el sitio web). ` +
                     `IMPORTANTE: el titulo va SIEMPRE en español — si el listado está en inglés, traducilo (ej. "HOUSE FOR SALE IN ATACO" -> ` +
                     `"Casa en venta en Ataco"). Nunca lo dejes en MAYÚSCULAS SOSTENIDAS ni termines el titulo con punto. ` +
                     `IMPORTANTE: nunca incluyas nombre de agente, oficina, email o teléfono del agente aunque aparezcan en el texto — no son relevantes para esta extracción. ` +
@@ -106,7 +112,7 @@ export default async function handler(req, res) {
         }
 
         if (data.usage) {
-            await registrarUso(data.usage.input_tokens || 0, data.usage.output_tokens || 0);
+            await registrarUso(data.usage.input_tokens || 0, data.usage.output_tokens || 0, data.usage);
         }
 
         // El título en español del propio listado le gana al del modelo: es el
@@ -114,6 +120,35 @@ export default async function handler(req, res) {
         // pegado es el HTML de RE/MAX Connect; si no está, se deja el extraído.
         const tituloEs = tituloEsDesdeHtml(texto);
         if (tituloEs) extraido.titulo = tituloEs;
+
+        // Cuando lo pegado es el HTML de RE/MAX, los datos duros se leen del
+        // bloque `var information` en vez de confiar en lo que entendió el
+        // modelo: ahí están exactos y con nombre propio (`bedroomstotal`,
+        // `garagespaces`, `stories`, `yearbuilt`). El modelo los lee de la
+        // página renderizada y se le pueden escapar.
+        const info = informationDesdeHtml(texto);
+        if (info) Object.assign(extraido, datosDeInformation(info));
+
+        // El texto de venta se arma con el prompt compartido, el mismo que usa
+        // la importación de selecciones (lib/fichaRemax.js). Antes salía de
+        // este mismo JSON pidiendo "3-5 oraciones", y por eso las fichas
+        // quedaban cortas.
+        const copy = await generarCopyVenta(
+            { ...extraido, descripcion_original: extraido.descripcion },
+            info,
+            apiKey,
+        );
+        if (copy.texto) {
+            extraido.copy_venta = copy.texto;
+            if (copy.uso) await registrarUso(0, 0, copy.uso);
+        } else {
+            // Sin texto de venta la ficha cae a `descripcion_original`, que es
+            // la descripción completa del listado: queda larga, solo sin
+            // secciones. Se avisa para que Walter lo sepa y pueda reintentar.
+            console.error('extraer-datos: no se pudo generar el copy:', copy.error);
+            extraido.aviso_copy = 'No se pudo generar el texto de venta con secciones ('
+                + copy.error + '). Se guarda la descripción completa del listado.';
+        }
 
         res.status(200).json({ datos: extraido });
     } catch (err) {
