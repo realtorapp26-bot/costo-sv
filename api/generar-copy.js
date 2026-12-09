@@ -57,8 +57,12 @@ export default async function handler(req, res) {
     if (modo === 'estado_relleno' || modo === 'rehacer_una') {
         const cabecera = req.headers.authorization || req.headers.Authorization || '';
         const token = String(cabecera).replace(/^Bearer\s+/i, '').trim();
+        // Las que ya fallaron en esta corrida. Sin esto, una propiedad que
+        // falla siempre vuelve a salir primera y el relleno gira sobre ella
+        // sin llegar nunca a las demas.
+        const saltar = Array.isArray((req.body || {}).saltar) ? req.body.saltar : [];
         try {
-            const estado = await estadoDelRelleno(token);
+            const estado = await estadoDelRelleno(token, saltar);
             if (modo === 'estado_relleno') {
                 res.status(200).json({
                     faltan: estado.pendientes.length,

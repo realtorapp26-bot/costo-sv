@@ -1684,11 +1684,13 @@
             caja.insertAdjacentHTML('afterbegin', `<div style="padding:3px 0; border-bottom:1px solid #e2e8f0;">${html}</div>`);
         }
 
+        const rellenoFallidas = new Set();
+
         async function pedirRelleno(modo) {
             const r = await fetch('/api/generar-copy', {
                 method: 'POST',
                 headers: await CostoSVAuth.authHeaders(),
-                body: JSON.stringify({ modo }),
+                body: JSON.stringify({ modo, saltar: [...rellenoFallidas] }),
             });
             const data = await r.json().catch(() => ({}));
             if (!r.ok) throw new Error(data.error || `el servidor respondió ${r.status}`);
@@ -1745,8 +1747,10 @@
                         + (res.slug ? ` · <a href="/propiedad/${res.slug}" target="_blank" rel="noopener">ver ficha</a>` : ''));
                 } else {
                     fallidas++;
-                    // Una que falla NO detiene el resto, pero tampoco se marca
-                    // como hecha, así que la próxima pasada la vuelve a intentar.
+                    // Se anota para no volver a pedirla en esta corrida. No
+                    // queda marcada como hecha en el servidor, así que si se
+                    // vuelve a empezar mañana se reintenta.
+                    if (res.id) rellenoFallidas.add(res.id);
                     rellenoLog(`<span style="color:#b45309;">⚠</span> <strong>${res.titulo || 'una propiedad'}</strong> — ${res.error}`);
                     if (fallidas >= 5 && hechas === 0) {
                         rellenoLog('<strong style="color:#b91c1c;">Se detuvo: fallaron 5 seguidas sin ninguna bien. Revisá el error de arriba antes de seguir.</strong>');

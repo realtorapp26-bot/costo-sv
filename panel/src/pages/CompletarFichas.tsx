@@ -22,6 +22,7 @@ import { Button, Card } from '../components/ui';
 
 type Resultado = {
   ok: boolean;
+  id?: string;
   titulo?: string;
   slug?: string | null;
   error?: string;
@@ -40,11 +41,11 @@ type Respuesta = {
   resultado?: Resultado;
 };
 
-async function pedir(modo: 'estado_relleno' | 'rehacer_una'): Promise<Respuesta> {
+async function pedir(modo: 'estado_relleno' | 'rehacer_una', saltar: string[] = []): Promise<Respuesta> {
   const res = await fetch('/api/generar-copy', {
     method: 'POST',
     headers: await cabecerasConSesion(),
-    body: JSON.stringify({ modo }),
+    body: JSON.stringify({ modo, saltar }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `el servidor respondio ${res.status}`);
@@ -59,10 +60,15 @@ export function CompletarFichas() {
   // Una ref, no el estado: el bucle de abajo la lee en cada vuelta y necesita
   // ver el valor nuevo apenas Walter aprieta Pausar, no el de este render.
   const seguir = useRef(false);
+  // Las que ya fallaron en esta corrida. Sin esto, una propiedad que falla
+  // siempre vuelve a salir primera y el relleno gira sobre ella sin llegar
+  // nunca a las demas. No se marcan como hechas en el servidor, asi que
+  // manana se reintentan.
+  const fallidas = useRef<Set<string>>(new Set());
 
   const revisar = useCallback(async () => {
     try {
-      const d = await pedir('estado_relleno');
+      const d = await pedir('estado_relleno', [...fallidas.current]);
       setFaltan(d.faltan ?? 0);
       setEstado(
         d.faltan
@@ -86,14 +92,14 @@ export function CompletarFichas() {
     seguir.current = true;
     setCorriendo(true);
     let hechas = 0;
-    let fallidas = 0;
+    let conProblema = 0;
     let costo = 0;
 
     while (seguir.current) {
-      setEstado(`Trabajando... ${hechas} listas${fallidas ? `, ${fallidas} con problema` : ''}.`);
+      setEstado(`Trabajando... ${hechas} listas${conProblema ? `, ${conProblema} con problema` : ''}.`);
       let d: Respuesta;
       try {
-        d = await pedir('rehacer_una');
+        d = await pedir('rehacer_una', [...fallidas.current]);
       } catch (e) {
         setLineas((l) => [{ ok: false, error: 'Se corto: ' + (e as Error).message }, ...l]);
         break;
@@ -108,10 +114,11 @@ export function CompletarFichas() {
         hechas += 1;
         costo += r.costo || 0;
       } else {
-        fallidas += 1;
+        if (r.id) fallidas.current.add(r.id);
+        conProblema += 1;
         // Una que falla no detiene al resto, pero tampoco queda marcada como
         // hecha: la proxima pasada la vuelve a intentar.
-        if (fallidas >= 5 && hechas === 0) {
+        if (conProblema >= 5 && hechas === 0) {
           setLineas((l) => [
             { ok: false, error: 'Se detuvo: fallaron 5 seguidas sin ninguna bien. Revisa el error de arriba.' },
             ...l,
@@ -125,7 +132,7 @@ export function CompletarFichas() {
     seguir.current = false;
     setCorriendo(false);
     setEstado(
-      `${hechas} fichas completadas${fallidas ? `, ${fallidas} con problema` : ''}`
+      `${hechas} fichas completadas${conProblema ? `, ${conProblema} con problema` : ''}`
       + (costo ? ` - costo $${costo.toFixed(2)}` : ''),
     );
     void revisar();
