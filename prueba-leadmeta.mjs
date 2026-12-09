@@ -157,5 +157,82 @@ chequear('rescata el presupuesto por su valor', desconocida.presupuesto, 'Tengo 
 chequear('rescata el plazo por su valor      ', desconocida.plazo, 'Inmediato (este mes)');
 chequear('y la prioridad sale caliente       ', calcularPrioridad(desconocida), 'caliente');
 
+// ============================================================
+//  Formulario de ALQUILER "Calificador alquiler - Casa San Gabriel sin SMS
+//  (Dic 2026)" — 1492651109403935. Casa de Metrópolis San Gabriel, $850/mes.
+//
+//  Acá la pregunta de dinero no es un presupuesto sino "¿puedes dar depósito
+//  y primer mes?", y el plazo no es cuándo compra sino cuándo se muda. Antes
+//  de arreglarlo, las 16 combinaciones salían 🟡 tibio: ni la mejor ni la peor
+//  se distinguían.
+// ============================================================
+
+const MUDANZA = ['Este mes', 'En 1 a 2 meses', 'En 3 meses o más', 'Solo estoy viendo opciones'];
+const DEPOSITO = ['Sí, de inmediato', 'Sí, en unas semanas', 'Necesito negociarlo', 'No por ahora'];
+
+const ESPERADO_ALQUILER = {
+  'Este mes|Sí, de inmediato': 'caliente',
+  'Este mes|Sí, en unas semanas': 'caliente',
+  'Este mes|Necesito negociarlo': 'tibio',
+  'Este mes|No por ahora': 'frio',
+  'En 1 a 2 meses|Sí, de inmediato': 'caliente',
+  'En 1 a 2 meses|Sí, en unas semanas': 'caliente',
+  'En 1 a 2 meses|Necesito negociarlo': 'tibio',
+  'En 1 a 2 meses|No por ahora': 'frio',
+  'En 3 meses o más|Sí, de inmediato': 'tibio',
+  'En 3 meses o más|Sí, en unas semanas': 'tibio',
+  'En 3 meses o más|Necesito negociarlo': 'tibio',
+  'En 3 meses o más|No por ahora': 'frio',
+  'Solo estoy viendo opciones|Sí, de inmediato': 'frio',
+  'Solo estoy viendo opciones|Sí, en unas semanas': 'frio',
+  'Solo estoy viendo opciones|Necesito negociarlo': 'frio',
+  'Solo estoy viendo opciones|No por ahora': 'frio',
+};
+
+const PREGUNTAS_ALQUILER = {
+  mudanza: '¿Para cuándo necesitas mudarte?',
+  personas: '¿Cuántas personas vivirían en la casa?',
+  deposito: '¿Puedes dar depósito y primer mes de renta?',
+};
+
+console.log('\n=== Formulario de alquiler 1492651109403935 (field_data completo) ===');
+for (const mudanza of MUDANZA) {
+  for (const deposito of DEPOSITO) {
+    const r = mapearRespuestas([
+      { name: 'full_name', values: ['Inquilino de prueba'] },
+      { name: comoMeta(PREGUNTAS_ALQUILER.mudanza), values: [mudanza] },
+      { name: comoMeta(PREGUNTAS_ALQUILER.personas), values: ['3 a 4'] },
+      { name: comoMeta(PREGUNTAS_ALQUILER.deposito), values: [deposito] },
+    ]);
+    chequear(
+      `muda ${mudanza.padEnd(26)} + depósito ${deposito.padEnd(20)}`,
+      calcularPrioridad(r),
+      ESPERADO_ALQUILER[`${mudanza}|${deposito}`],
+    );
+  }
+}
+
+// El depósito es la pregunta de dinero del alquiler: tiene que leerse como
+// `presupuesto`, y la mudanza como `plazo`. Si eso falla, la prioridad sale
+// null y el panel no muestra etiqueta.
+console.log('\n=== El alquiler se mapea a los mismos dos campos ===');
+const alquiler = mapearRespuestas([
+  { name: comoMeta(PREGUNTAS_ALQUILER.mudanza), values: ['Este mes'] },
+  { name: comoMeta(PREGUNTAS_ALQUILER.personas), values: ['5 a 6'] },
+  { name: comoMeta(PREGUNTAS_ALQUILER.deposito), values: ['Sí, de inmediato'] },
+]);
+chequear('el depósito se lee como presupuesto', alquiler.presupuesto, 'Sí, de inmediato');
+chequear('la mudanza se lee como plazo       ', alquiler.plazo, 'Este mes');
+chequear('cuántas personas queda en `otras`  ', alquiler.otras.length, 1);
+
+// Si Meta manda el depósito ANTES de la mudanza, no se deben pisar.
+console.log('\n=== Mismo formulario con las preguntas en otro orden ===');
+const alOtroOrden = mapearRespuestas([
+  { name: comoMeta(PREGUNTAS_ALQUILER.deposito), values: ['Sí, de inmediato'] },
+  { name: comoMeta(PREGUNTAS_ALQUILER.mudanza), values: ['Solo estoy viendo opciones'] },
+]);
+chequear('el depósito no se robó el plazo    ', alOtroOrden.plazo, 'Solo estoy viendo opciones');
+chequear('y sale frío, no caliente           ', calcularPrioridad(alOtroOrden), 'frio');
+
 console.log(fallos === 0 ? '\n>>> TODO PASA' : `\n>>> ${fallos} FALLAS`);
 process.exit(fallos ? 1 : 0);

@@ -2562,7 +2562,7 @@
                     <td>
                         ${l.propiedad_referencia || '—'}
                         ${l.presupuesto ? `<div style="font-size:.74rem; color:#334155; font-weight:600; margin-top:4px;">${l.presupuesto}</div>` : ''}
-                        ${l.plazo ? `<div style="font-size:.72rem; color:#64748b;">Compra en ${l.plazo}</div>` : ''}
+                        ${l.plazo ? `<div style="font-size:.72rem; color:#64748b;" title="Cuándo quiere comprar, o mudarse si es alquiler">Plazo: ${l.plazo}</div>` : ''}
                         ${l.proposito ? `<div style="font-size:.72rem; color:#94a3b8;">${l.proposito}</div>` : ''}
                     </td>
                     <td>
@@ -2664,7 +2664,7 @@
             if (l.propiedad_referencia) partes.push(`Propiedad / Anuncio: ${l.propiedad_referencia}`);
             if (l.prioridad) partes.push(`Prioridad: ${PRIORIDAD_LABEL[l.prioridad] || l.prioridad}`);
             if (l.presupuesto) partes.push(`Presupuesto: ${l.presupuesto}`);
-            if (l.plazo) partes.push(`Compra en: ${l.plazo}`);
+            if (l.plazo) partes.push(`Plazo: ${l.plazo}`);
             if (l.proposito) partes.push(`Para: ${l.proposito}`);
             if (l.formulario) partes.push(`Formulario: ${l.formulario}`);
             if (l.campana) {

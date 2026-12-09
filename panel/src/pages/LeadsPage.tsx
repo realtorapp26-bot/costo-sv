@@ -492,7 +492,7 @@ function LeadCard({
       {(l.presupuesto || l.plazo) && (
         <div className="mt-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-xs leading-tight text-slate-600">
           {l.presupuesto && <div className="font-medium text-slate-700">{l.presupuesto}</div>}
-          {l.plazo && <div>Compra en {l.plazo}</div>}
+          {l.plazo && <div title="Cuándo quiere comprar, o mudarse si es alquiler">Plazo: {l.plazo}</div>}
           {l.proposito && <div className="text-slate-400">{l.proposito}</div>}
         </div>
       )}
@@ -587,7 +587,7 @@ function DetalleModal({ lead, onClose }: { lead: LeadConContacto | null; onClose
             )}
             {lead.plazo && (
               <div>
-                <span className="font-semibold text-slate-800">Compra en:</span> {lead.plazo}
+                <span className="font-semibold text-slate-800">Plazo:</span> {lead.plazo}
               </div>
             )}
             {lead.proposito && (
