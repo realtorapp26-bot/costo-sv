@@ -267,22 +267,57 @@ Escribime para recibir el dossier completo o coordinar una visita.'
 where slug = 'finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah';
 
 -- ============================================================
+-- 8) Coordenadas del mapa - las tres propiedades que las tenian en null.
+--
+--    Sin latitud/longitud, el feed del catalogo de Meta SALTA la fila (Meta
+--    rechaza inmuebles sin ubicacion) y la ficha no dibuja el mapa.
+--    Los pines los paso Walter el 2026-12-08.
+--
+--    Quintas Montecristo: pin exacto del terreno.
+--    Suenos Dorados: pin exacto. Lo que habia en Supabase
+--      (13.292687, -88.892568) estaba a unos 130 m del lugar real.
+--    Finca Guayaltepe: OJO, este pin es el de la Casa Comunal de Guayaltepec,
+--      o sea el centro del canton, no el casco de la finca. Para una finca de
+--      110 manzanas cae dentro de la zona y sirve para que el catalogo de Meta
+--      no la salte, pero NO es la entrada exacta. Si Walter consigue el pin
+--      del porton, se actualiza con un update igual a este.
+-- ============================================================
+update propiedades set
+  latitud = 13.816403,
+  longitud = -89.695214
+where slug = 'terreno-de-esquina-en-venta-en-quintas-montecristo';
+
+update propiedades set
+  latitud = 13.292625,
+  longitud = -88.891342
+where slug = 'rancho-eco-sostenible-en-venta-suenos-dorados-cost';
+
+update propiedades set
+  latitud = 13.9297353,
+  longitud = -89.9011603
+where slug = 'finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah';
+
+-- ============================================================
 --  VERIFICACIÓN — tiene que devolver 7 filas, todas con `quedo_largo` = true.
 --
+--  Esta consulta va AL FINAL a proposito: el SQL Editor de Supabase muestra
+--  solo el resultado de la ULTIMA instruccion. Si despues de ella viniera un
+--  update, Walter veria "Success. No rows returned" y se quedaria sin la
+--  comprobacion.
 --  Para qué sirve: si un slug estuviera mal escrito, el UPDATE de arriba
 --  afectaría 0 filas y Postgres NO avisaría — "Success" igual. Esta consulta
 --  es la que lo delata: la propiedad aparecería con `quedo_largo` = false
 --  (texto corto, o sea el viejo), o no aparecería del todo.
 --  Los 7 slugs se verificaron en vivo el 2026-12-08 (las 7 fichas dan 200).
 -- ============================================================
-select substring(titulo, 1, 34)              as propiedad,
+select substring(titulo, 1, 30)              as propiedad,
        precio,
        habitaciones                           as hab,
        banos,
        tamano_lote                            as lote,
-       tamano_construccion                    as construccion,
        length(copy_venta)                     as largo_del_texto,
-       length(copy_venta) > 700               as quedo_largo
+       length(copy_venta) > 700               as quedo_largo,
+       (latitud is not null)                  as tiene_mapa
   from propiedades
  where slug in (
    'luxury-residence-in-golden-lake-san-luis-la-herrad',
