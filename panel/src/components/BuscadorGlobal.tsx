@@ -10,7 +10,7 @@
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCartas, useContratos, useKyc, useLeads, usePropiedades } from '../lib/queries';
 import { buscarEnTodo, type Resultado, type Seccion } from '../lib/buscar';
 
@@ -20,6 +20,7 @@ export function BuscadorGlobal() {
   const [marcado, setMarcado] = useState(0);
   const caja = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
 
   // Las cinco listas ya están en memoria si la sección se visitó; si no,
   // TanStack las trae una vez y las deja cacheadas.
@@ -38,6 +39,10 @@ export function BuscadorGlobal() {
   // abrir un resultado que ya no está en la lista.
   useEffect(() => { setMarcado(0); }, [texto]);
 
+  // Al cambiar de seccion, la caja muestra lo que esa pagina esta filtrando.
+  const qActual = params.get('q') || '';
+  useEffect(() => { setTexto(qActual); }, [qActual]);
+
   // Cerrar al hacer clic afuera.
   useEffect(() => {
     function fuera(e: MouseEvent) {
@@ -47,9 +52,24 @@ export function BuscadorGlobal() {
     return () => document.removeEventListener('mousedown', fuera);
   }, []);
 
+  // Cada letra filtra tambien la pagina que esta abierta detras, no solo el
+  // desplegable: pedido de Walter, y es lo que uno espera de un buscador.
+  // Va por el `?q=` de la direccion, que es de donde cada seccion lee su
+  // filtro, asi que no hace falta cablear nada pagina por pagina.
+  function escribir(valor: string) {
+    setTexto(valor);
+    setAbierto(true);
+    const p = new URLSearchParams(params);
+    if (valor.trim()) p.set('q', valor); else p.delete('q');
+    // `replace` para no llenar el boton "atras" con una entrada por letra.
+    setParams(p, { replace: true });
+  }
+
   function ir(r: Resultado) {
     setAbierto(false);
-    setTexto('');
+    // El texto se deja puesto a proposito: la pagina a la que se llega queda
+    // filtrada por el mismo texto, y vaciar la caja haria que no se entienda
+    // por que la lista esta recortada.
     navigate(r.ruta);
   }
 
@@ -78,7 +98,7 @@ export function BuscadorGlobal() {
       <input
         type="search"
         value={texto}
-        onChange={(e) => { setTexto(e.target.value); setAbierto(true); }}
+        onChange={(e) => escribir(e.target.value)}
         onFocus={() => setAbierto(true)}
         onKeyDown={teclas}
         placeholder="Buscar cliente, propiedad…"

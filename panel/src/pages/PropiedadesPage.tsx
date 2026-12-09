@@ -9,6 +9,7 @@ import { Badge, Button, Card, ChipRow, EmptyState, StatCard, cx, inputClass } fr
 import { PropiedadFormModal } from './PropiedadFormModal';
 import { ImportarPropiedad } from './ImportarPropiedad';
 import { CompletarFichas } from './CompletarFichas';
+import { useTextoBusqueda } from '../components/CajaBusqueda';
 
 type FiltroPublicada = 'si' | 'no';
 
@@ -28,9 +29,10 @@ export function PropiedadesPage() {
   const eliminarMutacion = useDeletePropiedad();
 
   const [params, setParams] = useSearchParams();
-  // Arranca con lo que mande el buscador de arriba (`?q=`): si no, el clic
-  // lleva a esta página pero muestra el catálogo entero.
-  const [busqueda, setBusqueda] = useState(params.get('q') || '');
+  // Sigue al `?q=` en vivo: mientras Walter escribe en la caja de arriba,
+  // la lista de abajo se va filtrando sola. Con `useState` se quedaba con
+  // el valor del primer render y la tabla no acompañaba.
+  const [busqueda, setBusqueda] = useTextoBusqueda();
   const [fCategoria, setFCategoria] = useState<Categoria | null>(null);
   const [fContrato, setFContrato] = useState<TipoContrato | null>(null);
   const [fPublicada, setFPublicada] = useState<FiltroPublicada | null>(null);
