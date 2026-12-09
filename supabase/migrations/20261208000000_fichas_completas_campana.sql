@@ -298,7 +298,15 @@ update propiedades set
 where slug = 'finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah';
 
 -- ============================================================
---  VERIFICACIÓN — tiene que devolver 7 filas, todas con `quedo_largo` = true.
+--  VERIFICACIÓN — tiene que devolver 7 filas, todas con `texto_nuevo` = true
+--  y `tiene_mapa` = true.
+--
+--  ⚠️ Esta consulta ya se corrió (Walter, 2026-12-08) y en esa primera versión
+--  usaba `length(copy_venta) > 700`, lo cual era un umbral mal elegido: el
+--  local GZG, que es el texto más corto, tiene 677 caracteres y salía `false`
+--  sin que nada estuviera mal. Ahora el chequeo mira si el texto tiene
+--  viñetas (•), que es lo que de verdad distingue los textos nuevos de los
+--  viejos: los siete nuevos las tienen y ninguno de los viejos las tenía.
 --
 --  Esta consulta va AL FINAL a proposito: el SQL Editor de Supabase muestra
 --  solo el resultado de la ULTIMA instruccion. Si despues de ella viniera un
@@ -316,7 +324,7 @@ select substring(titulo, 1, 30)              as propiedad,
        banos,
        tamano_lote                            as lote,
        length(copy_venta)                     as largo_del_texto,
-       length(copy_venta) > 700               as quedo_largo,
+       copy_venta like '%•%'                  as texto_nuevo,
        (latitud is not null)                  as tiene_mapa
   from propiedades
  where slug in (
