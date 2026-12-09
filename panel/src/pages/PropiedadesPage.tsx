@@ -8,6 +8,7 @@ import type { PropiedadCampos } from '../lib/queries';
 import { Badge, Button, Card, ChipRow, EmptyState, StatCard, cx, inputClass } from '../components/ui';
 import { PropiedadFormModal } from './PropiedadFormModal';
 import { ImportarPropiedad } from './ImportarPropiedad';
+import { CompletarFichas } from './CompletarFichas';
 
 type FiltroPublicada = 'si' | 'no';
 
@@ -181,6 +182,10 @@ export function PropiedadesPage() {
           }}
         />
       )}
+
+      {/* Solo aparece mientras queden fichas cortas; cuando no queda ninguna
+          el propio componente no dibuja nada. */}
+      {!soloMias && <CompletarFichas />}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Publicadas" value={kpis.publicadas} icon="fas fa-eye" tono="emerald" />

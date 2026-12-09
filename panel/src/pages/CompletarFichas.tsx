@@ -1,0 +1,194 @@
+// ============================================================
+//  Completar las fichas viejas (pendiente 13)
+//
+//  Las fichas importadas antes de diciembre de 2026 se bajaron con un prompt
+//  que pedia "3-5 oraciones": se traia la descripcion completa de RE/MAX y
+//  despues se tiraba. Esto vuelve a leer la pagina de cada propiedad y
+//  reescribe el texto con secciones, medidas y amenidades.
+//
+//  EL BUCLE VIVE ACA, EN EL NAVEGADOR, no en el servidor: una funcion de
+//  Vercel se muere a los 60 segundos y cada ficha tarda cerca de medio
+//  minuto. Haciendo un pedido por ficha no hay limite de tiempo total, se ve
+//  el avance, y si se cierra la pestana no se pierde nada -- el servidor
+//  anota cuales ya hizo en `propiedades_copy_respaldo`.
+//
+//  Mismo bloque que el del panel clasico (panel.html), porque una feature de
+//  panel va en los dos. El trabajo de verdad lo hace lib/rellenarFichas.js.
+// ============================================================
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { cabecerasConSesion } from '../lib/importar';
+import { Button, Card } from '../components/ui';
+
+type Resultado = {
+  ok: boolean;
+  titulo?: string;
+  slug?: string | null;
+  error?: string;
+  largoAntes?: number;
+  largoDespues?: number;
+  vinetas?: number;
+  costo?: number;
+};
+
+type Respuesta = {
+  terminado?: boolean;
+  faltan?: number;
+  ya_hechas?: number;
+  siguiente?: string | null;
+  total_con_link?: number;
+  resultado?: Resultado;
+};
+
+async function pedir(modo: 'estado_relleno' | 'rehacer_una'): Promise<Respuesta> {
+  const res = await fetch('/api/generar-copy', {
+    method: 'POST',
+    headers: await cabecerasConSesion(),
+    body: JSON.stringify({ modo }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `el servidor respondio ${res.status}`);
+  return data;
+}
+
+export function CompletarFichas() {
+  const [faltan, setFaltan] = useState<number | null>(null);
+  const [estado, setEstado] = useState('Revisando cuantas faltan...');
+  const [lineas, setLineas] = useState<Resultado[]>([]);
+  const [corriendo, setCorriendo] = useState(false);
+  // Una ref, no el estado: el bucle de abajo la lee en cada vuelta y necesita
+  // ver el valor nuevo apenas Walter aprieta Pausar, no el de este render.
+  const seguir = useRef(false);
+
+  const revisar = useCallback(async () => {
+    try {
+      const d = await pedir('estado_relleno');
+      setFaltan(d.faltan ?? 0);
+      setEstado(
+        d.faltan
+          ? `Faltan ${d.faltan} fichas por completar${d.ya_hechas ? ` (${d.ya_hechas} ya listas)` : ''}.`
+          : 'Todas las fichas estan completas.',
+      );
+    } catch (e) {
+      setEstado('No se pudo revisar: ' + (e as Error).message);
+    }
+  }, []);
+
+  useEffect(() => { void revisar(); }, [revisar]);
+
+  async function alternar() {
+    if (corriendo) {
+      seguir.current = false;
+      setCorriendo(false);
+      setEstado('Pausado. Lo que ya se hizo quedo guardado.');
+      return;
+    }
+    seguir.current = true;
+    setCorriendo(true);
+    let hechas = 0;
+    let fallidas = 0;
+    let costo = 0;
+
+    while (seguir.current) {
+      setEstado(`Trabajando... ${hechas} listas${fallidas ? `, ${fallidas} con problema` : ''}.`);
+      let d: Respuesta;
+      try {
+        d = await pedir('rehacer_una');
+      } catch (e) {
+        setLineas((l) => [{ ok: false, error: 'Se corto: ' + (e as Error).message }, ...l]);
+        break;
+      }
+      if (d.terminado) {
+        setLineas((l) => [{ ok: true, titulo: 'No quedan fichas por completar.' }, ...l]);
+        break;
+      }
+      const r = d.resultado || { ok: false, error: 'el servidor no devolvio resultado' };
+      setLineas((l) => [r, ...l]);
+      if (r.ok) {
+        hechas += 1;
+        costo += r.costo || 0;
+      } else {
+        fallidas += 1;
+        // Una que falla no detiene al resto, pero tampoco queda marcada como
+        // hecha: la proxima pasada la vuelve a intentar.
+        if (fallidas >= 5 && hechas === 0) {
+          setLineas((l) => [
+            { ok: false, error: 'Se detuvo: fallaron 5 seguidas sin ninguna bien. Revisa el error de arriba.' },
+            ...l,
+          ]);
+          break;
+        }
+      }
+      if (d.faltan === 0) break;
+    }
+
+    seguir.current = false;
+    setCorriendo(false);
+    setEstado(
+      `${hechas} fichas completadas${fallidas ? `, ${fallidas} con problema` : ''}`
+      + (costo ? ` - costo $${costo.toFixed(2)}` : ''),
+    );
+    void revisar();
+  }
+
+  if (faltan === 0 && !lineas.length) return null;
+
+  return (
+    <Card className="space-y-3 border-2 border-dashed border-gold/60 p-4">
+      <div>
+        <h2 className="font-serif text-base font-bold text-navy">Completar las fichas viejas</h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          Las fichas importadas antes quedaron con una descripcion de dos o tres oraciones. Esto
+          vuelve a leer la pagina de RE/MAX de cada una y la reescribe completa, con secciones,
+          medidas y amenidades. <strong>Guarda el texto anterior antes de cambiarlo</strong>, asi
+          que si alguna sale peor se puede devolver.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="gold" onClick={alternar} disabled={faltan === 0 && !corriendo}>
+          <i className={corriendo ? 'fas fa-pause' : 'fas fa-wand-magic-sparkles'} />
+          {corriendo ? 'Pausar' : lineas.length ? 'Seguir' : 'Empezar'}
+        </Button>
+        <span className="text-xs text-slate-500">{estado}</span>
+      </div>
+
+      {lineas.length > 0 && (
+        <div className="max-h-80 space-y-1 overflow-y-auto rounded-md bg-slate-50 p-2.5 text-xs leading-relaxed">
+          {lineas.map((r, i) => (
+            <div key={i} className="border-b border-slate-200 py-1 last:border-0">
+              {r.ok ? (
+                <span>
+                  <span className="text-emerald-600">&#10003;</span>{' '}
+                  <strong className="text-slate-700">{r.titulo}</strong>
+                  {r.largoDespues ? (
+                    <> &mdash; de {r.largoAntes} a {r.largoDespues} letras, {r.vinetas} vinetas</>
+                  ) : null}
+                  {r.slug ? (
+                    <>
+                      {' '}&middot;{' '}
+                      <a
+                        href={`/propiedad/${r.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 underline"
+                      >
+                        ver ficha
+                      </a>
+                    </>
+                  ) : null}
+                </span>
+              ) : (
+                <span>
+                  <span className="text-amber-600">&#9888;</span>{' '}
+                  <strong className="text-slate-700">{r.titulo || 'una propiedad'}</strong>
+                  {' '}&mdash; {r.error}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}

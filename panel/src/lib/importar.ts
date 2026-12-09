@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 // Las funciones /api/traer-html, /api/extraer-datos y /api/traer-seleccion
 // exigen la sesion del panel desde el 2026-12-02: antes cualquiera podia
 // llamarlas y gastar los creditos de IA. Ver lib/sesionPanel.js.
-async function cabecerasConSesion(): Promise<Record<string, string>> {
+export async function cabecerasConSesion(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error('Tu sesion expiro. Volve a entrar al panel e intenta de nuevo.');
