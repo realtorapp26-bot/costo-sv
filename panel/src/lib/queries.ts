@@ -494,19 +494,33 @@ export function useDeleteOfertaBorrador() {
 // lista de propiedades muestra el agente en cada renglón y pedir una fila
 // por renglón serían 90 consultas.
 //
-// La tabla la crea una migración que Walter aplica a mano, así que mientras
-// no la haya corrido PostgREST responde 404/400. Eso NO es un error que
-// valga la pena mostrar: el panel sigue funcionando sin la columna, solo
-// sin el dato. Por eso devuelve un mapa vacío en vez de tirar.
+// La tabla la crea una migración que Walter aplica a mano en el SQL Editor.
+// Mientras no la haya corrido, PostgREST responde PGRST205 ("no existe esa
+// tabla"). Eso NO debe romper la página -- pero tampoco puede quedar como
+// un mapa vacío a secas: si se confunde "no hay datos todavía" con "falta
+// la tabla", el botón de traerlos deja apretar y falla 90 veces seguidas
+// sin decir por qué. Por eso el estado viaja aparte, en `faltaTabla`.
+export interface ContactosPropiedad {
+  porId: Map<string, PropiedadContacto>;
+  faltaTabla: boolean;
+}
+
+const SIN_TABLA = '42P01'; // relation does not exist
+const SIN_TABLA_POSTGREST = 'PGRST205'; // la tabla no está en el caché de esquema
+
 export function useContactosPropiedad() {
   return useQuery({
     queryKey: ['propiedades_contacto'],
-    queryFn: async (): Promise<Map<string, PropiedadContacto>> => {
+    queryFn: async (): Promise<ContactosPropiedad> => {
       const { data, error } = await supabase.from('propiedades_contacto').select('*');
-      if (error) return new Map();
-      const m = new Map<string, PropiedadContacto>();
-      for (const fila of (data ?? []) as PropiedadContacto[]) m.set(fila.propiedad_id, fila);
-      return m;
+      const porId = new Map<string, PropiedadContacto>();
+      if (error) {
+        const falta = error.code === SIN_TABLA || error.code === SIN_TABLA_POSTGREST
+          || /propiedades_contacto/.test(error.message || '');
+        return { porId, faltaTabla: falta };
+      }
+      for (const fila of (data ?? []) as PropiedadContacto[]) porId.set(fila.propiedad_id, fila);
+      return { porId, faltaTabla: false };
     },
     staleTime: 60_000,
   });

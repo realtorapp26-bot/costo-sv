@@ -29,9 +29,11 @@ type Linea = { ok: boolean; titulo: string; detalle: string };
 export function TraerContactos({
   propiedades,
   contactos,
+  faltaTabla,
 }: {
   propiedades: Propiedad[];
   contactos?: Map<string, PropiedadContacto>;
+  faltaTabla?: boolean;
 }) {
   const guardar = useGuardarContacto();
   const [corriendo, setCorriendo] = useState(false);
@@ -131,6 +133,28 @@ export function TraerContactos({
       + (dadasDeBaja ? `, ${dadasDeBaja} con el listado dado de baja en RE/MAX` : '')
       + (conProblema ? `, ${conProblema} con problema` : '')
       + '.',
+    );
+  }
+
+  // Sin la tabla no hay donde guardar: el boton apretaria 90 veces y
+  // fallaria 90 veces. Mejor decir que falta y como se arregla.
+  if (faltaTabla) {
+    return (
+      <Card className="space-y-2 border-2 border-dashed border-amber-400 bg-amber-50 p-4">
+        <h3 className="font-semibold text-amber-900">
+          <i className="fas fa-triangle-exclamation mr-1.5" /> Falta un paso en Supabase
+        </h3>
+        <p className="text-sm text-amber-900">
+          Para guardar a que agente llamar por cada propiedad hace falta crear la tabla
+          <code className="mx-1 rounded bg-amber-100 px-1">propiedades_contacto</code>
+          en la base. Corre el SQL que te paso Claude en el <strong>SQL Editor</strong> de
+          Supabase y volve a cargar esta pagina con <strong>Ctrl+Shift+R</strong>.
+        </p>
+        <p className="text-xs text-amber-800">
+          Mientras tanto el panel funciona igual, solo que la columna &ldquo;Quien la tiene&rdquo;
+          queda vacia.
+        </p>
+      </Card>
     );
   }
 

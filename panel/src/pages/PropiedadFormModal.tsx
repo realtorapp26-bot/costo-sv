@@ -227,7 +227,7 @@ export function PropiedadFormModal({
 
         {propiedad && (
           <Seccion titulo="A quien llamar por esta propiedad">
-            <ContactoSeccion propiedad={propiedad} contacto={contactos?.get(propiedad.id)} />
+            <ContactoSeccion propiedad={propiedad} contacto={contactos?.porId.get(propiedad.id)} />
           </Seccion>
         )}
 

@@ -1808,13 +1808,22 @@
         let contactosSeguir = false;
 
         // La tabla la crea una migración que se aplica a mano. Mientras no
-        // esté, PostgREST responde 404 y el panel sigue andando sin el dato:
-        // un mapa vacío, no un error en la cara.
+        // esté, PostgREST responde 404. El panel sigue andando sin el dato,
+        // pero el estado se guarda aparte en `faltaTablaContactos`: si se
+        // confunde "no hay datos todavía" con "falta la tabla", el botón
+        // deja apretar y falla 90 veces sin decir por qué.
+        let faltaTablaContactos = false;
+
         async function cargarContactos() {
             try {
                 const headers = await CostoSVAuth.authHeaders();
                 const res = await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto?select=*`, { headers });
-                if (!res.ok) { contactosPorPropiedad = new Map(); return; }
+                if (!res.ok) {
+                    faltaTablaContactos = res.status === 404;
+                    contactosPorPropiedad = new Map();
+                    return;
+                }
+                faltaTablaContactos = false;
                 const filas = await res.json();
                 contactosPorPropiedad = new Map((filas || []).map(f => [f.propiedad_id, f]));
             } catch (ex) {
@@ -1884,6 +1893,11 @@
                 await cargarContactos();
                 const faltan = propiedadesSinContacto(props);
                 window.__propsContactos = props;
+                if (faltaTablaContactos) {
+                    est.innerHTML = '<strong style="color:#b45309;">Falta crear la tabla <code>propiedades_contacto</code> en Supabase.</strong> Corré el SQL en el SQL Editor y recargá esta página.';
+                    document.getElementById('btn-contactos').disabled = true;
+                    return;
+                }
                 est.textContent = faltan.length
                     ? `Faltan ${faltan.length} propiedades por saber a qué agente llamar.`
                     : 'Ya están todas.';

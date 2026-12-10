@@ -20,6 +20,7 @@ export function PropiedadesPage() {
   const togglePublicada = useTogglePublicada();
   const toggleCaptacion = useToggleCaptacionPropia();
   const { data: contactos } = useContactosPropiedad();
+  const porId = contactos?.porId;
 
   // La estrella es un clic suelto, no un formulario: si la escritura falla no
   // hay ningun lugar donde se note, asi que el error se avisa directo.
@@ -194,7 +195,13 @@ export function PropiedadesPage() {
           el propio componente no dibuja nada. */}
       {!soloMias && <CompletarFichas />}
 
-      {!soloMias && <TraerContactos propiedades={propiedades} contactos={contactos} />}
+      {!soloMias && (
+        <TraerContactos
+          propiedades={propiedades}
+          contactos={porId}
+          faltaTabla={!!contactos?.faltaTabla}
+        />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Publicadas" value={kpis.publicadas} icon="fas fa-eye" tono="emerald" />
@@ -299,7 +306,7 @@ export function PropiedadesPage() {
                 onToggleCaptacion={() => marcarCaptacion(p.id, !p.captacion_propia)}
                 onEditar={() => editar(p)}
                 onEliminar={() => eliminar(p)}
-                contacto={contactos?.get(p.id)}
+                contacto={porId?.get(p.id)}
               />
             ))}
           </div>
@@ -371,7 +378,7 @@ export function PropiedadesPage() {
                     <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{p.precio}</td>
                     <td className="px-4 py-3">{TIPO_CONTRATO_LABEL[p.tipo_contrato]}</td>
                     <td className="max-w-[13rem] px-4 py-3">
-                      <QuienLaTiene contacto={contactos?.get(p.id)} />
+                      <QuienLaTiene contacto={porId?.get(p.id)} />
                     </td>
                     <td className="px-4 py-3">
                       <button
