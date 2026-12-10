@@ -18,7 +18,6 @@ const BIZ = {
   name: 'Walter Guerrero',
   jobTitle: 'Agente Inmobiliario',
   affiliation: 'RE/MAX Elite',
-  areaServed: 'El Salvador',
   telephone: '+503 7038-1376',
   email: 'walter.guerrero@remax.com.sv',
   siteName: 'Walter Guerrero · RE/MAX Elite',
@@ -29,7 +28,26 @@ const BIZ = {
     'https://www.facebook.com/profile.php?id=61556364535348',
     'https://www.tiktok.com/@walter.realtor2',
   ],
+  // Las zonas donde de verdad hay propiedades publicadas (contadas sobre la
+  // tabla `propiedades`), no una lista de deseos. Antes era el string
+  // "El Salvador" a secas, que no le dice a un buscador que este agente
+  // trabaja Costa del Sol o la Ruta de las Flores.
+  areasServidas: [
+    'El Salvador', 'San Salvador', 'La Libertad', 'Sonsonate', 'La Paz',
+    'Costa del Sol', 'Golden Lake', 'Ruta de las Flores', 'Chalatenango',
+    'Ahuachapán', 'Santa Ana',
+  ],
+  // Confirmado por Walter el 2026-12-10. La direccion de la oficina NO se
+  // publica (pidio dejarla fuera): el sitio solo dice "San Salvador, previa
+  // cita", y poner una calle aqui seria publicar un dato que la pagina no
+  // respalda.
+  horario: ['Mo-Fr 08:00-17:00', 'Sa 08:00-12:00'],
 };
+
+// La portada canonica es el apex (https://guerrero-properties.com/), no
+// /index.html: son la misma pagina con dos direcciones, y hasta hoy el
+// canonical apuntaba a la version con archivo.
+const rutaDe = (file) => (file === 'index.html' ? '' : file);
 
 // file -> etiqueta corta para el breadcrumb (index no lleva breadcrumb)
 const PAGES = {
@@ -58,12 +76,18 @@ function jsonld(file, title, desc, label) {
     { '@type': 'RealEstateAgent', '@id': '%%SITE_URL%%/#agent',
       name: `${BIZ.name} — ${BIZ.affiliation}`, url: '%%SITE_URL%%/',
       image: BIZ.ogImage, telephone: BIZ.telephone, email: BIZ.email,
-      areaServed: BIZ.areaServed, sameAs: BIZ.sameAs,
+      // Walter no es una inmobiliaria suelta: es asociado de RE/MAX Elite, y
+      // eso hay que decirlo en los datos y no solo en el logo.
+      parentOrganization: { '@type': 'RealEstateAgent', name: BIZ.affiliation },
+      memberOf: { '@type': 'RealEstateAgent', name: BIZ.affiliation },
+      areaServed: BIZ.areasServidas.map((n) => ({ '@type': 'Place', name: n })),
+      openingHours: BIZ.horario,
+      sameAs: BIZ.sameAs,
       employee: { '@type': 'Person', name: BIZ.name, jobTitle: BIZ.jobTitle, worksFor: BIZ.affiliation } },
   ];
   if (label) {
     graph.push({ '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: '%%SITE_URL%%/index.html' },
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: '%%SITE_URL%%/' },
       { '@type': 'ListItem', position: 2, name: label, item: `%%SITE_URL%%/${file}` },
     ]});
   }
@@ -74,13 +98,13 @@ function bloque(file, title, desc, label) {
   const t = esc(title), d = esc(desc);
   return `    <!-- SEO-META:START (generado por build-seo.mjs — no editar a mano) -->
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="%%SITE_URL%%/${file}">
+    <link rel="canonical" href="%%SITE_URL%%/${rutaDe(file)}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="${esc(BIZ.siteName)}">
     <meta property="og:locale" content="es_SV">
     <meta property="og:title" content="${t}">
     <meta property="og:description" content="${d}">
-    <meta property="og:url" content="%%SITE_URL%%/${file}">
+    <meta property="og:url" content="%%SITE_URL%%/${rutaDe(file)}">
     <meta property="og:image" content="${BIZ.ogImage}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${t}">

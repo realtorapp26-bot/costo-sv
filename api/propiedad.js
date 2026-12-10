@@ -25,6 +25,9 @@ const AGENTE = {
   foto: '/assets/walter-guerrero-retocada.png',
 };
 import { precioFmt, areaFmt } from '../lib/formato.js';
+import {
+  altFoto, areaM2, direccionPartes, numeroLimpio, tipoCorto, tituloCortoFicha,
+} from '../lib/fichaSeo.js';
 
 const FOTO_RESPALDO = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80';
 
@@ -309,6 +312,7 @@ function render(p) {
   const url = `${SITE_URL}/propiedad/${slug}`;
   const precioN = precioNumero(p.precio);
   const contrato = p.tipo_contrato === 'alquiler' ? 'Alquiler' : 'Venta';
+  const tituloCorto = tituloCortoFicha(p);
 
   const descripcion = (p.copy_venta || p.descripcion_original || '').trim();
   const recorte = (t, n) => {
@@ -392,21 +396,55 @@ function render(p) {
     ? `<div class="ficha-thumbs">${fotos.map((f, i) => {
       const thumbOpt = imgOpt(f, 160, 65) !== f;
       const srcset = thumbOpt ? ` srcset="${esc([160, 280].map((w) => `${imgOpt(f, w, 65)} ${w}w`).join(', '))}" sizes="96px"` : '';
-      return `<button type="button" class="ficha-thumb${i === 0 ? ' activo' : ''}" onclick="verFoto(${i})"><img src="${esc(imgOpt(f, 280, 65))}"${srcset} alt="${esc(p.titulo)} — foto ${i + 1}" loading="lazy" decoding="async"></button>`;
+      return `<button type="button" class="ficha-thumb${i === 0 ? ' activo' : ''}" onclick="verFoto(${i})"><img src="${esc(imgOpt(f, 280, 65))}"${srcset} alt="${esc(altFoto(p, i + 1))}" loading="lazy" decoding="async"></button>`;
     }).join('')}</div>`
     : '';
+
+  // --- Datos estructurados ---------------------------------------------
+  // `ubicacion` es texto libre ("Golden Lake, Costa del Sol, La Herradura,
+  // La Paz, El Salvador") y antes entraba ENTERO en addressLocality, o sea
+  // que el departamento y el país quedaban escondidos dentro del nombre de
+  // la ciudad. Ahora se parte en locality / region / country.
+  const dir = direccionPartes(p.ubicacion);
+  const esTerreno = tipoCorto(p) === 'Terreno';
+  // Solo se declaran medidas que de verdad están en metros cuadrados: si el
+  // agente las cargó en varas o manzanas, areaM2() devuelve null y el campo
+  // se omite (declarar varas como MTK sería publicar un dato falso).
+  const areaLote = areaM2(p.tamano_lote) || (esTerreno ? areaM2(p.m2) : null);
+  const areaConstruccion = areaM2(p.tamano_construccion);
+  const habitacionesN = numeroLimpio(p.habitaciones);
+  const banosN = numeroLimpio(p.banos);
+  const m2Valor = (valor) => ({ '@type': 'QuantitativeValue', value: valor, unitCode: 'MTK' });
 
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': ['Product', 'Residence'],
+        // RealEstateListing es el tipo que buscadores y asistentes reconocen
+        // como "este anuncio es un inmueble en venta/alquiler". Product y
+        // Residence se mantienen porque son los que sostienen `offers` y las
+        // medidas, y quitarlos haría perder el precio en los resultados.
+        '@type': ['Product', 'Residence', 'RealEstateListing'],
         name: p.titulo,
         description: descripcion || metaDesc,
         image: fotos,
         url,
         ...(p.fecha_publicacion ? { datePosted: p.fecha_publicacion } : {}),
-        ...(p.ubicacion ? { address: { '@type': 'PostalAddress', addressLocality: p.ubicacion, addressCountry: 'SV' } } : {}),
+        ...(dir.locality ? {
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: dir.locality,
+            ...(dir.region ? { addressRegion: dir.region } : {}),
+            addressCountry: 'SV',
+          },
+        } : {}),
+        ...(p.latitud != null && p.longitud != null ? {
+          geo: { '@type': 'GeoCoordinates', latitude: p.latitud, longitude: p.longitud },
+        } : {}),
+        ...(areaConstruccion ? { floorSize: m2Valor(areaConstruccion) } : {}),
+        ...(areaLote ? { lotSize: m2Valor(areaLote) } : {}),
+        ...(habitacionesN ? { numberOfRooms: habitacionesN } : {}),
+        ...(banosN ? { numberOfBathroomsTotal: banosN } : {}),
         ...(precioN ? { offers: { '@type': 'Offer', price: precioN, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url, seller: { '@type': 'RealEstateAgent', name: 'Walter Guerrero — RE/MAX Elite' } } } : {}),
       },
       {
@@ -446,23 +484,27 @@ function render(p) {
     fbq('track', 'PageView');
     fbq('track', 'ViewContent', ${JSON.stringify(viewContentParams)});
     </script>
-    <noscript><img height="1" width="1" style="display:none"
+    <noscript><img alt="" height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
-    <title>${esc(p.titulo)} — ${esc(p.precio ? precioLegible(p.precio, p.tipo_contrato) : contrato)} | Walter Guerrero RE/MAX Elite</title>
+    <!-- El <title> va CORTO (≤ 60 caracteres) a propósito: el título que
+         escribe el agente mide 100+ y Google lo cortaba justo donde estaba
+         el precio. El título completo sigue íntegro en el <h1> de abajo.
+         Ver lib/fichaSeo.js. -->
+    <title>${esc(tituloCorto)}</title>
     <meta name="description" content="${esc(metaDesc)}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="${esc(url)}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Walter Guerrero · RE/MAX Elite">
     <meta property="og:locale" content="es_SV">
-    <meta property="og:title" content="${esc(p.titulo)} — ${esc(p.precio ? precioLegible(p.precio, p.tipo_contrato) : '')}">
+    <meta property="og:title" content="${esc(tituloCorto)}">
     <meta property="og:description" content="${esc(metaDesc)}">
     <meta property="og:url" content="${esc(url)}">
     <meta property="og:image" content="${esc(foto0)}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${esc(p.titulo)} — ${esc(p.precio ? precioLegible(p.precio, p.tipo_contrato) : '')}">
+    <meta name="twitter:title" content="${esc(tituloCorto)}">
     <meta name="twitter:description" content="${esc(metaDesc)}">
     <meta name="twitter:image" content="${esc(foto0)}">
     <meta name="theme-color" content="#0f172a">
@@ -612,7 +654,7 @@ function render(p) {
     <div class="ficha-wrap">
         <a href="/propiedades.html#${esc(slug)}" class="ficha-volver"><i class="fas fa-arrow-left"></i> Volver al inventario</a>
 
-        <img id="ficha-hero" class="ficha-hero-img" src="${esc(imgOpt(foto0, 1080, 75))}" srcset="${esc(heroSrcset)}" sizes="${HERO_SIZES}" fetchpriority="high" decoding="async" alt="${esc(p.titulo)}" onerror="this.removeAttribute('srcset');this.src='${FOTO_RESPALDO}'" onclick="abrirGaleria()">
+        <img id="ficha-hero" class="ficha-hero-img" src="${esc(imgOpt(foto0, 1080, 75))}" srcset="${esc(heroSrcset)}" sizes="${HERO_SIZES}" fetchpriority="high" decoding="async" alt="${esc(altFoto(p, 1))}" onerror="this.removeAttribute('srcset');this.src='${FOTO_RESPALDO}'" onclick="abrirGaleria()">
         ${galeriaThumbs}
 
         <!-- El encabezado vive FUERA de las dos columnas. Así, en celular, el
@@ -766,11 +808,17 @@ function render(p) {
         var FICHA_SHARE = { titulo: ${JSON.stringify(p.titulo)}, url: ${JSON.stringify(url)} };
         var FICHA_ID = ${JSON.stringify(p.id)};
         var FICHA_IDX = 0;
+        var FICHA_ALT_BASE = ${JSON.stringify(altFoto(p, 0))};
         function verFoto(i) {
             FICHA_IDX = i;
             var hero = document.getElementById('ficha-hero');
             var f = FICHA_FOTOS[i] || FICHA_FOTOS[0];
-            if (hero) hero.src = (window.imgOpt ? window.imgOpt(f, 1080, 75) : f);
+            if (hero) {
+                hero.src = (window.imgOpt ? window.imgOpt(f, 1080, 75) : f);
+                // El alt tiene que seguir a la foto: si no, al cambiar de foto
+                // la descripcion queda hablando de la numero 1 para siempre.
+                hero.alt = FICHA_ALT_BASE + ' — foto ' + (i + 1);
+            }
             document.querySelectorAll('.ficha-thumb').forEach(function (t, idx) { t.classList.toggle('activo', idx === i); });
         }
         function abrirGaleria() {
@@ -798,7 +846,12 @@ function render(p) {
 </html>`;
 }
 
-export { render, youtubeId, buscarPropiedad };
+// `imgOpt` se exporta para que build-listado.mjs arme las tarjetas estáticas
+// de propiedades.html con EXACTAMENTE las mismas URLs de imagen. Es la cuarta
+// vez que una copia de la misma lógica se desincroniza en este repo
+// (títulos, precios, dominios de imagen, lectura de la respuesta de Claude),
+// así que esta vez se comparte en vez de copiarse.
+export { render, youtubeId, buscarPropiedad, imgOpt };
 
 export default async function handler(req, res) {
   const raw = (req.query && (req.query.slug || req.query.propiedad)) || '';

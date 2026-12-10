@@ -34,8 +34,9 @@ const EXCLUIR = new Set([
   // parte del sitio. Hasta hoy se copiaban y quedaban servidos en vivo
   // (guerrero-properties.com/build-static.mjs devolvía 200). No filtraban
   // nada —el repo es público— pero no tienen nada que hacer ahí.
-  'build-static.mjs', 'build-seo.mjs', 'predeploy-check.mjs',
+  'build-static.mjs', 'build-seo.mjs', 'build-listado.mjs', 'predeploy-check.mjs',
   'prueba-leadmeta.mjs', 'prueba-fichas.mjs', 'prueba-buscador.mjs', 'prueba-contactos.mjs', 'prueba-respuesta-ia.mjs', 'prueba-emparejar.mjs',
+  'prueba-fichaseo.mjs',
 ]);
 
 function log(msg) {
@@ -54,6 +55,20 @@ log('Copiando el sitio público (archivos estáticos) ...');
 for (const entry of readdirSync(ROOT)) {
   if (EXCLUIR.has(entry) || entry.startsWith('.')) continue;
   cpSync(join(ROOT, entry), join(OUT, entry), { recursive: true });
+}
+
+// Las listas de propiedades de propiedades.html y golden-lake.html las armaba
+// SOLO JavaScript en el navegador: el HTML que recibe un buscador no traía
+// ningún enlace a /propiedad/... Acá se escriben en HTML real sobre la copia
+// de dist_site/ (el repo no se toca). Si Supabase no contesta, se avisa y el
+// build sigue: las páginas quedan como antes y el sitio se publica igual.
+log('Escribiendo los listados de propiedades en HTML real ...');
+try {
+  const { generarListados } = await import('./build-listado.mjs');
+  for (const hecho of await generarListados(OUT)) console.log('  ✅ ' + hecho);
+} catch (err) {
+  console.warn('  ⚠️  No se pudieron generar los listados estáticos: ' + err.message);
+  console.warn('     El sitio se publica igual; las listas las seguirá armando el navegador.');
 }
 
 log('Instalando dependencias del panel ...');

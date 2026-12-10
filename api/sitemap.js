@@ -14,9 +14,24 @@ const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
 const SITE_URL = 'https://guerrero-properties.com';
 
-// file -> priority (mismo criterio que tenía el sitemap.xml estático)
+// Propiedades que siguen marcadas como publicadas en la base pero cuya URL
+// /propiedad/<slug> NO devuelve la ficha: vercel.json la redirige a otra
+// página. Un sitemap con URLs que redirigen hace que Search Console las
+// marque como error y gasta rastreo en balde, así que se omiten acá.
+// ⚠️ Si se agrega o quita un redirect de /propiedad/... en vercel.json, hay
+// que actualizar esta lista; son los dos únicos lugares donde vive el dato.
+const SLUGS_REDIRIGIDOS = new Set([
+  // La casa contemporánea de Golden Lake se vendió y Walter decidió que todo
+  // su tráfico vaya al proyecto (pendiente 10 del estado compartido).
+  'new-contemporary-home-for-sale-in-golden-lake-cost',
+]);
+
+// file -> priority (mismo criterio que tenía el sitemap.xml estático).
+// La portada va como '' porque su URL canónica es el ápex del dominio
+// (https://guerrero-properties.com/), no /index.html: son la misma página y
+// listar las dos es contenido duplicado.
 const PAGINAS_FIJAS = {
-  'index.html': 1.0,
+  '': 1.0,
   'vender.html': 0.8,
   'comprar.html': 0.8,
   'invertir.html': 0.8,
@@ -49,6 +64,7 @@ export default async function handler(req, res) {
     const propiedades = await propiedadesPublicadas();
     for (const p of propiedades) {
       const slug = p.slug || p.id;
+      if (SLUGS_REDIRIGIDOS.has(String(slug))) continue;
       const lastmod = p.updated_at ? new Date(p.updated_at).toISOString() : null;
       entradas.push(urlEntry(`${SITE_URL}/propiedad/${slug}`, '0.85', lastmod));
     }

@@ -649,7 +649,15 @@ window.imgOpt = function (url, w, q) {
     const contador = document.getElementById('lightbox-contador');
     const prev = document.getElementById('lightbox-prev');
     const next = document.getElementById('lightbox-next');
-    if (img) img.src = fotosActuales[idxActual] || '';
+    if (img) {
+      img.src = fotosActuales[idxActual] || '';
+      // El visor arrancaba con alt="" fijo: quien usa lector de pantalla no
+      // sabia que foto estaba viendo. El titulo lo pasa quien abre el visor
+      // (las tarjetas lo tienen en data-share-titulo).
+      const de = fotosActuales.length > 1 ? ` ${idxActual + 1} de ${fotosActuales.length}` : '';
+      const quien = (compartirInfo && compartirInfo.titulo) ? ` — ${compartirInfo.titulo}` : '';
+      img.alt = `Foto${de}${quien}`;
+    }
     const varias = fotosActuales.length > 1;
     if (contador) contador.textContent = varias ? `${idxActual + 1} / ${fotosActuales.length}` : '';
     if (prev) prev.style.display = varias ? 'flex' : 'none';

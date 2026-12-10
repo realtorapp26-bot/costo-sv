@@ -136,6 +136,46 @@ try {
   errores.push('No se pudo verificar lib/tituloRemax.js: ' + e.message);
 }
 
+// 6. Los marcadores donde el build escribe los listados en HTML real.
+//    Si alguien los borra editando a mano, build-listado.mjs tira un error y
+//    las dos paginas vuelven a quedar SIN ningun enlace a /propiedad/... en
+//    el HTML, que es justo lo que se arreglo. El fallo seria invisible: las
+//    paginas siguen funcionando en el navegador.
+const MARCAS = {
+  'propiedades.html': ['LISTADO', 'INDICE'],
+  'golden-lake.html': ['LISTADO-GL'],
+};
+for (const [archivo, marcas] of Object.entries(MARCAS)) {
+  let txt = '';
+  try {
+    txt = readFileSync(new URL('./' + archivo, import.meta.url), 'utf8');
+  } catch {
+    errores.push(`No se pudo leer ${archivo}`);
+    continue;
+  }
+  for (const marca of marcas) {
+    for (const punta of ['START', 'END']) {
+      if (!txt.includes(`<!-- ${marca}:${punta} -->`)) {
+        errores.push(`${archivo}: falta el marcador <!-- ${marca}:${punta} -->, `
+          + 'asi que el build no puede escribir el listado en HTML real (ver build-listado.mjs).');
+      }
+    }
+  }
+}
+
+// 7. llms.txt no puede salir con los huecos sin llenar.
+try {
+  const llms = readFileSync(new URL('./llms.txt', import.meta.url), 'utf8');
+  if (/CONFIRMAR|\[DIRECCI/i.test(llms)) {
+    errores.push('llms.txt todavia tiene un hueco marcado CONFIRMAR — llenalo o borra esa linea.');
+  }
+  if (!llms.includes('guerrero-properties.com')) {
+    errores.push('llms.txt no menciona el dominio del sitio.');
+  }
+} catch {
+  errores.push('Falta llms.txt en la raiz.');
+}
+
 // Resultado
 if (errores.length) {
   console.error('\n❌ PRE-DEPLOY BLOQUEADO — no publicar:\n' + errores.map(e => '  - ' + e).join('\n') + '\n');

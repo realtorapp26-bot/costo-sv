@@ -3,5 +3,11 @@
 
 User-agent: *
 Allow: /
+# El panel de administración y las funciones del servidor son internas: no son
+# páginas para visitantes y no tienen nada que hacer en un buscador.
+# /panel ya manda además la cabecera X-Robots-Tag: noindex (ver vercel.json);
+# esto es para que ni siquiera gasten el rastreo en entrar.
+Disallow: /panel
+Disallow: /api
 
 Sitemap: https://guerrero-properties.com/sitemap.xml
