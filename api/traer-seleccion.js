@@ -1,6 +1,10 @@
 // ============================================================
 //  Costo SV — Traer una selección completa de RE/MAX Connect
 //  Ruta: POST /api/traer-seleccion   body: { url }
+//        POST /api/traer-seleccion   body: { accion: 'contacto', url }
+//             -> { contacto: { oficina, agente, telefono, correo } }
+//             El agente de RE/MAX que publico ESE listado, para que el
+//             panel sepa a quien llamar. Ver lib/contactoRemax.js.
 //
 //  Las "selecciones" (share.remax-ccamls.com/s/<codigo>) son una página
 //  con varias propiedades juntas (foto, título, precio, ubicación,
@@ -24,6 +28,7 @@ import {
   MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
   datosDeInformation, generarCopyVenta, costoDeUso,
 } from '../lib/fichaRemax.js';
+import { traerContacto } from '../lib/contactoRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
@@ -290,6 +295,31 @@ export default async function handler(req, res) {
   // Solo el panel. Sin esto, cualquiera que supiera la dirección podía
   // disparar esta función -- ver lib/sesionPanel.js.
   if (!(await exigirSesion(req, res))) return;
+
+  // ---------- "¿quién tiene esta propiedad?" ----------
+  // Rama aparte de la misma función, no un archivo nuevo en api/: el plan
+  // Hobby de Vercel topa en 12 funciones serverless y ya estamos justo en
+  // 12 (mismo motivo que lib/sesionPanel.js). Esta rama no llama a Claude:
+  // solo abre la página del listado y lee el agente que lo publicó.
+  if (req.body && req.body.accion === 'contacto') {
+    const link = String((req.body && req.body.url) || '').trim();
+    if (!link) {
+      res.status(400).json({ error: 'Falta el link del listado.' });
+      return;
+    }
+    const r = await traerContacto(link);
+    if (r.error) {
+      // 404 cuando el listado ya no existe y 502 cuando es pasajero: así el
+      // panel sabe si tiene sentido volver a intentar, sin leer el texto.
+      res.status(r.vencido ? 404 : 502).json({
+        error: r.error, vencido: !!r.vencido, reintentable: !!r.reintentable,
+      });
+      return;
+    }
+    res.status(200).json({ contacto: r.contacto });
+    return;
+  }
+
 
   const raw = (req.body && req.body.url) || '';
   const u = String(raw).trim();

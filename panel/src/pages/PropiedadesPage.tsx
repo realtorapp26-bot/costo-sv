@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { Categoria, Propiedad, TipoContrato } from '../lib/types';
+import type { Categoria, Propiedad, PropiedadContacto, TipoContrato } from '../lib/types';
 import { CATEGORIAS, PUBLICADA_CLASE, TIPO_CONTRATO_LABEL } from '../lib/enums';
 import { normalizar } from '../lib/format';
-import { useDeletePropiedad, usePropiedades, useToggleCaptacionPropia, useTogglePublicada } from '../lib/queries';
+import { useContactosPropiedad, useDeletePropiedad, usePropiedades, useToggleCaptacionPropia, useTogglePublicada } from '../lib/queries';
 import type { PropiedadCampos } from '../lib/queries';
 import { Badge, Button, Card, ChipRow, EmptyState, StatCard, cx, inputClass } from '../components/ui';
 import { PropiedadFormModal } from './PropiedadFormModal';
 import { ImportarPropiedad } from './ImportarPropiedad';
 import { CompletarFichas } from './CompletarFichas';
+import { TraerContactos } from './TraerContactos';
+import { QuienLaTiene } from '../components/ContactoPropiedad';
 import { useTextoBusqueda } from '../components/CajaBusqueda';
 
 type FiltroPublicada = 'si' | 'no';
@@ -17,6 +19,7 @@ export function PropiedadesPage() {
   const { data: propiedades = [], isLoading, error } = usePropiedades();
   const togglePublicada = useTogglePublicada();
   const toggleCaptacion = useToggleCaptacionPropia();
+  const { data: contactos } = useContactosPropiedad();
 
   // La estrella es un clic suelto, no un formulario: si la escritura falla no
   // hay ningun lugar donde se note, asi que el error se avisa directo.
@@ -191,6 +194,8 @@ export function PropiedadesPage() {
           el propio componente no dibuja nada. */}
       {!soloMias && <CompletarFichas />}
 
+      {!soloMias && <TraerContactos propiedades={propiedades} contactos={contactos} />}
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Publicadas" value={kpis.publicadas} icon="fas fa-eye" tono="emerald" />
         <StatCard label="Ocultas" value={kpis.ocultas} icon="fas fa-eye-slash" tono="amber" />
@@ -294,6 +299,7 @@ export function PropiedadesPage() {
                 onToggleCaptacion={() => marcarCaptacion(p.id, !p.captacion_propia)}
                 onEditar={() => editar(p)}
                 onEliminar={() => eliminar(p)}
+                contacto={contactos?.get(p.id)}
               />
             ))}
           </div>
@@ -320,6 +326,7 @@ export function PropiedadesPage() {
                   <th className="px-4 py-3">Categoría</th>
                   <th className="px-4 py-3">Precio</th>
                   <th className="px-4 py-3">Contrato</th>
+                  <th className="px-4 py-3">Quien la tiene</th>
                   <th className="px-4 py-3">Publicada</th>
                   <th className="px-4 py-3"></th>
                 </tr>
@@ -363,6 +370,9 @@ export function PropiedadesPage() {
                     <td className="px-4 py-3 text-slate-600">{p.categoria}</td>
                     <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{p.precio}</td>
                     <td className="px-4 py-3">{TIPO_CONTRATO_LABEL[p.tipo_contrato]}</td>
+                    <td className="max-w-[13rem] px-4 py-3">
+                      <QuienLaTiene contacto={contactos?.get(p.id)} />
+                    </td>
                     <td className="px-4 py-3">
                       <button
                         onClick={() => togglePublicada.mutate({ id: p.id, publicada: !p.publicada })}
@@ -400,6 +410,7 @@ export function PropiedadesPage() {
 function PropiedadCard({
   p,
   seleccionada,
+  contacto,
   onSeleccionar,
   onTogglePublicada,
   onToggleCaptacion,
@@ -408,6 +419,7 @@ function PropiedadCard({
 }: {
   p: Propiedad;
   seleccionada: boolean;
+  contacto?: PropiedadContacto;
   onSeleccionar: (marcada: boolean) => void;
   onTogglePublicada: () => void;
   onToggleCaptacion: () => void;
@@ -448,6 +460,11 @@ function PropiedadCard({
             {p.publicada ? 'Publicada' : 'Oculta'}
           </button>
         </div>
+        {contacto && (
+          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-xs">
+            <QuienLaTiene contacto={contacto} />
+          </div>
+        )}
         <div className="mt-2 flex items-center gap-1 border-t border-slate-100 pt-2">
           <button
             onClick={onEditar}

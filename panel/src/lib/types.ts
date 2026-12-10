@@ -289,3 +289,30 @@ export interface Carta {
   pdf_path: string | null;
   created_at: string;
 }
+
+// A quién llamar por una propiedad. Refleja
+// supabase/migrations/20261210000000_propiedades_contacto.sql.
+//
+// Vive en su propia tabla y NO en `propiedades` porque `propiedades` la lee
+// cualquiera con la clave publishable (así funciona el sitio público) y
+// PostgREST no filtra por columna: un teléfono guardado ahí quedaría a la
+// vista de todo internet.
+//
+// Dos clases de dato en la misma fila:
+//  - oficina/agente/agente_*: los trae el panel de la página del listado de
+//    RE/MAX, y se pueden volver a traer cuando sea.
+//  - propietario_*/notas: los escribe Walter. RE/MAX no publica al dueño.
+//    Traer los datos del agente nunca pisa estos campos.
+export interface PropiedadContacto {
+  propiedad_id: string;
+  oficina: string | null;
+  agente: string | null;
+  agente_telefono: string | null;
+  agente_correo: string | null;
+  traido_at: string | null;
+  traido_error: string | null;
+  propietario_nombre: string | null;
+  propietario_telefono: string | null;
+  notas: string | null;
+  updated_at: string;
+}

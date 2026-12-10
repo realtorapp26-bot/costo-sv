@@ -206,3 +206,38 @@ export async function traerSeleccion(url: string): Promise<PropiedadImportada[]>
   if (!res.ok) throw new Error(data.error || 'No se pudo traer la selección');
   return data.propiedades || [];
 }
+
+// ---------- Quién tiene la propiedad ----------
+// La página del listado de RE/MAX trae el agente que lo publicó: nombre,
+// oficina, celular y correo. Lo lee el servidor (api/traer-seleccion, rama
+// `accion: 'contacto'`) y no el navegador, porque RE/MAX no manda cabeceras
+// CORS y un fetch desde la página se cae antes de empezar.
+//
+// Devuelve `null` cuando el listado ya no existe en RE/MAX (404): no es un
+// error que valga la pena interrumpir un lote, es un dato en sí mismo.
+export interface ContactoRemax {
+  oficina: string | null;
+  agente: string | null;
+  telefono: string | null;
+  telefono_crudo: string | null;
+  correo: string | null;
+}
+
+export async function traerContactoRemax(
+  url: string,
+): Promise<{ contacto: ContactoRemax } | { error: string; vencido: boolean; reintentable: boolean }> {
+  const res = await fetch('/api/traer-seleccion', {
+    method: 'POST',
+    headers: await cabecerasConSesion(),
+    body: JSON.stringify({ accion: 'contacto', url }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return {
+      error: data.error || 'No se pudo leer el listado',
+      vencido: !!data.vencido,
+      reintentable: !!data.reintentable,
+    };
+  }
+  return { contacto: data.contacto as ContactoRemax };
+}

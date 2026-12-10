@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
-import type { CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, TipoListado } from './types';
+import type { CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
 
 const LEAD_COLS_BASE =
   'id,origen,interes,propiedad_referencia,estado,notas,created_at,contactos(nombre,telefono,correo)';
@@ -486,5 +486,47 @@ export function useDeleteOfertaBorrador() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['oferta-borradores'] }),
+  });
+}
+
+// ---------- A quién llamar por cada propiedad ----------
+// Una sola consulta para todas las filas, indexada por propiedad_id: la
+// lista de propiedades muestra el agente en cada renglón y pedir una fila
+// por renglón serían 90 consultas.
+//
+// La tabla la crea una migración que Walter aplica a mano, así que mientras
+// no la haya corrido PostgREST responde 404/400. Eso NO es un error que
+// valga la pena mostrar: el panel sigue funcionando sin la columna, solo
+// sin el dato. Por eso devuelve un mapa vacío en vez de tirar.
+export function useContactosPropiedad() {
+  return useQuery({
+    queryKey: ['propiedades_contacto'],
+    queryFn: async (): Promise<Map<string, PropiedadContacto>> => {
+      const { data, error } = await supabase.from('propiedades_contacto').select('*');
+      if (error) return new Map();
+      const m = new Map<string, PropiedadContacto>();
+      for (const fila of (data ?? []) as PropiedadContacto[]) m.set(fila.propiedad_id, fila);
+      return m;
+    },
+    staleTime: 60_000,
+  });
+}
+
+export type ContactoCampos = Partial<Omit<PropiedadContacto, 'propiedad_id' | 'updated_at'>>;
+
+// Un upsert y no un update: la primera vez la fila no existe todavía.
+export function useGuardarContacto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ propiedadId, campos }: { propiedadId: string; campos: ContactoCampos }) => {
+      const { error } = await supabase
+        .from('propiedades_contacto')
+        .upsert(
+          { propiedad_id: propiedadId, ...campos, updated_at: new Date().toISOString() },
+          { onConflict: 'propiedad_id' },
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['propiedades_contacto'] }),
   });
 }

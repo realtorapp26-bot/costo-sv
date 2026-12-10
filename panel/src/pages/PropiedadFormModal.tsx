@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import type { Categoria, Propiedad, TipoContrato } from '../lib/types';
 import { CATEGORIAS, TIPO_CONTRATO_LABEL } from '../lib/enums';
 import type { PropiedadCampos } from '../lib/queries';
-import { useCreatePropiedad, useUpdatePropiedad } from '../lib/queries';
+import { useContactosPropiedad, useCreatePropiedad, useUpdatePropiedad } from '../lib/queries';
 import { Button, Field, Modal, inputClass } from '../components/ui';
 import { ImageUploader } from '../components/ImageUploader';
+import { ContactoSeccion } from '../components/ContactoPropiedad';
 
 const VACIO: PropiedadCampos = {
   orden: null,
@@ -65,6 +66,7 @@ export function PropiedadFormModal({
   const [form, setForm] = useState<PropiedadCampos>(() => camposDesde(propiedad, borrador));
   const crear = useCreatePropiedad();
   const actualizar = useUpdatePropiedad();
+  const { data: contactos } = useContactosPropiedad();
   const guardando = crear.isPending || actualizar.isPending;
   const esEdicion = !!propiedad;
 
@@ -222,6 +224,12 @@ export function PropiedadFormModal({
             <ImageUploader value={form.fotos ?? []} onChange={(fotos) => set('fotos', fotos)} />
           </div>
         </Seccion>
+
+        {propiedad && (
+          <Seccion titulo="A quien llamar por esta propiedad">
+            <ContactoSeccion propiedad={propiedad} contacto={contactos?.get(propiedad.id)} />
+          </Seccion>
+        )}
 
         {(form.link_referencia || form.id_externo) && (
           <Seccion titulo="Origen RE/MAX (solo lectura)">

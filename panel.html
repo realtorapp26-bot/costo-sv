@@ -378,6 +378,21 @@
                 <div id="relleno-log" style="display:none; margin-top:12px; max-height:320px; overflow-y:auto; font-size:.8rem; line-height:1.5; background:#f8fafc; border-radius:8px; padding:10px;"></div>
             </div>
 
+            <!-- Quién tiene cada propiedad: el agente de RE/MAX que publicó
+                 el listado. Va de una en una con una pausa, porque pidiendo
+                 las 96 de corrido RE/MAX empieza a responder 403 a la mitad.
+                 Lo que se trae queda en propiedades_contacto (tabla privada,
+                 sin política para anon). Mismo bloque que el de /panel. -->
+            <div class="panel" style="border: 2px dashed var(--primary);">
+                <h2>📇 Traer quién tiene cada propiedad</h2>
+                <label>El catálogo mezcla tus captaciones con listados de otras oficinas RE/MAX. Esto lee la página de cada listado y guarda <strong>el agente que la publicó, su oficina y su teléfono</strong>, para que puedas llamar desde el panel sin ir a buscarlo. El nombre del dueño no lo publica RE/MAX: ese se escribe a mano en cada ficha.</label>
+                <div class="actions-row">
+                    <button class="btn-action btn-primary" id="btn-contactos" onclick="alternarContactos()">📇 Traerlos</button>
+                    <span id="contactos-estado" style="font-size: .85rem; color: #64748b;">Revisando cuántas faltan…</span>
+                </div>
+                <div id="contactos-log" style="display:none; margin-top:12px; max-height:320px; overflow-y:auto; font-size:.8rem; line-height:1.5; background:#f8fafc; border-radius:8px; padding:10px;"></div>
+            </div>
+
             <div class="panel" style="border: 2px dashed var(--gold);">
                 <h2>📦 Subir una selección completa</h2>
                 <label>Pegá el link de una selección de RE/MAX Connect (share.remax-ccamls.com/s/...) — trae y sube todas las propiedades de esa selección de una sola vez, sin revisión previa.</label>
@@ -1773,6 +1788,202 @@
             revisarRelleno();
         }
 
+        // ------------------------------------------------------------
+        //  Quién tiene cada propiedad (agente de RE/MAX)
+        //
+        //  El catálogo mezcla captaciones propias con listados de otras
+        //  oficinas. Esto lee la página de cada listado y guarda el agente
+        //  que la publicó, su oficina y su teléfono, para poder llamar
+        //  desde el panel. Lo guarda en `propiedades_contacto`, que NO
+        //  tiene política para anon: son teléfonos, no van al sitio.
+        //
+        //  De a una y con pausa a propósito: pidiendo las 96 de corrido
+        //  RE/MAX empieza a responder 403 a la mitad.
+        //
+        //  Mismo bloque que panel/src/pages/TraerContactos.tsx — una
+        //  feature de panel va en los dos paneles.
+        // ------------------------------------------------------------
+        const PAUSA_CONTACTOS_MS = 900;
+        let contactosPorPropiedad = new Map();
+        let contactosSeguir = false;
+
+        // La tabla la crea una migración que se aplica a mano. Mientras no
+        // esté, PostgREST responde 404 y el panel sigue andando sin el dato:
+        // un mapa vacío, no un error en la cara.
+        async function cargarContactos() {
+            try {
+                const headers = await CostoSVAuth.authHeaders();
+                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto?select=*`, { headers });
+                if (!res.ok) { contactosPorPropiedad = new Map(); return; }
+                const filas = await res.json();
+                contactosPorPropiedad = new Map((filas || []).map(f => [f.propiedad_id, f]));
+            } catch (ex) {
+                contactosPorPropiedad = new Map();
+            }
+        }
+
+        function cifrasTelefono(tel) {
+            if (!tel) return null;
+            const d = String(tel).replace(/\D+/g, '');
+            if (d.length < 8) return null;
+            return d.length === 8 ? '503' + d : d;
+        }
+
+        // La línea de "quién la tiene" para una mini-tarjeta. El dueño que
+        // escribió Walter va primero: si lo puso, es a quien quiere llamar.
+        function contactoHtml(propiedadId) {
+            const c = contactosPorPropiedad.get(propiedadId);
+            if (!c) return '';
+            const esDueno = !!(c.propietario_nombre || c.propietario_telefono);
+            const nombre = esDueno ? (c.propietario_nombre || 'Dueño') : (c.agente || '');
+            const abajo = esDueno ? 'Dueño' : (c.oficina || '');
+            const tel = esDueno ? c.propietario_telefono : c.agente_telefono;
+            if (!nombre && !tel) {
+                return c.traido_error
+                    ? `<div class="mini-contacto" style="color:#b45309;">${escaparHtml(c.traido_error)}</div>`
+                    : '';
+            }
+            const cifras = cifrasTelefono(tel);
+            const botones = cifras ? `
+                <a href="tel:+${cifras}" title="Llamar a ${escaparHtml(tel || '')}" style="color:var(--primary); margin-left:6px;"><i class="fas fa-phone"></i></a>
+                <a href="https://wa.me/${cifras}" target="_blank" rel="noopener" title="WhatsApp" style="color:#059669; margin-left:5px;"><i class="fab fa-whatsapp"></i></a>` : '';
+            return `<div class="mini-contacto" style="font-size:.7rem; color:#64748b; border-top:1px solid var(--border); margin-top:6px; padding-top:5px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <strong style="color:#334155;">${escaparHtml(nombre)}</strong>${abajo ? ' · ' + escaparHtml(abajo) : ''}
+                        </span>
+                        <span style="white-space:nowrap;">${botones}</span>
+                    </div>`;
+        }
+
+        function escaparHtml(t) {
+            return String(t == null ? '' : t)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // Las que falta traer: tienen link y todavía no se intentó, o se
+        // intentó y fue pasajero. Las que dieron "el listado ya no existe"
+        // NO vuelven a la cola: ahí no hay nada que traer.
+        function propiedadesSinContacto(propiedades) {
+            return (propiedades || []).filter(p => {
+                if (!p.link_referencia) return false;
+                const c = contactosPorPropiedad.get(p.id);
+                if (!c) return true;
+                if (c.agente || c.oficina) return false;
+                return !c.traido_error;
+            });
+        }
+
+        async function revisarContactos() {
+            const est = document.getElementById('contactos-estado');
+            if (!est) return;
+            try {
+                const headers = await CostoSVAuth.authHeaders();
+                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,titulo,link_referencia&order=created_at.desc`, { headers });
+                const props = await res.json();
+                await cargarContactos();
+                const faltan = propiedadesSinContacto(props);
+                window.__propsContactos = props;
+                est.textContent = faltan.length
+                    ? `Faltan ${faltan.length} propiedades por saber a qué agente llamar.`
+                    : 'Ya están todas.';
+                document.getElementById('btn-contactos').disabled = faltan.length === 0;
+            } catch (ex) {
+                est.textContent = 'No se pudo revisar: ' + ex.message;
+            }
+        }
+
+        async function guardarContacto(propiedadId, campos) {
+            const headers = await CostoSVAuth.authHeaders();
+            const res = await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto`, {
+                method: 'POST',
+                headers: Object.assign({}, headers, {
+                    'Content-Type': 'application/json',
+                    // Upsert: la primera vez la fila no existe todavía.
+                    Prefer: 'resolution=merge-duplicates,return=minimal',
+                }),
+                body: JSON.stringify(Object.assign(
+                    { propiedad_id: propiedadId, updated_at: new Date().toISOString() }, campos)),
+            });
+            if (!res.ok) throw new Error('la base respondió ' + res.status + ' ' + (await res.text()).slice(0, 120));
+        }
+
+        async function alternarContactos() {
+            const btn = document.getElementById('btn-contactos');
+            const est = document.getElementById('contactos-estado');
+            const log = document.getElementById('contactos-log');
+
+            if (contactosSeguir) {
+                contactosSeguir = false;
+                btn.textContent = '📇 Traerlos';
+                est.textContent = 'Pausado. Lo que ya se trajo quedó guardado.';
+                return;
+            }
+
+            const faltan = propiedadesSinContacto(window.__propsContactos || []);
+            if (!faltan.length) { await revisarContactos(); return; }
+
+            contactosSeguir = true;
+            btn.textContent = '⏸ Pausar';
+            log.style.display = 'block';
+            log.innerHTML = '';
+
+            let listas = 0, dadasDeBaja = 0, conProblema = 0;
+            const headers = await CostoSVAuth.authHeaders();
+
+            for (const p of faltan) {
+                if (!contactosSeguir) break;
+                est.textContent = `Trayendo… ${listas + dadasDeBaja + conProblema} de ${faltan.length}`;
+                try {
+                    const res = await fetch('/api/traer-seleccion', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ accion: 'contacto', url: p.link_referencia }),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        await guardarContacto(p.id, {
+                            traido_error: data.error || ('el servidor respondió ' + res.status),
+                            traido_at: new Date().toISOString(),
+                        });
+                        if (data.vencido) dadasDeBaja++; else conProblema++;
+                        log.insertAdjacentHTML('afterbegin',
+                            `<div>⚠ <strong>${escaparHtml(p.titulo)}</strong><br><span style="color:#b45309;">${escaparHtml(data.error || res.status)}</span></div>`);
+                    } else {
+                        const c = data.contacto || {};
+                        await guardarContacto(p.id, {
+                            oficina: c.oficina || null,
+                            agente: c.agente || null,
+                            agente_telefono: c.telefono || null,
+                            agente_correo: c.correo || null,
+                            traido_at: new Date().toISOString(),
+                            traido_error: null,
+                        });
+                        listas++;
+                        log.insertAdjacentHTML('afterbegin',
+                            `<div>✓ <strong>${escaparHtml(p.titulo)}</strong><br><span style="color:#64748b;">${escaparHtml(c.agente || 'sin nombre')} · ${escaparHtml(c.oficina || 'sin oficina')} · ${escaparHtml(c.telefono || 'sin teléfono')}</span></div>`);
+                    }
+                } catch (ex) {
+                    conProblema++;
+                    log.insertAdjacentHTML('afterbegin',
+                        `<div>⚠ <strong>${escaparHtml(p.titulo)}</strong><br><span style="color:#b91c1c;">se cortó: ${escaparHtml(ex.message)}</span></div>`);
+                    // Tres cortes seguidos sin ninguna bien casi siempre es
+                    // la sesión vencida: seguir 90 veces no ayuda a nadie.
+                    if (conProblema >= 3 && listas === 0) break;
+                }
+                await new Promise(r => setTimeout(r, PAUSA_CONTACTOS_MS));
+            }
+
+            contactosSeguir = false;
+            btn.textContent = '📇 Traerlos';
+            est.textContent = `${listas} con agente`
+                + (dadasDeBaja ? `, ${dadasDeBaja} con el listado dado de baja en RE/MAX` : '')
+                + (conProblema ? `, ${conProblema} con problema` : '') + '.';
+            await cargarContactos();
+            await cargarPropiedades();
+            await revisarContactos();
+        }
+
         async function subirSeleccionCompleta() {
             const btn = document.getElementById('btn-traer-seleccion');
             const url = document.getElementById('f-link-seleccion').value.trim();
@@ -2043,8 +2254,12 @@
             const hint = document.getElementById('empty-hint');
             try {
                 const headers = await CostoSVAuth.authHeaders();
-                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,titulo,precio,categoria,fotos,copy_venta,descripcion_original,tipo_contrato&order=created_at.desc`, { headers });
+                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,titulo,precio,categoria,fotos,copy_venta,descripcion_original,tipo_contrato,link_referencia&order=created_at.desc`, { headers });
                 const propiedades = await res.json();
+                // Quien tiene cada una: una sola consulta para todas, no
+                // una por tarjeta.
+                await cargarContactos();
+                window.__propsContactos = propiedades;
                 cont.innerHTML = '';
                 hint.style.display = propiedades.length ? 'none' : 'block';
                 hint.textContent = 'Todavía no hay propiedades cargadas.';
@@ -2061,6 +2276,7 @@
                             <div class="mini-price">${window.precioFmt ? window.precioFmt(p.precio, p.tipo_contrato) : p.precio}</div>
                             <div class="mini-desc${descripcion ? '' : ' vacia'}">${descripcion || 'Sin descripción'}</div>
                             <a class="mini-editar" href="propiedades-admin.html?editar=${p.id}"><i class="fas fa-pen"></i> Editar</a>
+                            ${contactoHtml(p.id)}
                         </div>
                     `;
                     cont.appendChild(card);
@@ -3945,6 +4161,7 @@
             agregarBotonesAtras();
             cargarPropiedades();
             revisarRelleno();
+            revisarContactos();
             cargarFranquicias();
             cargarLeads();
             cargarKyc();

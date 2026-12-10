@@ -426,6 +426,26 @@
                 </div>
                 <div class="full"><label>Descripción original</label><textarea id="edp-desc"></textarea></div>
                 <div class="full"><label>Copy de venta (texto publicado)</label><textarea id="edp-copy"></textarea></div>
+                <!-- A quien llamar por esta propiedad. El agente lo trae el
+                     panel desde la pagina del listado de RE/MAX; el dueno lo
+                     escribe Walter, porque RE/MAX no lo publica. Se guarda en
+                     propiedades_contacto (tabla privada, sin politica para
+                     anon) y por eso tiene su propio boton de guardar: no viaja
+                     con el PATCH de `propiedades`. -->
+                <div class="full" style="border:1px solid var(--border); border-radius:8px; padding:10px; background:#f8fafc;">
+                    <label style="margin-bottom:6px;">A quien llamar por esta propiedad</label>
+                    <div id="edp-agente" style="font-size:.8rem; color:#475569; margin-bottom:8px;">Cargando...</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <input type="text" id="edp-dueno-nombre" placeholder="Nombre del dueno" style="flex:1 1 200px;">
+                        <input type="text" id="edp-dueno-tel" placeholder="Telefono del dueno" style="flex:1 1 150px;">
+                    </div>
+                    <textarea id="edp-dueno-notas" placeholder="Notas: horarios para visitar, quien tiene la llave..." style="margin-top:8px;"></textarea>
+                    <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+                        <button type="button" class="btn-action btn-secondary" onclick="traerAgenteProp()">Traer el agente de RE/MAX</button>
+                        <button type="button" class="btn-action btn-secondary" onclick="guardarDuenoProp()">Guardar el dueno</button>
+                        <span id="edp-dueno-estado" style="font-size:.75rem; color:#64748b;"></span>
+                    </div>
+                </div>
                 <div class="full">
                     <label>Fotos (subí archivos de tu PC, o pegá URLs una por línea o separadas por coma)</label>
                     <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
@@ -1094,6 +1114,118 @@
             }
         }
 
+        // ---------- A quien llamar por una propiedad ----------
+        //  El agente que publico el listado lo trae el servidor de la pagina
+        //  de RE/MAX (api/traer-seleccion, rama accion:'contacto'). El dueno
+        //  real lo escribe Walter: RE/MAX no lo publica.
+        //
+        //  Se guarda en `propiedades_contacto` y NO en `propiedades` porque
+        //  `propiedades` la lee cualquiera con la clave publishable -- asi
+        //  funciona el sitio publico -- y PostgREST no filtra por columna.
+        //  Un telefono ahi queda a la vista de todo internet.
+        //
+        //  Mismo bloque que panel/src/components/ContactoPropiedad.tsx.
+        let contactoPropActual = null;
+
+        function textoAgente(c) {
+            if (!c) return 'Todavia no se trajo. Apreta "Traer el agente de RE/MAX".';
+            if (!c.agente && !c.oficina) return c.traido_error || 'Todavia no se trajo.';
+            const partes = [c.agente, c.oficina, c.agente_telefono, c.agente_correo].filter(Boolean);
+            return 'Agente de RE/MAX: ' + partes.join(' - ');
+        }
+
+        async function cargarContactoProp(id) {
+            const caja = document.getElementById('edp-agente');
+            contactoPropActual = null;
+            document.getElementById('edp-dueno-nombre').value = '';
+            document.getElementById('edp-dueno-tel').value = '';
+            document.getElementById('edp-dueno-notas').value = '';
+            document.getElementById('edp-dueno-estado').textContent = '';
+            caja.textContent = 'Cargando...';
+            try {
+                const headers = await CostoSVAuth.authHeaders();
+                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto?propiedad_id=eq.${id}&select=*`, { headers });
+                // 404 = la migracion todavia no se corrio. El panel sigue
+                // andando sin el dato, no se muestra un error en la cara.
+                if (!res.ok) { caja.textContent = 'La tabla de contactos todavia no existe en la base.'; return; }
+                const filas = await res.json();
+                const c = (filas || [])[0] || null;
+                contactoPropActual = c;
+                caja.textContent = textoAgente(c);
+                if (c) {
+                    document.getElementById('edp-dueno-nombre').value = c.propietario_nombre || '';
+                    document.getElementById('edp-dueno-tel').value = c.propietario_telefono || '';
+                    document.getElementById('edp-dueno-notas').value = c.notas || '';
+                }
+            } catch (ex) {
+                caja.textContent = 'No se pudo cargar: ' + ex.message;
+            }
+        }
+
+        async function upsertContactoProp(campos) {
+            const headers = await CostoSVAuth.authHeaders();
+            const res = await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto`, {
+                method: 'POST',
+                headers: { ...headers, 'Content-Type': 'application/json',
+                           // Upsert: la primera vez la fila no existe.
+                           Prefer: 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({ propiedad_id: edicionPropActualId,
+                                       updated_at: new Date().toISOString(), ...campos }),
+            });
+            if (!res.ok) throw new Error('la base respondio ' + res.status);
+        }
+
+        async function traerAgenteProp() {
+            if (!edicionPropActualId) return;
+            const est = document.getElementById('edp-dueno-estado');
+            const link = document.getElementById('edp-link').value.trim();
+            if (!link) { est.textContent = 'Esta propiedad no tiene link de RE/MAX.'; return; }
+            est.textContent = 'Leyendo el listado...';
+            try {
+                const res = await fetch('/api/traer-seleccion', {
+                    method: 'POST',
+                    headers: await CostoSVAuth.authHeaders(),
+                    body: JSON.stringify({ accion: 'contacto', url: link }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    // El motivo se guarda, no solo se muestra: asi la proxima
+                    // vez se sabe que aca no hay nada que traer y por que.
+                    await upsertContactoProp({ traido_error: data.error || ('el servidor respondio ' + res.status),
+                                               traido_at: new Date().toISOString() });
+                    est.textContent = data.error || ('el servidor respondio ' + res.status);
+                    await cargarContactoProp(edicionPropActualId);
+                    return;
+                }
+                const c = data.contacto || {};
+                await upsertContactoProp({
+                    oficina: c.oficina || null, agente: c.agente || null,
+                    agente_telefono: c.telefono || null, agente_correo: c.correo || null,
+                    traido_at: new Date().toISOString(), traido_error: null,
+                });
+                est.textContent = 'Listo.';
+                await cargarContactoProp(edicionPropActualId);
+            } catch (ex) {
+                est.textContent = 'No se pudo: ' + ex.message;
+            }
+        }
+
+        async function guardarDuenoProp() {
+            if (!edicionPropActualId) return;
+            const est = document.getElementById('edp-dueno-estado');
+            est.textContent = 'Guardando...';
+            try {
+                await upsertContactoProp({
+                    propietario_nombre: document.getElementById('edp-dueno-nombre').value.trim() || null,
+                    propietario_telefono: document.getElementById('edp-dueno-tel').value.trim() || null,
+                    notas: document.getElementById('edp-dueno-notas').value.trim() || null,
+                });
+                est.textContent = 'Guardado.';
+            } catch (ex) {
+                est.textContent = 'No se pudo guardar: ' + ex.message;
+            }
+        }
+
         // ---------- Edicion de propiedades ----------
         let edicionPropActualId = null;
 
@@ -1127,6 +1259,7 @@
             document.getElementById('edp-copy').value = p.copy_venta || '';
             document.getElementById('edp-fotos').value = (p.fotos || []).join('\n');
             previsualizarFotos('edp-fotos', 'edp-fotos-preview');
+            cargarContactoProp(id);
             document.getElementById('modal-editar-prop').classList.add('show');
         }
 
