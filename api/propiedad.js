@@ -424,6 +424,12 @@ function render(p) {
   // que un asistente lea basura.
   const tipoAlojamiento = tipoAlojamientoSchema(p);
   const esAlojamiento = !!tipoAlojamiento;
+  // `address`, `geo` y `additionalProperty` necesitan un tipo que sea un
+  // lugar. Las casas ya lo son (House -> Accommodation -> Place); un terreno
+  // o un local se declaran `Place`, que es exactamente lo que son. Sin esto
+  // el validador avisaba que la direccion y las coordenadas no corresponden
+  // al tipo, y un asistente las ignora.
+  const tipoLugar = tipoAlojamiento || 'Place';
 
   // ⚠️ `lotSize` NO EXISTE en schema.org — comprobado contra el vocabulario
   // oficial (schemaorg-current-https.jsonld) el 2026-12-10: el validador lo
@@ -450,8 +456,8 @@ function render(p) {
         // mantiene porque es el que sostiene `offers`, y quitarlo haría
         // perder el precio en los resultados. El tercero depende de qué se
         // vende: House / Apartment / Accommodation si alguien puede vivir
-        // ahí, y nada si es un terreno o un local.
-        '@type': ['Product', ...(esAlojamiento ? [tipoAlojamiento] : []), 'RealEstateListing'],
+        // ahí, y Place si es un terreno o un local.
+        '@type': ['Product', tipoLugar, 'RealEstateListing'],
         name: p.titulo,
         description: descripcion || metaDesc,
         image: fotos,
