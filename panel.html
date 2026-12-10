@@ -1719,9 +1719,13 @@
                 const d = await pedirRelleno('estado_relleno');
                 const noPudo = d.no_se_pudieron
                     ? ` ${d.no_se_pudieron} no se pudieron y quedaron fuera de la cola.` : '';
+                // Las que no tienen NADA de texto van primeras en la cola y se
+                // avisan aparte: son las unicas urgentes.
+                const urgentes = d.sin_texto
+                    ? ` ${d.sin_texto} de esas están SIN NINGÚN texto y van primeras.` : '';
                 texto.textContent = (d.faltan
                     ? `Faltan ${d.faltan} fichas por completar${d.ya_hechas ? ` (${d.ya_hechas} ya listas)` : ''}.`
-                    : '✅ No queda ninguna ficha en la cola.') + noPudo;
+                    : '✅ No queda ninguna ficha en la cola.') + urgentes + noPudo;
                 document.getElementById('btn-rellenar').disabled = !d.faltan;
             } catch (e) {
                 texto.textContent = 'No se pudo revisar: ' + e.message;

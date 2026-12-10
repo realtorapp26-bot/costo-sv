@@ -35,6 +35,7 @@ type Resultado = {
 type Respuesta = {
   terminado?: boolean;
   faltan?: number;
+  sin_texto?: number;
   ya_hechas?: number;
   no_se_pudieron?: number;
   siguiente?: string | null;
@@ -74,10 +75,16 @@ export function CompletarFichas() {
       const noPudo = d.no_se_pudieron
         ? ` ${d.no_se_pudieron} no se pudieron y quedaron fuera de la cola.`
         : '';
+      // Las que estan SIN NADA de texto van primeras en la cola y se avisan
+      // aparte: son las unicas urgentes (el visitante abre la ficha y no lee
+      // nada). Las demas ya tienen un texto que sirve, solo se mejora.
+      const urgentes = d.sin_texto
+        ? ` ${d.sin_texto} de esas estan SIN NINGUN texto y van primeras.`
+        : '';
       setEstado(
         (d.faltan
           ? `Faltan ${d.faltan} fichas por completar${d.ya_hechas ? ` (${d.ya_hechas} ya listas)` : ''}.`
-          : 'No queda ninguna ficha en la cola.') + noPudo,
+          : 'No queda ninguna ficha en la cola.') + urgentes + noPudo,
       );
     } catch (e) {
       setEstado('No se pudo revisar: ' + (e as Error).message);

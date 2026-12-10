@@ -66,6 +66,7 @@ export default async function handler(req, res) {
             if (modo === 'estado_relleno') {
                 res.status(200).json({
                     faltan: estado.pendientes.length,
+                    sin_texto: estado.sinTexto,
                     ya_hechas: estado.yaHechas,
                     no_se_pudieron: estado.noSePudieron,
                     total_con_link: estado.total,
@@ -84,6 +85,7 @@ export default async function handler(req, res) {
             res.status(200).json({
                 terminado: false,
                 faltan: estado.pendientes.length - (resultado.ok ? 1 : 0),
+                sin_texto: estado.sinTexto,
                 ya_hechas: estado.yaHechas,
                 no_se_pudieron: estado.noSePudieron,
                 resultado,
