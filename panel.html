@@ -799,7 +799,7 @@
             <div class="filters-bar">
                 <span class="filter-label">Orden</span>
                 <button id="btn-orden-leads" class="btn btn-outline" style="padding:6px 12px; font-size:.8rem;"
-                        onclick="antiguoPrimero = !antiguoPrimero; renderLeads();">↑ Más antiguo primero</button>
+                        onclick="antiguoPrimero = !antiguoPrimero; renderLeads();">↓ Más reciente primero</button>
             </div>
 
             <div class="filters-bar" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
@@ -2811,7 +2811,9 @@
         const intereses = ['comprar', 'vender', 'invertir', 'otro'];
         let filtroEstado = null, filtroOrigen = null, filtroInteres = null, filtroPrioridad = null, filtroContacto = null;
         // Más antiguo primero: el que lleva más tiempo esperando respuesta.
-        let antiguoPrimero = true;
+        // Arranca con el mas NUEVO arriba (pedido de Walter, 2026-12-09).
+        // El boton de la barra invierte el orden.
+        let antiguoPrimero = false;
 
         const PRIORIDADES = ['caliente', 'tibio', 'frio'];
         const PRIORIDAD_LABEL = { caliente: 'Caliente', tibio: 'Tibio', frio: 'Frío' };

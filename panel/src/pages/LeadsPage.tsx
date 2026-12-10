@@ -55,7 +55,11 @@ export function LeadsPage() {
   const [fPrioridad, setFPrioridad] = useState<string | null>(null);
   const [fContacto, setFContacto] = useState<string | null>(null);
   const [fFormulario, setFFormulario] = useState<string | null>(null);
-  const [antiguoPrimero, setAntiguoPrimero] = useState(true);
+  // Arranca con el mas NUEVO arriba: pedido de Walter el 2026-12-09. Antes
+  // arrancaba con el mas antiguo ("el que lleva mas tiempo esperando"),
+  // pero lo que mira todos los dias es lo que acaba de entrar. El boton
+  // de abajo invierte el orden cuando quiere repasar la cola vieja.
+  const [antiguoPrimero, setAntiguoPrimero] = useState(false);
   const [notaLead, setNotaLead] = useState<LeadConContacto | null>(null);
   const [detalleLead, setDetalleLead] = useState<LeadConContacto | null>(null);
   const [nuevoOpen, setNuevoOpen] = useState(params.get('nuevo') === '1');
@@ -83,8 +87,7 @@ export function LeadsPage() {
         (!fContacto || (!!(l.contactos?.telefono || l.contactos?.correo) === (fContacto === 'con'))),
     );
     // Se ordena por cuándo lo envió la persona (fecha_ingreso de Meta) y, si
-    // no hay, por cuándo lo guardamos. Más antiguo primero por defecto: es el
-    // que lleva más tiempo esperando respuesta.
+    // no hay, por cuándo lo guardamos. Más RECIENTE primero por defecto.
     const cuando = (l: LeadConContacto) => new Date(l.fecha_ingreso || l.created_at).getTime();
     return [...lista].sort((a, b) => (antiguoPrimero ? cuando(a) - cuando(b) : cuando(b) - cuando(a)));
   }, [leads, fEstado, fOrigen, fInteres, fPrioridad, fFormulario, fContacto, antiguoPrimero, busqueda]);
