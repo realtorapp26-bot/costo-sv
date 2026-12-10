@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { Estado, Interes, LeadConContacto, Origen } from '../lib/types';
+import type { Estado, Interes, LeadConContacto, Origen, Propiedad, PropiedadContacto } from '../lib/types';
 import {
   ESTADOS,
   ESTADO_CLASE,
@@ -25,7 +25,10 @@ import {
   useDeleteLead,
   useLeads,
   useUpdateLeadEstado,
+  useContactosPropiedad,
+  usePropiedades,
 } from '../lib/queries';
+import { QuienLaTieneDelLead } from '../components/ContactoPropiedad';
 import { Badge, Button, Card, ChipRow, EmptyState, Field, Modal, StatCard, cx, inputClass } from '../components/ui';
 import { LeadsPipeline } from './LeadsPipeline';
 import { filtrarPorTexto } from '../lib/buscar';
@@ -35,6 +38,11 @@ type Vista = 'tabla' | 'pipeline';
 
 export function LeadsPage() {
   const { data: leads = [], isLoading, error } = useLeads();
+  // Para saber a que agente llamar por cada lead hace falta primero saber de
+  // que propiedad es: el lead solo guarda texto libre. Las dos listas ya
+  // estan cacheadas por TanStack si se visito Propiedades.
+  const { data: propiedades = [] } = usePropiedades();
+  const { data: contactosProp } = useContactosPropiedad();
   const updateEstado = useUpdateLeadEstado();
   const addNota = useAddNota();
   const deleteLead = useDeleteLead();
@@ -247,6 +255,8 @@ export function LeadsPage() {
               <LeadCard
                 key={l.id}
                 lead={l}
+                propiedades={propiedades}
+                contactosProp={contactosProp?.porId}
                 onEstado={(estado) => updateEstado.mutate({ id: l.id, estado })}
                 onVer={() => setDetalleLead(l)}
                 onNota={() => setNotaLead(l)}
@@ -267,6 +277,7 @@ export function LeadsPage() {
                   {hayCalificados && <th className="px-4 py-3">Presupuesto / Cuándo</th>}
                   <th className="px-4 py-3">Interés</th>
                   <th className="px-4 py-3">Propiedad / Nota</th>
+                  <th className="px-4 py-3">Quien la tiene</th>
                   <th className="px-4 py-3">Estado</th>
                   <th className="px-4 py-3">Fecha</th>
                   <th className="px-4 py-3">Oferta</th>
@@ -354,6 +365,13 @@ export function LeadsPage() {
                     <td className="max-w-[16rem] px-4 py-3 text-slate-600">
                       {l.propiedad_referencia || '—'}
                     </td>
+                    <td className="max-w-[13rem] px-4 py-3">
+                      <QuienLaTieneDelLead
+                        lead={l}
+                        propiedades={propiedades}
+                        contactos={contactosProp?.porId}
+                      />
+                    </td>
                     <td className="px-4 py-3">
                       <EstadoSelect value={l.estado} onChange={(estado) => updateEstado.mutate({ id: l.id, estado })} />
                     </td>
@@ -406,7 +424,12 @@ export function LeadsPage() {
         </>
       )}
 
-      <DetalleModal lead={detalleLead} onClose={() => setDetalleLead(null)} />
+      <DetalleModal
+        lead={detalleLead}
+        propiedades={propiedades}
+        contactosProp={contactosProp?.porId}
+        onClose={() => setDetalleLead(null)}
+      />
       <NotaModal
         lead={notaLead}
         onClose={() => setNotaLead(null)}
@@ -441,6 +464,8 @@ function EstadoSelect({ value, onChange }: { value: Estado; onChange: (estado: E
 // columnas no entra en una pantalla de celular ni siendo scrolleable.
 function LeadCard({
   lead: l,
+  propiedades,
+  contactosProp,
   onEstado,
   onVer,
   onNota,
@@ -448,6 +473,8 @@ function LeadCard({
   onDescargarOferta,
 }: {
   lead: LeadConContacto;
+  propiedades: Propiedad[];
+  contactosProp?: Map<string, PropiedadContacto>;
   onEstado: (estado: Estado) => void;
   onVer: () => void;
   onNota: () => void;
@@ -515,6 +542,13 @@ function LeadCard({
         </div>
       )}
 
+      <div className="mt-2 flex items-center justify-between gap-2 rounded-md bg-slate-50 px-2.5 py-1.5">
+        <span className="text-[0.7rem] font-semibold uppercase tracking-wide text-slate-400">
+          Quien la tiene
+        </span>
+        <QuienLaTieneDelLead lead={l} propiedades={propiedades} contactos={contactosProp} compacto />
+      </div>
+
       {formatearCampana(l.campana).titulo && (
         <div className="mt-2 flex items-start gap-1.5 text-[0.7rem] leading-tight text-slate-500">
           <i className="fas fa-bullhorn mt-0.5 text-slate-400" />
@@ -558,7 +592,17 @@ function LeadCard({
   );
 }
 
-function DetalleModal({ lead, onClose }: { lead: LeadConContacto | null; onClose: () => void }) {
+function DetalleModal({
+  lead,
+  propiedades,
+  contactosProp,
+  onClose,
+}: {
+  lead: LeadConContacto | null;
+  propiedades: Propiedad[];
+  contactosProp?: Map<string, PropiedadContacto>;
+  onClose: () => void;
+}) {
   return (
     <Modal open={!!lead} onClose={onClose} title={`Detalle — ${lead?.contactos?.nombre ?? 'lead'}`}>
       {lead && (
@@ -586,6 +630,10 @@ function DetalleModal({ lead, onClose }: { lead: LeadConContacto | null; onClose
                 {lead.propiedad_referencia}
               </div>
             )}
+            <div className="col-span-2">
+              <span className="font-semibold text-slate-800">Quien la tiene:</span>{' '}
+              <QuienLaTieneDelLead lead={lead} propiedades={propiedades} contactos={contactosProp} />
+            </div>
             {lead.prioridad && (
               <div>
                 <span className="font-semibold text-slate-800">Prioridad:</span>{' '}

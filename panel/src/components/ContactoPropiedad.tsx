@@ -17,8 +17,9 @@
 //  `propiedades` la lee cualquiera sin sesión — ver lib/types.ts.
 // ============================================================
 
-import { useEffect, useState } from 'react';
-import type { Propiedad, PropiedadContacto } from '../lib/types';
+import { useEffect, useMemo, useState } from 'react';
+import type { LeadConContacto, Propiedad, PropiedadContacto } from '../lib/types';
+import { emparejarPropiedad } from '../lib/emparejarPropiedad';
 import { traerContactoRemax } from '../lib/importar';
 import { useGuardarContacto } from '../lib/queries';
 import { Button, cx, inputClass } from './ui';
@@ -346,6 +347,63 @@ export function CeldaQuienLaTiene({
         {trayendo ? 'Trayendo…' : 'Traer'}
       </button>
       {motivo && <span className="line-clamp-2 text-[0.65rem] text-amber-600">{motivo}</span>}
+    </span>
+  );
+}
+
+// ============================================================
+//  A quien llamar por un LEAD
+//
+//  El lead no apunta a una propiedad: guarda texto libre y la pagina donde
+//  convirtio. `emparejarPropiedad` decide cual es, y a proposito devuelve
+//  null ante cualquier duda -- ver panel/src/lib/emparejarPropiedad.ts.
+//
+//  Muestra el TITULO de la propiedad junto al agente, no solo el agente:
+//  asi, si el emparejamiento se equivoco, se nota antes de marcar el
+//  telefono y no en medio de la llamada.
+// ============================================================
+export function QuienLaTieneDelLead({
+  lead,
+  propiedades,
+  contactos,
+  compacto,
+}: {
+  lead: Pick<LeadConContacto, 'propiedad_referencia' | 'pagina'>;
+  propiedades: Propiedad[];
+  contactos?: Map<string, PropiedadContacto>;
+  compacto?: boolean;
+}) {
+  const propiedad = useMemo(
+    () => emparejarPropiedad(lead, propiedades),
+    [lead.propiedad_referencia, lead.pagina, propiedades],
+  );
+  if (!propiedad) return <span className="text-xs text-slate-300">—</span>;
+
+  const contacto = contactos?.get(propiedad.id);
+  const propia = propiedad.captacion_propia;
+
+  if (!contacto || (!contacto.agente && !contacto.oficina
+      && !contacto.propietario_nombre && !contacto.propietario_telefono)) {
+    return (
+      <span className="block min-w-0 text-xs">
+        <span className="block truncate text-slate-500" title={propiedad.titulo}>
+          {propiedad.titulo}
+        </span>
+        <span className="text-slate-300">
+          {propia ? 'Es tuya' : 'Sin traer todavía'}
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="block min-w-0 text-xs">
+      {!compacto && (
+        <span className="mb-0.5 block truncate text-[0.7rem] text-slate-400" title={propiedad.titulo}>
+          {propiedad.titulo}
+        </span>
+      )}
+      <QuienLaTiene contacto={contacto} />
     </span>
   );
 }

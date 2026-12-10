@@ -817,6 +817,7 @@
                         <th>Origen</th>
                         <th>Interés</th>
                         <th>Propiedad / Nota</th>
+                        <th>Quién la tiene</th>
                         <th>Estado</th>
                         <th>Fecha</th>
                         <th>Oferta</th>
@@ -1892,7 +1893,7 @@
             if (!est) return;
             try {
                 const headers = await CostoSVAuth.authHeaders();
-                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,titulo,link_referencia&order=created_at.desc`, { headers });
+                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,slug,titulo,link_referencia&order=created_at.desc`, { headers });
                 const props = await res.json();
                 await cargarContactos();
                 const faltan = propiedadesSinContacto(props);
@@ -2312,12 +2313,16 @@
             const hint = document.getElementById('empty-hint');
             try {
                 const headers = await CostoSVAuth.authHeaders();
-                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,titulo,precio,categoria,fotos,copy_venta,descripcion_original,tipo_contrato,link_referencia&order=created_at.desc`, { headers });
+                const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id,slug,titulo,precio,categoria,fotos,copy_venta,descripcion_original,tipo_contrato,link_referencia&order=created_at.desc`, { headers });
                 const propiedades = await res.json();
                 // Quien tiene cada una: una sola consulta para todas, no
                 // una por tarjeta.
                 await cargarContactos();
                 window.__propsContactos = propiedades;
+                // Los leads pueden haber terminado de cargar antes que esto:
+                // sin redibujar, su columna "quien la tiene" queda toda en
+                // "—" para siempre aunque el dato ya este.
+                if (typeof leadsData !== 'undefined' && leadsData.length) renderLeads();
                 cont.innerHTML = '';
                 hint.style.display = propiedades.length ? 'none' : 'block';
                 hint.textContent = 'Todavía no hay propiedades cargadas.';
@@ -2719,6 +2724,85 @@
         }
 
         // ---------- Leads ----------
+        // ---------- De que propiedad es este lead ----------
+        //  Los leads no apuntan a una propiedad: guardan texto libre
+        //  (`propiedad_referencia`) y la pagina donde convirtieron
+        //  (`pagina`, que para una ficha ES el slug). Esto los empareja para
+        //  poder mostrar a que agente llamar.
+        //
+        //  EMPAREJAR MAL ES PEOR QUE NO EMPAREJAR: si sale el agente
+        //  equivocado, Walter llama a la persona equivocada y no se entera
+        //  hasta estar hablando por telefono. Ante cualquier duda, null.
+        //
+        //  Misma logica que panel/src/lib/emparejarPropiedad.ts, que tiene
+        //  las pruebas (prueba-emparejar.mjs).
+        const PAGINAS_QUE_NO_SON_FICHA = new Set([
+            'index', 'index html', 'propiedades html', 'propiedades',
+            'franquicias html', 'contacto html', 'golden lake html',
+            'dossier html', 'agendar visita html', '',
+        ]);
+        const TEXTO_DEMASIADO_GENERAL = new Set([
+            'casa', 'casas', 'apartamento', 'apartamentos', 'terreno', 'terrenos',
+            'lote', 'lotes', 'local', 'locales', 'bodega', 'bodegas', 'finca',
+            'fincas', 'oficina', 'oficinas', 'comprar', 'vender', 'alquilar',
+            'invertir', 'otro', 'venta', 'alquiler',
+        ]);
+
+        function normalizarTexto(s) {
+            return (s == null ? '' : String(s))
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+        }
+
+        function emparejarPropiedad(lead, propiedades) {
+            if (!propiedades || !propiedades.length) return null;
+
+            const pagina = normalizarTexto(lead.pagina).replace(/ html$/, '');
+            if (pagina && !PAGINAS_QUE_NO_SON_FICHA.has(pagina)
+                && !PAGINAS_QUE_NO_SON_FICHA.has(pagina + ' html')) {
+                const porSlug = propiedades.filter(p => normalizarTexto(p.slug) === pagina);
+                if (porSlug.length === 1) return porSlug[0];
+            }
+
+            const texto = normalizarTexto(lead.propiedad_referencia);
+            if (!texto || TEXTO_DEMASIADO_GENERAL.has(texto)) return null;
+
+            const exactas = propiedades.filter(p => normalizarTexto(p.titulo) === texto);
+            if (exactas.length === 1) return exactas[0];
+            if (exactas.length > 1) return null;
+
+            if (texto.length < 8) return null;
+            const parecidas = propiedades.filter(p => {
+                const t = normalizarTexto(p.titulo);
+                return t && (t.includes(texto) || texto.includes(t));
+            });
+            return parecidas.length === 1 ? parecidas[0] : null;
+        }
+
+        // La celda "quien la tiene" de un lead. Muestra el TITULO de la
+        // propiedad junto al agente: si el emparejamiento se equivoco, se
+        // nota antes de marcar el telefono.
+        function quienLaTieneDelLead(lead) {
+            const p = emparejarPropiedad(lead, window.__propsContactos || []);
+            if (!p) return '<span style="color:#cbd5e1;">—</span>';
+            const titulo = `<div style="font-size:.68rem; color:#94a3b8; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:190px;" title="${escaparHtml(p.titulo)}">${escaparHtml(p.titulo)}</div>`;
+            const c = contactosPorPropiedad.get(p.id);
+            const esDueno = c && (c.propietario_nombre || c.propietario_telefono);
+            const nombre = esDueno ? (c.propietario_nombre || 'Dueño') : (c ? c.agente : null);
+            const abajo = esDueno ? 'Dueño' : (c ? c.oficina : null);
+            const tel = esDueno ? c.propietario_telefono : (c ? c.agente_telefono : null);
+            if (!nombre && !tel) return titulo + '<span style="font-size:.68rem; color:#cbd5e1;">Sin traer todavía</span>';
+            const cifras = cifrasTelefono(tel);
+            const botones = cifras ? `
+                <a href="tel:+${cifras}" title="Llamar a ${escaparHtml(tel || '')}" style="color:var(--primary); margin-left:5px;"><i class="fas fa-phone"></i></a>
+                <a href="https://wa.me/${cifras}" target="_blank" rel="noopener" title="WhatsApp" style="color:#059669; margin-left:4px;"><i class="fab fa-whatsapp"></i></a>` : '';
+            return titulo + `<div style="font-size:.74rem; color:#334155;"><strong>${escaparHtml(nombre || '')}</strong>${botones}</div>`
+                 + (abajo ? `<div style="font-size:.68rem; color:#94a3b8;">${escaparHtml(abajo)}</div>` : '');
+        }
+
         let leadsData = [];
         let metricasCargadas = false;
         const origenLabels = { whatsapp: 'WhatsApp', formulario_web: 'Sitio Web', facebook_ads: 'Facebook Ads', marketplace: 'Marketplace', referido: 'Referido', otro: 'Otro' };
@@ -2842,7 +2926,7 @@
                 // todavía si falta aplicar su migración: se intenta con todas y se van soltando
                 // de atrás hacia adelante, para no romper la lista por una migración pendiente.
                 const base = `${SUPA_URL}/rest/v1/leads?select=`;
-                const cols = 'id,origen,interes,propiedad_referencia,estado,created_at,notas,contactos(nombre,telefono,correo)';
+                const cols = 'id,origen,interes,propiedad_referencia,estado,created_at,notas,pagina,contactos(nombre,telefono,correo)';
                 const calif = 'fecha_ingreso,presupuesto,plazo,proposito,prioridad,formulario';
                 const intentos = [
                     `${cols},oferta_pdf_path,campana,pagina,${calif}`,
@@ -2929,7 +3013,7 @@
             const body = document.getElementById('leads-body');
             body.innerHTML = '';
             if (!filtrados.length) {
-                body.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-light); padding:20px;">No hay leads con estos filtros.</td></tr>';
+                body.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-light); padding:20px;">No hay leads con estos filtros.</td></tr>';
                 return;
             }
             filtrados.forEach((l) => {
@@ -2960,6 +3044,7 @@
                         ${l.plazo ? `<div style="font-size:.72rem; color:#64748b;" title="Cuándo quiere comprar, o mudarse si es alquiler">Plazo: ${l.plazo}</div>` : ''}
                         ${l.proposito ? `<div style="font-size:.72rem; color:#94a3b8;">${l.proposito}</div>` : ''}
                     </td>
+                    <td>${quienLaTieneDelLead(l)}</td>
                     <td>
                         <select class="estado-select estado-${l.estado}" data-id="${l.id}" onchange="cambiarEstado(this)">
                             ${estados.map(e => `<option value="${e}" ${e === l.estado ? 'selected' : ''}>${e[0].toUpperCase() + e.slice(1)}</option>`).join('')}
