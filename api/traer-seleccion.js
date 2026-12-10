@@ -26,7 +26,7 @@
 import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentable } from '../lib/tituloRemax.js';
 import {
   MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
-  datosDeInformation, generarCopyVenta, costoDeUso,
+  datosDeInformation, generarCopyVenta, costoDeUso, textoDeRespuesta,
 } from '../lib/fichaRemax.js';
 import { traerContacto } from '../lib/contactoRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
@@ -87,7 +87,7 @@ async function traducirTitulo(tituloIngles, descripcionEs) {
     }
     const data = await resp.json();
     if (data.usage) await registrarUsoIa(0, 0, data.usage);
-    const t = presentable((data.content?.[0]?.text || '').replace(/^["']|["']$/g, ''));
+    const t = presentable(textoDeRespuesta(data).replace(/^["']|["']$/g, ''));
     return t || null;
   } catch (e) {
     console.error('traducirTitulo:', e.message);

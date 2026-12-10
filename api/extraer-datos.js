@@ -14,7 +14,7 @@ import { tituloEsDesdeHtml, informationDesdeHtml } from '../lib/tituloRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 import {
     MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
-    datosDeInformation, generarCopyVenta, costoDeUso,
+    datosDeInformation, generarCopyVenta, costoDeUso, textoDeRespuesta,
 } from '../lib/fichaRemax.js';
 
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
@@ -100,14 +100,28 @@ export default async function handler(req, res) {
         }
 
         const data = await resp.json();
-        const textoRespuesta = (data.content?.[0]?.text || '').trim();
+        // Con el razonamiento siempre activo, `content[0]` puede ser el
+        // bloque de thinking y no tener `.text`: hay que juntar los bloques
+        // de texto. Leyendo solo el primero esto fallaba a veces sí y a
+        // veces no, segun si el modelo razono -- ver lib/fichaRemax.js.
+        const textoRespuesta = textoDeRespuesta(data);
         const jsonLimpio = textoRespuesta.replace(/^```(json)?/i, '').replace(/```$/, '').trim();
 
         let extraido;
         try {
             extraido = JSON.parse(jsonLimpio);
         } catch (e) {
-            res.status(502).json({ error: 'La IA no devolvió un formato entendible, probá de nuevo.' });
+            // El motivo, no solo "no se pudo": un mensaje que no distingue
+            // entre "se corto a la mitad" y "respondio otra cosa" obliga a
+            // adivinar, y asi se perdio una tarde con este mismo error.
+            const motivo = !textoRespuesta
+                ? (data.stop_reason === 'max_tokens'
+                    ? 'la respuesta se cortó antes de terminar'
+                    : 'Claude no devolvió texto')
+                : 'Claude respondió algo que no es JSON';
+            res.status(502).json({
+                error: `No se pudieron extraer los datos: ${motivo}. Probá de nuevo; si vuelve a pasar, avisale a Claude.`,
+            });
             return;
         }
 
