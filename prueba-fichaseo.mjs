@@ -13,7 +13,7 @@
 // ============================================================
 import {
   LARGO_TITULO, altFoto, areaM2, direccionPartes, numeroLimpio,
-  tipoCorto, tituloCortoFicha, tipoZona,
+  tipoAlojamientoSchema, tipoCorto, tituloCortoFicha, tipoZona,
 } from './lib/fichaSeo.js';
 
 let ok = 0;
@@ -112,6 +112,17 @@ igual('varas con símbolo NO', areaM2('928.7 v²'), null);
 igual('manzanas NO', areaM2('96 manzanas'), null);
 igual('rango NO', areaM2('245-380 m²'), null);
 igual('vacío NO', areaM2(''), null);
+
+// Tipo de schema.org. Lo que decide si la ficha puede declarar metros de
+// construccion, habitaciones y banos: esos campos SOLO son validos sobre
+// Accommodation y sus subtipos. Un terreno o un local no lo son.
+igual('casa -> House', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Casa/Villa' }), 'House');
+igual('rancho -> House', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Rancho' }), 'House');
+igual('apto -> Apartment', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Apto/Condominio' }), 'Apartment');
+igual('edificio -> Accommodation', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Multifamiliar' }), 'Accommodation');
+igual('terreno -> nada', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Lote/Terreno' }), null);
+igual('local -> nada', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Negocio' }), null);
+igual('finca -> nada', tipoAlojamientoSchema({ tipo_propiedad_detalle: 'Finca' }), null);
 
 igual('habitaciones "3"', numeroLimpio('3'), 3);
 igual('baños "2.5"', numeroLimpio('2.5'), 2.5);

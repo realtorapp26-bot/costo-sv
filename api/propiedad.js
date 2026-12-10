@@ -26,7 +26,8 @@ const AGENTE = {
 };
 import { precioFmt, areaFmt } from '../lib/formato.js';
 import {
-  altFoto, areaM2, direccionPartes, numeroLimpio, tipoCorto, tituloCortoFicha,
+  altFoto, areaM2, direccionPartes, numeroLimpio, tipoAlojamientoSchema, tipoCorto,
+  tituloCortoFicha,
 } from '../lib/fichaSeo.js';
 
 const FOTO_RESPALDO = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80';
@@ -415,16 +416,42 @@ function render(p) {
   const habitacionesN = numeroLimpio(p.habitaciones);
   const banosN = numeroLimpio(p.banos);
   const m2Valor = (valor) => ({ '@type': 'QuantitativeValue', value: valor, unitCode: 'MTK' });
+  const dato = (nombre, valor) => ({ '@type': 'PropertyValue', name: nombre, value: valor, unitCode: 'MTK' });
+
+  // Una casa es un `Accommodation` de schema.org y puede declarar metros de
+  // construcción, habitaciones y baños. Un terreno o un local NO: ahí esos
+  // campos no existen y declararlos igual hace que el validador los tire y
+  // que un asistente lea basura.
+  const tipoAlojamiento = tipoAlojamientoSchema(p);
+  const esAlojamiento = !!tipoAlojamiento;
+
+  // ⚠️ `lotSize` NO EXISTE en schema.org — comprobado contra el vocabulario
+  // oficial (schemaorg-current-https.jsonld) el 2026-12-10: el validador lo
+  // rechaza con INVALID_PREDICATE y el dato se pierde entero. El área del
+  // lote va como `additionalProperty`, que sí es válida sobre Product y sobre
+  // Place, así que el dato queda publicado y legible.
+  // Los metros de construcción también caen acá cuando el inmueble no es
+  // alojamiento (un local comercial con 120 m² construidos).
+  const datosExtra = [
+    ...(areaLote ? [dato('Área del lote', areaLote)] : []),
+    ...(!esAlojamiento && areaConstruccion ? [dato('Área construida', areaConstruccion)] : []),
+    // `numberOfBathroomsTotal` tiene rango Integer: un "2.5" no es válido,
+    // así que los baños con medio van acá.
+    ...(esAlojamiento && banosN && !Number.isInteger(banosN)
+      ? [{ '@type': 'PropertyValue', name: 'Baños', value: banosN }] : []),
+  ];
 
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         // RealEstateListing es el tipo que buscadores y asistentes reconocen
-        // como "este anuncio es un inmueble en venta/alquiler". Product y
-        // Residence se mantienen porque son los que sostienen `offers` y las
-        // medidas, y quitarlos haría perder el precio en los resultados.
-        '@type': ['Product', 'Residence', 'RealEstateListing'],
+        // como "este anuncio es un inmueble en venta/alquiler". Product se
+        // mantiene porque es el que sostiene `offers`, y quitarlo haría
+        // perder el precio en los resultados. El tercero depende de qué se
+        // vende: House / Apartment / Accommodation si alguien puede vivir
+        // ahí, y nada si es un terreno o un local.
+        '@type': ['Product', ...(esAlojamiento ? [tipoAlojamiento] : []), 'RealEstateListing'],
         name: p.titulo,
         description: descripcion || metaDesc,
         image: fotos,
@@ -441,10 +468,11 @@ function render(p) {
         ...(p.latitud != null && p.longitud != null ? {
           geo: { '@type': 'GeoCoordinates', latitude: p.latitud, longitude: p.longitud },
         } : {}),
-        ...(areaConstruccion ? { floorSize: m2Valor(areaConstruccion) } : {}),
-        ...(areaLote ? { lotSize: m2Valor(areaLote) } : {}),
-        ...(habitacionesN ? { numberOfRooms: habitacionesN } : {}),
-        ...(banosN ? { numberOfBathroomsTotal: banosN } : {}),
+        ...(esAlojamiento && areaConstruccion ? { floorSize: m2Valor(areaConstruccion) } : {}),
+        ...(esAlojamiento && habitacionesN ? { numberOfRooms: habitacionesN } : {}),
+        ...(esAlojamiento && banosN && Number.isInteger(banosN)
+          ? { numberOfBathroomsTotal: banosN } : {}),
+        ...(datosExtra.length ? { additionalProperty: datosExtra } : {}),
         ...(precioN ? { offers: { '@type': 'Offer', price: precioN, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url, seller: { '@type': 'RealEstateAgent', name: 'Walter Guerrero — RE/MAX Elite' } } } : {}),
       },
       {
