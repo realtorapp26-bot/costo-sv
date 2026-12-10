@@ -10,7 +10,7 @@ import { PropiedadFormModal } from './PropiedadFormModal';
 import { ImportarPropiedad } from './ImportarPropiedad';
 import { CompletarFichas } from './CompletarFichas';
 import { TraerContactos } from './TraerContactos';
-import { QuienLaTiene } from '../components/ContactoPropiedad';
+import { CeldaQuienLaTiene } from '../components/ContactoPropiedad';
 import { useTextoBusqueda } from '../components/CajaBusqueda';
 
 type FiltroPublicada = 'si' | 'no';
@@ -195,14 +195,6 @@ export function PropiedadesPage() {
           el propio componente no dibuja nada. */}
       {!soloMias && <CompletarFichas />}
 
-      {!soloMias && (
-        <TraerContactos
-          propiedades={propiedades}
-          contactos={porId}
-          faltaTabla={!!contactos?.faltaTabla}
-        />
-      )}
-
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Publicadas" value={kpis.publicadas} icon="fas fa-eye" tono="emerald" />
         <StatCard label="Ocultas" value={kpis.ocultas} icon="fas fa-eye-slash" tono="amber" />
@@ -257,6 +249,14 @@ export function PropiedadesPage() {
           </button>
         </div>
       </Card>
+
+      {!soloMias && (
+        <TraerContactos
+          propiedades={propiedades}
+          contactos={porId}
+          faltaTabla={!!contactos?.faltaTabla}
+        />
+      )}
 
       {seleccionadas.size > 0 && (
         <Card className="flex flex-wrap items-center gap-2 border-navy/20 bg-navy/5 p-3">
@@ -378,7 +378,7 @@ export function PropiedadesPage() {
                     <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-800">{p.precio}</td>
                     <td className="px-4 py-3">{TIPO_CONTRATO_LABEL[p.tipo_contrato]}</td>
                     <td className="max-w-[13rem] px-4 py-3">
-                      <QuienLaTiene contacto={porId?.get(p.id)} />
+                      <CeldaQuienLaTiene propiedad={p} contacto={porId?.get(p.id)} />
                     </td>
                     <td className="px-4 py-3">
                       <button
@@ -467,11 +467,9 @@ function PropiedadCard({
             {p.publicada ? 'Publicada' : 'Oculta'}
           </button>
         </div>
-        {contacto && (
-          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-xs">
-            <QuienLaTiene contacto={contacto} />
-          </div>
-        )}
+        <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-xs">
+          <CeldaQuienLaTiene propiedad={p} contacto={contacto} />
+        </div>
         <div className="mt-2 flex items-center gap-1 border-t border-slate-100 pt-2">
           <button
             onClick={onEditar}

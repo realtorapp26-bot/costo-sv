@@ -272,3 +272,80 @@ export function ContactoSeccion({ propiedad, contacto }: { propiedad: Propiedad;
     </div>
   );
 }
+
+// La celda de la lista. Si todavia no se trajo el dato, en vez de un guion
+// muestra el boton para traerlo de esa sola propiedad.
+//
+// POR QUE EXISTE: el bloque que las trae todas de una vive arriba de la
+// pagina, y Walter trabaja con la tabla a media pantalla -- apretar un
+// boton que no ve no es una opcion. El boton tiene que estar donde esta el
+// dato que falta.
+export function CeldaQuienLaTiene({
+  propiedad,
+  contacto,
+}: {
+  propiedad: Propiedad;
+  contacto?: PropiedadContacto;
+}) {
+  const guardar = useGuardarContacto();
+  const [trayendo, setTrayendo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const yaTiene = !!(contacto && (contacto.agente || contacto.oficina
+    || contacto.propietario_nombre || contacto.propietario_telefono));
+
+  async function traer() {
+    if (!propiedad.link_referencia) return;
+    setTrayendo(true);
+    setError(null);
+    try {
+      const r = await traerContactoRemax(propiedad.link_referencia);
+      if ('error' in r) {
+        await guardar.mutateAsync({
+          propiedadId: propiedad.id,
+          campos: { traido_error: r.error, traido_at: new Date().toISOString() },
+        });
+        setError(r.error);
+        return;
+      }
+      await guardar.mutateAsync({
+        propiedadId: propiedad.id,
+        campos: {
+          oficina: r.contacto.oficina,
+          agente: r.contacto.agente,
+          agente_telefono: r.contacto.telefono,
+          agente_correo: r.contacto.correo,
+          traido_at: new Date().toISOString(),
+          traido_error: null,
+        },
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setTrayendo(false);
+    }
+  }
+
+  if (yaTiene) return <QuienLaTiene contacto={contacto} />;
+
+  if (!propiedad.link_referencia) {
+    return <span className="text-xs text-slate-300" title="Sin link de RE/MAX">—</span>;
+  }
+
+  const motivo = error || contacto?.traido_error;
+
+  return (
+    <span className="flex min-w-0 flex-col items-start gap-0.5">
+      <button
+        type="button"
+        onClick={traer}
+        disabled={trayendo}
+        className="rounded-full border border-navy/30 px-2 py-0.5 text-[0.7rem] font-semibold text-navy hover:bg-navy/10 disabled:opacity-50"
+      >
+        <i className={cx('fas mr-1', trayendo ? 'fa-spinner fa-spin' : 'fa-download')} />
+        {trayendo ? 'Trayendo…' : 'Traer'}
+      </button>
+      {motivo && <span className="line-clamp-2 text-[0.65rem] text-amber-600">{motivo}</span>}
+    </span>
+  );
+}

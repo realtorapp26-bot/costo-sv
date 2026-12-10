@@ -1841,16 +1841,20 @@
         // La línea de "quién la tiene" para una mini-tarjeta. El dueño que
         // escribió Walter va primero: si lo puso, es a quien quiere llamar.
         function contactoHtml(propiedadId) {
-            const c = contactosPorPropiedad.get(propiedadId);
-            if (!c) return '';
+            const c = contactosPorPropiedad.get(propiedadId) || {};
             const esDueno = !!(c.propietario_nombre || c.propietario_telefono);
             const nombre = esDueno ? (c.propietario_nombre || 'Dueño') : (c.agente || '');
             const abajo = esDueno ? 'Dueño' : (c.oficina || '');
             const tel = esDueno ? c.propietario_telefono : c.agente_telefono;
             if (!nombre && !tel) {
-                return c.traido_error
-                    ? `<div class="mini-contacto" style="color:#b45309;">${escaparHtml(c.traido_error)}</div>`
-                    : '';
+                // El boton de traerlas todas vive arriba de la pagina; aca va
+                // el de esta sola, que es donde se nota que falta el dato.
+                const motivo = c.traido_error
+                    ? `<div style="color:#b45309; font-size:.65rem; margin-top:3px;">${escaparHtml(c.traido_error)}</div>` : '';
+                return `<div class="mini-contacto" style="border-top:1px solid var(--border); margin-top:6px; padding-top:5px;">
+                            <button type="button" onclick="traerContactoDeUna('${propiedadId}', this)" style="font-size:.65rem; padding:3px 8px; border:1px solid var(--primary); color:var(--primary); background:white; border-radius:999px; cursor:pointer;">Traer quien la tiene</button>
+                            ${motivo}
+                        </div>`;
             }
             const cifras = cifrasTelefono(tel);
             const botones = cifras ? `
@@ -1920,6 +1924,46 @@
                     { propiedad_id: propiedadId, updated_at: new Date().toISOString() }, campos)),
             });
             if (!res.ok) throw new Error('la base respondió ' + res.status + ' ' + (await res.text()).slice(0, 120));
+        }
+
+        // Trae el agente de UNA propiedad, desde su mini-tarjeta.
+        async function traerContactoDeUna(propiedadId, boton) {
+            const p = (window.__propsContactos || []).find(x => x.id === propiedadId);
+            if (!p || !p.link_referencia) { alert('Esta propiedad no tiene link de RE/MAX.'); return; }
+            const textoOriginal = boton.textContent;
+            boton.textContent = 'Trayendo...';
+            boton.disabled = true;
+            try {
+                const res = await fetch('/api/traer-seleccion', {
+                    method: 'POST',
+                    headers: await CostoSVAuth.authHeaders(),
+                    body: JSON.stringify({ accion: 'contacto', url: p.link_referencia }),
+                });
+                const data = await res.json().catch(() => ({}));
+                const campos = res.ok
+                    ? { oficina: (data.contacto || {}).oficina || null,
+                        agente: (data.contacto || {}).agente || null,
+                        agente_telefono: (data.contacto || {}).telefono || null,
+                        agente_correo: (data.contacto || {}).correo || null,
+                        traido_at: new Date().toISOString(), traido_error: null }
+                    : { traido_error: data.error || ('el servidor respondio ' + res.status),
+                        traido_at: new Date().toISOString() };
+                const headers = await CostoSVAuth.authHeaders();
+                const g = await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto`, {
+                    method: 'POST',
+                    headers: { ...headers, 'Content-Type': 'application/json',
+                               Prefer: 'resolution=merge-duplicates,return=minimal' },
+                    body: JSON.stringify({ propiedad_id: propiedadId,
+                                           updated_at: new Date().toISOString(), ...campos }),
+                });
+                if (!g.ok) throw new Error('la base respondio ' + g.status);
+                await cargarContactos();
+                await cargarPropiedades();
+            } catch (ex) {
+                boton.textContent = textoOriginal;
+                boton.disabled = false;
+                alert('No se pudo: ' + ex.message);
+            }
         }
 
         async function alternarContactos() {
