@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import { guardarLead, mensajeLead } from '../lib/guardarLead.js';
 import { avisarTelegram } from '../lib/telegram.js';
 import {
+  CAMPOS_CORREO, CAMPOS_NOMBRE, CAMPOS_TELEFONO,
   calcularPrioridad, esLeadDePrueba, mapearRespuestas, normalizarNombre, valorDe,
 } from '../lib/leadMeta.js';
 
@@ -33,9 +34,10 @@ async function leerCuerpoCrudo(req) {
 
 const GRAPH_VERSION = 'v21.0';
 
-const CAMPOS_NOMBRE = ['full_name', 'first_name'];
-const CAMPOS_TELEFONO = ['phone_number'];
-const CAMPOS_CORREO = ['email'];
+// CAMPOS_NOMBRE / CAMPOS_TELEFONO / CAMPOS_CORREO se importan de
+// lib/leadMeta.js a proposito: son la misma lista que usa mapearRespuestas()
+// para saber que campos NO van a las notas. Tenerlas copiadas aca fue lo que
+// dejo el arreglo a medias.
 
 // Convierte un lead de la Graph API en lo que espera guardarLead(). Está
 // separado del webhook a propósito: un script de recuperación (backfill)

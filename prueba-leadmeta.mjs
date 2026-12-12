@@ -16,7 +16,10 @@
 //  combinaciones acá y correr esto ANTES de desplegar.
 // ============================================================
 
-import { calcularPrioridad, mapearRespuestas } from './lib/leadMeta.js';
+import {
+  CAMPOS_CORREO, CAMPOS_NOMBRE, CAMPOS_TELEFONO,
+  calcularPrioridad, mapearRespuestas, valorDe,
+} from './lib/leadMeta.js';
 
 let fallos = 0;
 function chequear(etiqueta, obtenido, esperado) {
@@ -233,6 +236,62 @@ const alOtroOrden = mapearRespuestas([
 ]);
 chequear('el depósito no se robó el plazo    ', alOtroOrden.plazo, 'Solo estoy viendo opciones');
 chequear('y sale frío, no caliente           ', calcularPrioridad(alOtroOrden), 'frio');
+
+// ============================================================
+//  Nombre, telefono y correo
+//
+//  POR QUE EXISTE ESTA SECCION: del 2026-12-04 al 2026-12-12 TODOS los leads
+//  entraron al panel como "Lead de Facebook" y sin telefono, o sea que Walter
+//  no pudo llamar a nadie durante ocho dias. La causa: los formularios nuevos
+//  preguntan el nombre y el telefono como preguntas propias escritas en
+//  español, asi que Meta manda `nombre_completo` y `número_de_teléfono` en vez
+//  de `full_name` y `phone_number`.
+//
+//  El error NO se nota solo: el lead igual se guarda, igual avisa por
+//  Telegram y igual aparece en el panel. Solo que sin con quien hablar.
+// ============================================================
+console.log('\n=== Nombre y telefono: formularios en español (Dic 2026) ===');
+
+const enEspanol = [
+  { name: 'nombre_completo', values: ['Ana Gomez'] },
+  { name: 'número_de_teléfono', values: ['+503 7777-8888'] },
+  { name: 'correo_electrónico', values: ['ana@example.com'] },
+  { name: comoMeta('¿Cómo está tu presupuesto para esta propiedad?'), values: ['Tengo el monto completo'] },
+];
+chequear('nombre_completo             ', valorDe(enEspanol, CAMPOS_NOMBRE), 'Ana Gomez');
+chequear('número_de_teléfono          ', valorDe(enEspanol, CAMPOS_TELEFONO), '+503 7777-8888');
+chequear('correo_electrónico          ', valorDe(enEspanol, CAMPOS_CORREO), 'ana@example.com');
+
+// Meta a veces manda la clave ya sin acentos (depende de como se escribio la
+// pregunta). Las dos formas tienen que valer.
+console.log('\n=== Las mismas claves sin acentos ===');
+const sinAcentos = [
+  { name: 'numero_de_telefono', values: ['+503 7777-8888'] },
+  { name: 'correo_electronico', values: ['ana@example.com'] },
+];
+chequear('numero_de_telefono          ', valorDe(sinAcentos, CAMPOS_TELEFONO), '+503 7777-8888');
+chequear('correo_electronico          ', valorDe(sinAcentos, CAMPOS_CORREO), 'ana@example.com');
+
+// Lo viejo no se puede romper: los formularios con los campos prehechos de
+// Meta siguen mandando las claves en ingles.
+console.log('\n=== Los campos prehechos de Meta siguen funcionando ===');
+const enIngles = [
+  { name: 'full_name', values: ['John Smith'] },
+  { name: 'phone_number', values: ['+1 555 0100'] },
+  { name: 'email', values: ['john@example.com'] },
+];
+chequear('full_name                   ', valorDe(enIngles, CAMPOS_NOMBRE), 'John Smith');
+chequear('phone_number                ', valorDe(enIngles, CAMPOS_TELEFONO), '+1 555 0100');
+chequear('email                       ', valorDe(enIngles, CAMPOS_CORREO), 'john@example.com');
+
+// Y el dato de contacto NO se puede duplicar en las notas del lead.
+console.log('\n=== El telefono no se repite en las notas ===');
+const mapeado = mapearRespuestas(enEspanol);
+chequear('el telefono no cayo en `otras`', mapeado.otras.length, 0);
+chequear('el presupuesto si se leyo     ', mapeado.presupuesto, 'Tengo el monto completo');
+
+const mapeadoIngles = mapearRespuestas(enIngles);
+chequear('ni con las claves en ingles   ', mapeadoIngles.otras.length, 0);
 
 console.log(fallos === 0 ? '\n>>> TODO PASA' : `\n>>> ${fallos} FALLAS`);
 process.exit(fallos ? 1 : 0);
