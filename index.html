@@ -20,21 +20,21 @@
     src="https://www.facebook.com/tr?id=1592044346046889&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
-    <title>Walter Guerrero | Agente Inmobiliario RE/MAX Elite</title>
-    <meta name="description" content="Especialista en venta, compra e inversión de propiedades en El Salvador. Atención personalizada, menajes y asesoría en bienes raíces con respaldo de RE/MAX Elite.">
+    <title>Casas y terrenos en venta en El Salvador | Walter Guerrero RE/MAX</title>
+    <meta name="description" content="Buscá casas, terrenos, apartamentos y ranchos de playa por zona, tipo y precio. Atención directa de Walter Guerrero, también si vivís en Estados Unidos.">
     <!-- SEO-META:START (generado por build-seo.mjs — no editar a mano) -->
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://guerrero-properties.com/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Walter Guerrero · RE/MAX Elite">
     <meta property="og:locale" content="es_SV">
-    <meta property="og:title" content="Walter Guerrero | Agente Inmobiliario RE/MAX Elite">
-    <meta property="og:description" content="Especialista en venta, compra e inversión de propiedades en El Salvador. Atención personalizada, menajes y asesoría en bienes raíces con respaldo de RE/MAX Elite.">
+    <meta property="og:title" content="Casas y terrenos en venta en El Salvador | Walter Guerrero RE/MAX">
+    <meta property="og:description" content="Buscá casas, terrenos, apartamentos y ranchos de playa por zona, tipo y precio. Atención directa de Walter Guerrero, también si vivís en Estados Unidos.">
     <meta property="og:url" content="https://guerrero-properties.com/">
     <meta property="og:image" content="https://guerrero-properties.com/assets/walter-guerrero-retocada.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Walter Guerrero | Agente Inmobiliario RE/MAX Elite">
-    <meta name="twitter:description" content="Especialista en venta, compra e inversión de propiedades en El Salvador. Atención personalizada, menajes y asesoría en bienes raíces con respaldo de RE/MAX Elite.">
+    <meta name="twitter:title" content="Casas y terrenos en venta en El Salvador | Walter Guerrero RE/MAX">
+    <meta name="twitter:description" content="Buscá casas, terrenos, apartamentos y ranchos de playa por zona, tipo y precio. Atención directa de Walter Guerrero, también si vivís en Estados Unidos.">
     <meta name="twitter:image" content="https://guerrero-properties.com/assets/walter-guerrero-retocada.png">
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -46,30 +46,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Tarjetas de Golden Lake en el home: casa nueva y mansión usan fotos
-           reales de la propia unidad (la mansión es la ficha real en
-           /propiedad/luxury-residence-in-golden-lake-san-luis-la-herrad,
-           mismo precio exacto). El terreno todavía no tiene foto propia, así
-           que usa una foto general del proyecto (Walter confirmó que está
-           bien) -- no es una foto de ese lote puntual. */
-        .gl-home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 10px; }
-        .gl-home-card { background: white; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
-        .gl-home-card-foto { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
-        .gl-home-card-body { padding: 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-        .gl-home-card-badge { display: inline-flex; align-self: flex-start; background: var(--gold); color: var(--primary); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; }
-        .gl-home-card-titulo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--primary); margin: 2px 0 0; }
-        .gl-home-card-precio-regular { font-size: 0.88rem; color: var(--text-light); text-decoration: line-through; margin-top: 4px; }
-        .gl-home-card-precio { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--primary); }
-        .gl-home-card-nota { font-size: 0.82rem; color: var(--text-light); margin: 0; }
-        .gl-home-card-bullets { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 6px; }
-        .gl-home-card-bullets li { font-size: 0.88rem; color: var(--text-main); display: flex; align-items: baseline; gap: 8px; }
-        .gl-home-card-bullets li i { color: var(--gold); font-size: 0.75rem; }
-        .gl-home-card-ctas { margin-top: auto; display: flex; gap: 10px; padding-top: 16px; }
-        .gl-home-card-ctas .btn { flex: 1; text-align: center; white-space: nowrap; }
-    </style>
+    <link rel="stylesheet" href="buscador.css?v=1">
 </head>
-<body>
+<body class="pg-inicio">
     <!-- Navbar -->
     <header class="navbar">
         <div class="container">
@@ -79,201 +58,121 @@
             </a>
             <button class="mobile-menu-btn" aria-label="Abrir el menú"><i class="fas fa-bars" aria-hidden="true"></i></button>
             <nav class="nav-links">
-                <a href="index.html" class="active">Inicio</a>
-                <a href="vender.html">Vender</a>
-                <a href="comprar.html">Comprar</a>
-                <a href="invertir.html">Invertir</a>
+                <a href="/" class="active">Inicio</a>
                 <a href="propiedades.html">Propiedades</a>
                 <a href="golden-lake.html">Golden Lake</a>
-                <a href="menajes.html">Menajes</a>
+                <a href="comprar.html">Comprar</a>
+                <a href="vender.html">Vender</a>
+                <a href="invertir.html">Invertir</a>
                 <a href="costo-vida.html">Costo de Vida</a>
+                <a href="sobre-mi.html">Sobre mí</a>
                 <a data-whatsapp href="#" class="btn btn-gold btn-whatsapp"><i class="fab fa-whatsapp"></i> Contactar</a>
             </nav>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=65" alt="" role="presentation" class="hero-bg" fetchpriority="high" decoding="async">
-        
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-tagline">Resultados reales, sin rodeos</div>
-                <h1 class="hero-title">Vendé, comprá o invertí en El Salvador sin sorpresas legales ni pérdidas de tiempo.<br><span style="font-size: 2.2rem; font-weight: 300; opacity: 0.9;">Walter Guerrero — Agente RE/MAX Elite</span></h1>
-                <p class="hero-subtitle">Acompañamiento personal en cada paso: desde la primera visita hasta la firma en el registro. Compra, venta e inversión de propiedades en El Salvador.</p>
-                <div class="hero-buttons">
-                    <a href="invertir.html" class="btn btn-gold"><i class="fas fa-chart-line"></i> Oportunidades de Inversión</a>
-                    <a href="vender.html" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.3);">Vender Propiedad</a>
-                    <a data-whatsapp href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Hablar por WhatsApp</a>
-                    <a href="propiedades.html" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.3);"><i class="fas fa-house"></i> Ver Propiedades</a>
+    <main>
+    <section class="ph">
+        <img class="ph-foto" src="assets/golden-lake/tesoro-beach.webp" srcset="assets/golden-lake/tesoro-beach-800.webp 800w, assets/golden-lake/tesoro-beach.webp 1600w" sizes="100vw" alt="" fetchpriority="high" decoding="async">
+        <div class="container ph-caja">
+            <h1>Encontrá tu casa, terreno o apartamento en El Salvador</h1>
+            <form class="bq" id="bq" action="propiedades.html" method="get" role="search">
+                <div class="bq-ops" role="radiogroup" aria-label="Qué querés hacer">
+                    <label><input type="radio" name="op" value="venta" checked><span>Comprar</span></label>
+                    <label><input type="radio" name="op" value="alquiler"><span>Alquilar</span></label>
                 </div>
-            </div>
-            
-            <div class="hero-image">
-                <div class="hero-agent-card">
-                    <!-- Placeholder Profesional de Walter Guerrero -->
-                    <img decoding="async" src="assets/walter-guerrero-retocada.webp" alt="Walter Guerrero" style="object-fit: cover;">
-                    <h3>Walter Guerrero</h3>
-                    <p>Agente Inmobiliario Asociado</p>
-                    <span class="badge"><i class="fas fa-certificate"></i> RE/MAX Elite</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Servicios Principales -->
-    <section class="section">
-        <div class="container">
-            <h2 class="section-title">Soluciones Inmobiliarias Integrales</h2>
-            <p class="section-subtitle">Un servicio completo diseñado para proteger tu patrimonio y maximizar tu inversión en El Salvador.</p>
-            
-            <div class="card-grid">
-                <!-- Venta -->
-                <div class="service-card">
-                    <div class="service-icon"><i class="fas fa-home"></i></div>
-                    <h3>Captación y Venta</h3>
-                    <p>Estrategia de marketing global y filtrado de clientes para vender tu propiedad en el menor tiempo posible y al mejor valor.</p>
-                    <a href="vender.html" class="btn btn-outline" style="width: 100%;">Conoce el proceso</a>
-                </div>
-                <!-- Compra / Inversión -->
-                <div class="service-card">
-                    <div class="service-icon"><i class="fas fa-chart-line"></i></div>
-                    <h3>Compra e Inversión</h3>
-                    <p>Te asesoro para encontrar la propiedad ideal. Desde viviendas residenciales de alto perfil hasta proyectos con alto ROI.</p>
-                    <a href="comprar.html" class="btn btn-outline" style="width: 100%;">Ver opciones</a>
-                </div>
-                <!-- Relocación / Menaje -->
-                <div class="service-card">
-                    <div class="service-icon"><i class="fas fa-plane-arrival"></i></div>
-                    <h3>Relocación y Menajes</h3>
-                    <p>Atención especial a salvadoreños en el exterior y extranjeros. Te guiamos en tu regreso con seguridad logística y legal.</p>
-                    <a href="menajes.html" class="btn btn-outline" style="width: 100%;">Descubre cómo</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Golden Lake: proyecto insignia, 3 formas de ser parte -->
-    <section class="section">
-        <div class="container">
-            <h2 class="section-title">Golden Lake, Costa del Sol</h2>
-            <p class="section-subtitle">Comunidad cerrada con 3 lagunas, muelle privado y membresía VIP a Tesoro Beach — tres formas de ser parte del proyecto.</p>
-
-            <div class="gl-home-grid">
-                <div class="gl-home-card">
-                    <img class="gl-home-card-foto" src="/_vercel/image?url=https%3A%2F%2Fiseoyfiteeobzvtfjhoe.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Ffichas-fotos%2F1790308323915-utdlub-exterior-05.jpg&w=800&q=70" alt="Casa nueva en Golden Lake" loading="lazy">
-                    <div class="gl-home-card-body">
-                        <span class="gl-home-card-badge">Promoción en planos</span>
-                        <h3 class="gl-home-card-titulo">Casa nueva de dos niveles</h3>
-                        <div class="gl-home-card-precio-regular">$400,000</div>
-                        <div class="gl-home-card-precio">$350,000</div>
-                        <p class="gl-home-card-nota">Promoción <strong>solo en diciembre</strong> · Precio en plano · Reservá con el 30%</p>
-                        <ul class="gl-home-card-bullets">
-                            <li><i class="fas fa-circle-check"></i> Diseño contemporáneo, doble altura</li>
-                            <li><i class="fas fa-circle-check"></i> En plano: se entrega amueblada</li>
-                            <li><i class="fas fa-circle-check"></i> Terminada cuesta $400,000 y no incluye muebles</li>
-                            <li><i class="fas fa-circle-check"></i> Entrega proyectada: septiembre 2027</li>
-                        </ul>
-                        <div class="gl-home-card-ctas">
-                            <a href="golden-lake.html#gl-modelo-seccion" class="btn btn-outline">Ver detalles</a>
-                            <a data-whatsapp data-wa="Hola Walter, me interesa la casa nueva en Golden Lake (promoción de diciembre, $350,000 en plano). ¿Me enviás más información?" href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
-                        </div>
+                <div class="bq-fila">
+                    <div class="bq-campo bq-texto">
+                        <label for="bq-q">¿Qué buscás?</label>
+                        <input type="search" id="bq-q" name="q" placeholder="Zona, tipo o precio" enterkeyhint="search">
+                        <div class="bq-lista" id="bq-lista" hidden></div>
                     </div>
-                </div>
-
-                <div class="gl-home-card">
-                    <img class="gl-home-card-foto" src="/_vercel/image?url=https%3A%2F%2Fremaxcaribbeanandcentralamerica.azureedge.net%2Fimages%2F002523093006%2Fv3%2FHDPhotos%2FIMG_9854_fa9cb0149407425396f8def1b8989e8f.jpg&w=800&q=70" alt="Residencia de lujo en Golden Lake" loading="lazy">
-                    <div class="gl-home-card-body">
-                        <span class="gl-home-card-badge">Lujo</span>
-                        <h3 class="gl-home-card-titulo">Residencia de lujo</h3>
-                        <div class="gl-home-card-precio">$2,700,000</div>
-                        <p class="gl-home-card-nota">Dentro de Golden Lake</p>
-                        <ul class="gl-home-card-bullets">
-                            <li><i class="fas fa-circle-check"></i> Privacidad y seguridad 24/7</li>
-                            <li><i class="fas fa-circle-check"></i> Acceso a las 3 lagunas y muelle privado</li>
-                            <li><i class="fas fa-circle-check"></i> Membresía VIP a Tesoro Beach</li>
-                        </ul>
-                        <div class="gl-home-card-ctas">
-                            <a href="/propiedad/luxury-residence-in-golden-lake-san-luis-la-herrad" class="btn btn-outline">Ver detalles</a>
-                            <a data-whatsapp data-wa="Hola Walter, me interesa la residencia de lujo en Golden Lake de $2,700,000. ¿Me enviás más información?" href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
-                        </div>
+                    <div class="bq-campo">
+                        <label for="bq-tipo">Tipo</label>
+                        <select id="bq-tipo" name="tipo"><option value="">Todos</option><option value="casa">Casas</option><option value="apartamento">Apartamentos</option><option value="terreno">Terrenos</option><option value="casaplaya">Casas de playa</option><option value="campo">Fincas y campo</option><option value="comercial">Comerciales</option></select>
                     </div>
-                </div>
-
-                <div class="gl-home-card">
-                    <img class="gl-home-card-foto" src="/_vercel/image?url=https%3A%2F%2Fiseoyfiteeobzvtfjhoe.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Ffichas-fotos%2F1790308376127-9fvld7-exterior-07.jpg&w=800&q=70" alt="Golden Lake, Costa del Sol" loading="lazy">
-                    <div class="gl-home-card-body">
-                        <span class="gl-home-card-badge">Listo para construir</span>
-                        <h3 class="gl-home-card-titulo">Terreno en Golden Lake</h3>
-                        <div class="gl-home-card-precio">$125,000</div>
-                        <p class="gl-home-card-nota">Negociable · 659 v² (460.63 m²)</p>
-                        <ul class="gl-home-card-bullets">
-                            <li><i class="fas fa-circle-check"></i> Título propio, libre de gravámenes</li>
-                            <li><i class="fas fa-circle-check"></i> Acceso a lagunas, muelle y club social</li>
-                            <li><i class="fas fa-circle-check"></i> Opción de membresía a Tesoro Beach</li>
-                        </ul>
-                        <div class="gl-home-card-ctas">
-                            <a href="golden-lake.html#golden-lake-plano" class="btn btn-outline">Ver en el plano</a>
-                            <a data-whatsapp data-wa="Hola Walter, me interesa el terreno en Golden Lake de $125,000 (659 v²). ¿Sigue disponible?" href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
-                        </div>
+                    <div class="bq-campo">
+                        <label for="bq-max">Precio hasta</label>
+                        <select id="bq-max" name="max"></select>
                     </div>
+                    <button type="submit" class="bq-ir"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span>Buscar</span></button>
                 </div>
+            </form>
+            <p class="ph-ej">Escribilo como lo dirías: <button type="button" data-ej="casa en Escalón hasta 400 mil">casa en Escalón hasta 400 mil</button> <button type="button" data-ej="terreno en Juayúa">terreno en Juayúa</button> <button type="button" data-ej="casa de playa">casa de playa</button></p>
+        </div>
+    </section>
+
+    <nav class="container pt" id="p-tipos" aria-label="Buscar por tipo de propiedad"><!-- P-TIPOS:START --><!-- P-TIPOS:END --></nav>
+
+    <section class="container ps" aria-labelledby="t-zonas">
+        <div class="ps-cab"><h2 id="t-zonas">Buscá por zona</h2><a href="propiedades.html">Ver todas</a></div>
+        <div class="pz" id="p-zonas"><!-- P-ZONAS:START --><!-- P-ZONAS:END --></div>
+    </section>
+
+    <section class="container ps" aria-labelledby="t-nuevas">
+        <div class="ps-cab"><h2 id="t-nuevas">Recién agregadas</h2><a href="propiedades.html?orden=nuevas">Ver más</a></div>
+        <div class="pf" id="p-nuevas" tabindex="0" role="group" aria-labelledby="t-nuevas"><!-- P-NUEVAS:START --><!-- P-NUEVAS:END --></div>
+    </section>
+
+    <section class="container ps">
+        <div class="pg">
+            <img src="assets/golden-lake/portada-casa-800.webp" alt="Imagen del diseño de la casa en preventa en Golden Lake" loading="lazy" decoding="async" width="800" height="450">
+            <div class="pg-txt">
+                <p class="pg-sello">Proyecto en preventa</p>
+                <h2>Casa nueva en Golden Lake, Costa del Sol</h2>
+                <p>Por construir, con entrega estimada en septiembre de 2027. 5 habitaciones y piscina privada, en comunidad cerrada con lagunas.</p>
+                <p class="pg-precio" data-hasta="2026-12-31">$350,000 <span>en preventa, hasta el 31 de diciembre</span></p>
+                <div class="pg-cta"><a href="golden-lake.html" class="btn btn-gold">Conocer el proyecto</a><a href="propiedades.html?tipo=terreno&amp;zona=Golden%20Lake" class="pg-sec">Ver terrenos en Golden Lake</a></div>
             </div>
         </div>
     </section>
 
-    <!-- Propiedades Destacadas (Preview) -->
-    <section class="section" style="background-color: var(--bg-alt);">
-        <div class="container">
-            <h2 class="section-title">Propiedades Exclusivas</h2>
-            <p class="section-subtitle">Explora nuestra cuidada selección de propiedades disponibles para venta.</p>
-            
-            <div class="card-grid" id="grid-propiedades-home">
-                <p style="color: var(--text-light); grid-column: 1 / -1; text-align: center;">Cargando propiedades...</p>
-            </div>
-            
-            <div style="text-align: center; margin-top: 40px;">
-                <a href="propiedades.html" class="btn btn-secondary">Explorar todo el inventario</a>
-            </div>
+    <section class="container ps" aria-labelledby="t-playa">
+        <div class="ps-cab"><h2 id="t-playa">Casas y ranchos de playa</h2><a href="propiedades.html?tipo=casaplaya">Ver más</a></div>
+        <div class="pf" id="p-playa" tabindex="0" role="group" aria-labelledby="t-playa"><!-- P-PLAYA:START --><!-- P-PLAYA:END --></div>
+    </section>
+
+    <section class="container ps" aria-labelledby="t-aptos">
+        <div class="ps-cab"><h2 id="t-aptos">Apartamentos en venta</h2><a href="propiedades.html?op=venta&amp;tipo=apartamento">Ver más</a></div>
+        <div class="pf" id="p-aptos" tabindex="0" role="group" aria-labelledby="t-aptos"><!-- P-APTOS:START --><!-- P-APTOS:END --></div>
+    </section>
+
+    <section class="container ps" aria-labelledby="t-terrenos">
+        <div class="ps-cab"><h2 id="t-terrenos">Terrenos en venta</h2><a href="propiedades.html?op=venta&amp;tipo=terreno">Ver más</a></div>
+        <div class="pf" id="p-terrenos" tabindex="0" role="group" aria-labelledby="t-terrenos"><!-- P-TERRENOS:START --><!-- P-TERRENOS:END --></div>
+    </section>
+
+    <section class="container ps pd">
+        <div class="pd-caja pd-vender">
+            <h2>¿Querés vender tu propiedad?</h2>
+            <p>Contame qué tenés y te explico cómo la promociono dentro y fuera del país.</p>
+            <a href="vender.html" class="btn btn-gold">Vender mi propiedad</a>
+        </div>
+        <div class="pd-caja pd-pedir">
+            <h2>¿No la encontraste?</h2>
+            <p>Decime zona, tipo y presupuesto, y la busco por vos.</p>
+            <a data-whatsapp data-wa="Hola Walter, busco una propiedad. Zona: / Tipo: / Presupuesto:" href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp" aria-hidden="true"></i> Pedir por WhatsApp</a>
         </div>
     </section>
 
-    <!--
-      Recién agregadas. El bloque de arriba muestra solo 3 tarjetas y las
-      ocupan las captaciones propias, así que una propiedad nueva nunca
-      llegaba a la portada: se subía, no se veía, y se volvía a subir. Esta
-      fila garantiza que lo último cargado se vea el mismo día sin quitarle
-      el lugar de privilegio a las destacadas.
-      Arranca oculta y el script la muestra solo si hay algo que poner.
-    -->
-    <section class="section" id="recien-section" style="display: none;">
-        <div class="container">
-            <h2 class="section-title">Recién agregadas</h2>
-            <p class="section-subtitle">Lo último que sumamos al inventario.</p>
-
-            <div class="card-grid" id="grid-recien"></div>
-        </div>
-    </section>
-
-    <!-- Testimonios -->
     <section class="section" id="testimonios-section" style="display: none;">
         <div class="container">
             <h2 class="section-title">Lo que dicen mis clientes</h2>
-            <p class="section-subtitle">Experiencias reales de compra, venta e inversión en El Salvador.</p>
             <div class="testimonios-grid" id="grid-testimonios"></div>
         </div>
     </section>
 
-    <!-- Herramienta de Atracción: Costo de Vida -->
-    <section class="section" style="background: linear-gradient(135deg, var(--primary) 0%, #1e293b 100%); color: white;">
-        <div class="container text-center" style="text-align: center;">
-            <h2 class="section-title" style="color: white;">¿Planeas regresar o mudarte a El Salvador?</h2>
-            <p class="section-subtitle" style="color: #cbd5e1; max-width: 800px; margin: 0 auto 30px auto;">
-                Hemos desarrollado una herramienta gratuita para ayudarte a calcular tu presupuesto mensual, comparando salarios y canasta básica de forma práctica.
-            </p>
-            <a href="costo-vida.html" class="btn btn-primary" style="font-size: 1.1rem; padding: 18px 40px;"><i class="fas fa-calculator" style="margin-right: 10px;"></i> Usar Comparador de Costo de Vida</a>
-        </div>
+    <section class="container ps pw">
+        <img src="assets/walter-guerrero-retocada.webp" alt="Walter Guerrero, agente de RE/MAX Elite" width="72" height="72" loading="lazy" decoding="async">
+        <p><strong>Te atiende Walter Guerrero, agente de RE/MAX Elite.</strong> Hablás directo conmigo, estés en El Salvador o en Estados Unidos. <a href="sobre-mi.html">Conocé cómo trabajo</a></p>
     </section>
+
+    <section class="container ps px" aria-labelledby="t-mas">
+        <h2 id="t-mas">Explorá por tipo y zona</h2>
+        <div id="p-enlaces"><!-- P-ENLACES:START --><!-- P-ENLACES:END --></div>
+        <p class="px-mas">También te puede servir: <a href="costo-vida.html">calculadora de costo de vida</a>, <a href="menajes.html">cómo traer tu menaje</a> e <a href="invertir.html">invertir en El Salvador</a>.</p>
+    </section>
+    </main>
 
     <!-- Footer -->
     <footer>
@@ -296,6 +195,7 @@
                         <li><a href="comprar.html">Comprar inmueble</a></li>
                         <li><a href="invertir.html">Inversión y Plusvalía</a></li>
                         <li><a href="menajes.html">Relocación / Menaje</a></li>
+                        <li><a href="sobre-mi.html">Sobre mí</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -316,128 +216,17 @@
     <!-- WhatsApp Global (Se maneja en JS) -->
     <a data-whatsapp href="#" class="floating-whatsapp" aria-label="Escribir por WhatsApp a Walter Guerrero"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
 
-    <!-- Visor de fotos ampliado (lightbox) -->
-    <div class="lightbox-overlay" id="lightbox-overlay" onclick="if(event.target===this) cerrarLightbox()">
-        <button class="lightbox-cerrar" onclick="cerrarLightbox()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
-        <button class="lightbox-compartir" onclick="compartirLightbox()"><i class="fas fa-share-nodes"></i> <span>Compartir</span></button>
-        <button class="lightbox-prev" id="lightbox-prev" onclick="moverLightbox(-1)" aria-label="Foto anterior"><i class="fas fa-chevron-left"></i></button>
-        <button class="lightbox-next" id="lightbox-next" onclick="moverLightbox(1)" aria-label="Foto siguiente"><i class="fas fa-chevron-right"></i></button>
-        <img id="lightbox-img" src="" alt="">
-        <div class="lightbox-contador" id="lightbox-contador"></div>
-        <div class="lightbox-toast" id="lightbox-toast"></div>
-    </div>
-
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=1"></script>
     <script src="app.js?v=3"></script>
+    <script src="buscador.js?v=1"></script>
+    <script src="portada.js?v=1"></script>
     <script>
         (function () {
             const CFG = window.SITE_CONFIG || {};
             const SUPA_URL = CFG.SUPABASE_URL;
             const SUPA_KEY = CFG.SUPABASE_ANON_KEY;
-            const grid = document.getElementById('grid-propiedades-home');
-            if (!grid || !SUPA_URL || !SUPA_KEY) return;
-
-            const FOTO_RESPALDO = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
-
-            function tarjetaHome(p) {
-                const fotos = (p.fotos && p.fotos.length) ? p.fotos : [FOTO_RESPALDO];
-                const slug = p.slug || p.id;
-                const fichaUrl = `/propiedad/${encodeURIComponent(slug)}`;
-                const meta = [
-                    p.habitaciones ? `<span><i class="fas fa-bed"></i> ${p.habitaciones} Hab</span>` : '',
-                    p.banos ? `<span><i class="fas fa-bath"></i> ${p.banos} Baños</span>` : '',
-                    p.m2 ? `<span><i class="fas fa-vector-square"></i> ${window.areaFmt(p.m2)}</span>` : '',
-                ].filter(Boolean).join('');
-                return `
-                    <div class="prop-card">
-                        <div class="prop-img" data-idx="0" data-fotos="${fotos.join(',').replace(/"/g, '&quot;')}">
-                            <span class="prop-badge">${p.categoria}</span>
-                            ${p.tipo_contrato ? `<span class="prop-badge-estado">${p.tipo_contrato}</span>` : ''}
-                            ${p.video_url ? `<span class="prop-badge-video"><i class="fas fa-play"></i> Video</span>` : ''}
-                            ${p.captacion_propia ? `<span class="prop-badge-directo" title="Walter representa directamente al propietario"><i class="fas fa-star"></i> Trato directo</span>` : ''}
-                            <img loading="lazy" decoding="async" src="${window.imgOpt ? window.imgOpt(fotos[0], 600, 70) : fotos[0]}" alt="${p.titulo}" onerror="this.src='${FOTO_RESPALDO}'"
-                                 data-share-titulo="${p.titulo.replace(/"/g, '&quot;')}" data-share-id="${p.id}"
-                                 data-share-slug="${slug}"
-                                 data-share-precio="${String(window.precioFmt(p.precio, p.tipo_contrato) || '').replace(/"/g, '&quot;')}"
-                                 onclick="abrirLightboxImg(this, 'propiedad', 'propiedades.html')">
-                        </div>
-                        <div class="prop-content">
-                            <h3 class="prop-title"><a href="${fichaUrl}" style="color: inherit; text-decoration: none;">${p.titulo}</a></h3>
-                            ${p.ubicacion ? `<p class="prop-ubicacion"><i class="fas fa-location-dot"></i> ${p.ubicacion}</p>` : ''}
-                            <div class="prop-meta">${meta}</div>
-                            <div class="prop-footer">
-                                <div class="prop-price-label">Precio</div>
-                                <div class="prop-price">${window.precioFmt(p.precio, p.tipo_contrato)}</div>
-                            </div>
-                            <a href="${fichaUrl}" class="btn btn-outline" style="width: 100%;">Ver detalles</a>
-                        </div>
-                    </div>
-                `;
-            }
-
-                        // Las captaciones propias van primero: son las que Walter captó con
-            // contrato directo ("Mis Propiedades" en el panel). Si tiene menos de
-            // 3 marcadas, el resto de las tarjetas se completa con el inventario
-            // general en el orden manual de siempre -- la portada nunca queda corta.
-            const ORDEN_CON_CAPTACION = 'captacion_propia.desc,orden.asc.nullslast,created_at.desc';
-            const ORDEN_BASE = 'orden.asc.nullslast,created_at.desc';
-            const traerPortada = (orden) =>
-                fetch(`${SUPA_URL}/rest/v1/propiedades?select=*&publicada=eq.true&order=${orden}&limit=3`, {
-                    headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
-                });
-
-            // Ordenar por captacion_propia requiere que la migración
-            // 20261126000000_propiedades_captacion_propia.sql ya esté aplicada. Si
-            // todavía no corrió, PostgREST responde 400 por la columna inexistente
-            // y la portada quedaría SIN propiedades -- por eso se reintenta con el
-            // orden de siempre en vez de dejar el bloque vacío.
-            // Las más nuevas, para la fila "Recién agregadas". Se piden 6 y no 3
-            // porque algunas pueden estar ya arriba entre las destacadas: después
-            // se descartan esas y se toman las 3 primeras que queden.
-            const traerRecientes = () =>
-                fetch(`${SUPA_URL}/rest/v1/propiedades?select=*&publicada=eq.true&order=created_at.desc&limit=6`, {
-                    headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
-                });
-
-            function pintarRecientes(yaArriba) {
-                const gridR = document.getElementById('grid-recien');
-                const seccionR = document.getElementById('recien-section');
-                if (!gridR || !seccionR) return;
-                traerRecientes()
-                    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-                    .then((lista) => {
-                        const nuevas = lista.filter((p) => !yaArriba.has(p.id)).slice(0, 3);
-                        // Sin nada que mostrar la sección se queda oculta, en vez de
-                        // dejar un título con un hueco debajo.
-                        if (!nuevas.length) return;
-                        gridR.innerHTML = nuevas.map(tarjetaHome).join('');
-                        seccionR.style.display = '';
-                        if (window.CostoSVWhatsApp) window.CostoSVWhatsApp.procesarEnlacesWhatsapp(gridR);
-                    })
-                    .catch((err) => console.error('No se pudieron cargar las recién agregadas:', err));
-            }
-
-            traerPortada(ORDEN_CON_CAPTACION)
-                .then((res) => (res.ok ? res : traerPortada(ORDEN_BASE)))
-                .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-                .then((propiedades) => {
-                    if (!propiedades.length) {
-                        grid.innerHTML = '<p style="color: var(--text-light); grid-column: 1 / -1; text-align: center;">Muy pronto vas a ver acá nuestro inventario disponible.</p>';
-                        return;
-                    }
-                    grid.innerHTML = propiedades.map(tarjetaHome).join('');
-                    pintarRecientes(new Set(propiedades.map((p) => p.id)));
-                })
-                .catch((err) => {
-                    console.error('No se pudieron cargar las propiedades de portada:', err);
-                    grid.innerHTML = '';
-                    // Si el bloque de destacadas falló, la fila de recién
-                    // agregadas se intenta igual: son dos consultas distintas y
-                    // no hay razón para perder las dos por una.
-                    pintarRecientes(new Set());
-                });
-
+            if (!SUPA_URL || !SUPA_KEY) return;
             // Testimonios: la sección arranca oculta (display:none en el HTML)
             // y solo se muestra si hay al menos uno publicado — así nunca se ve
             // un título "Lo que dicen mis clientes" vacío.

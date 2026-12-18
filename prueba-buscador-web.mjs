@@ -1,0 +1,27 @@
+// Pruebas del buscador público (buscador.js). Correr: node prueba-buscador-web.mjs
+import './buscador.js';
+const B = globalThis.BuscadorGP;
+const P = (titulo, ubicacion, precio, tipo, extra = {}) => ({ slug: titulo, titulo, ubicacion, precio, tipo_contrato: 'venta', tipo_propiedad_detalle: tipo, fotos: [], ...extra });
+const ix = [
+  P('Casa en Venta Colonia Escalon', 'San Salvador, San Salvador', '$395,000', 'Casa/Villa', { habitaciones: 3 }),
+  P('Terreno en Venta en Juayúa', 'Juayua, Sonsonate', '$230,000', 'Lote/Terreno'),
+  P('Cabaña Amueblada en Alquiler, los Naranjos', 'Los Naranjos, Sonsonate', '$1,500', 'Casa/Villa', { habitaciones: 2 }),
+  P('Rancho de playa en venta en Costa del Sol', 'Costa del Sol, La Paz', '$950,000.00', 'Rancho de playa', { habitaciones: 6 }),
+  P('Terreno en Miramundo, la Palma', 'La Palma, Ahuachapán', '$250,000', 'Lote/Terreno'),
+].map(B.indexar);
+const n = (q) => B.filtrar(ix, B.entender(q)).map((x) => x.p.titulo.slice(0, 12)).join('|');
+let mal = 0;
+const ok = (q, espera) => { const r = n(q); if (r !== espera) { mal++; console.error(`❌ "${q}": ${r || '(nada)'} — se esperaba ${espera || '(nada)'}`); } };
+ok('casa en escalon menos de 400 mil', 'Casa en Vent');
+ok('casa en escalon menos de 300k', '');
+ok('terrnos en juayua', 'Terreno en V');
+ok('alquiler', 'Cabaña Amueb');       // la ficha dice "venta": manda el título
+ok('casas hasta $100,000', '');        // un alquiler de $1,500 no es una casa de menos de 100 mil
+ok('casa de playa', 'Rancho de pl');
+ok('chalatenango', 'Terreno en M');
+ok('ahuachapan', '');                  // Miramundo está en Chalatenango
+ok('3 habitaciones escalón', 'Casa en Vent');
+const f = { op: 'venta', tipo: 'terreno', zona: 'Juayúa', min: 0, max: 100000, hab: 0, resto: [] };
+if (JSON.stringify(B.deUrl('?' + B.url(f).split('?')[1])) !== JSON.stringify(f)) { mal++; console.error('❌ la dirección no conserva los filtros'); }
+console.log(mal ? `${mal} prueba(s) fallaron` : '✅ Buscador público: todo bien');
+process.exitCode = mal ? 1 : 0;

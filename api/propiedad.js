@@ -544,7 +544,7 @@ function render(p) {
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/favicon.svg">
-    <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+    <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- La foto principal es el elemento LCP de esta página (el 80% del
@@ -672,14 +672,14 @@ function render(p) {
             </a>
             <button class="mobile-menu-btn" aria-label="Abrir el menú"><i class="fas fa-bars" aria-hidden="true"></i></button>
             <nav class="nav-links">
-                <a href="/index.html">Inicio</a>
-                <a href="/vender.html">Vender</a>
-                <a href="/comprar.html">Comprar</a>
-                <a href="/invertir.html">Invertir</a>
+                <a href="/">Inicio</a>
                 <a href="/propiedades.html" class="active">Propiedades</a>
                 <a href="/golden-lake.html">Golden Lake</a>
-                <a href="/menajes.html">Menajes</a>
+                <a href="/comprar.html">Comprar</a>
+                <a href="/vender.html">Vender</a>
+                <a href="/invertir.html">Invertir</a>
                 <a href="/costo-vida.html">Costo de Vida</a>
+                <a href="/sobre-mi.html">Sobre mí</a>
                 <a data-whatsapp href="#" class="btn btn-gold btn-whatsapp"><i class="fab fa-whatsapp"></i> Contactar</a>
             </nav>
         </div>

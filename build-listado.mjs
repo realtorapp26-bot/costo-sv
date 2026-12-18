@@ -36,6 +36,10 @@ import { join } from 'node:path';
 import { precioFmt, areaFmt } from './lib/formato.js';
 import { altFoto, direccionPartes } from './lib/fichaSeo.js';
 import { imgOpt } from './api/propiedad.js';
+import './buscador.js'; // deja globalThis.BuscadorGP
+import './portada.js'; // deja globalThis.PortadaGP
+
+const B = globalThis.BuscadorGP;
 
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
@@ -53,7 +57,7 @@ const esc = (s) => String(s == null ? '' : s)
 // Mismo orden que usa propiedades.html en el navegador: primero las
 // captaciones propias de Walter, después las más nuevas.
 const CAMPOS = 'id,slug,titulo,precio,ubicacion,categoria,habitaciones,banos,m2,'
-  + 'fotos,tipo_contrato,tipo_propiedad_detalle,captacion_propia,video_url';
+  + 'fotos,tipo_contrato,tipo_propiedad_detalle,captacion_propia,video_url,created_at';
 const ORDEN = 'captacion_propia.desc.nullslast,orden.asc.nullslast,created_at.desc';
 
 async function traerPublicadas() {
@@ -62,11 +66,12 @@ async function traerPublicadas() {
     headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
   });
   if (!res.ok) throw new Error(`Supabase respondió ${res.status}`);
-  return res.json();
+  // Mismas correcciones que en el navegador (p. ej. la casa en preventa).
+  return (await res.json()).map((p) => { const x = B.indexar(p); return { ...x.p, tipo_contrato: x.op }; });
 }
 
 function ficha(p) {
-  return `/propiedad/${encodeURIComponent(p.slug || p.id)}`;
+  return B.ficha(p);
 }
 
 // Tarjeta estática. Mismas clases que la que arma el navegador, para que se
@@ -90,7 +95,7 @@ function tarjeta(p, i) {
 
   return `<div class="prop-card" id="${esc(p.slug || p.id)}">
                     <div class="prop-img">
-                        <span class="prop-badge">${esc(p.categoria)}</span>
+                        <span class="prop-badge">${esc(p.tipo_propiedad_detalle || p.categoria)}</span>
                         ${p.tipo_contrato ? `<span class="prop-badge-estado">${esc(p.tipo_contrato)}</span>` : ''}
                         ${p.video_url ? '<span class="prop-badge-video"><i class="fas fa-play"></i> Video</span>' : ''}
                         ${p.captacion_propia ? '<span class="prop-badge-directo" title="Walter representa directamente al propietario"><i class="fas fa-star"></i> Trato directo</span>' : ''}
@@ -198,6 +203,19 @@ export async function generarListados(destino) {
     if (!salida) throw new Error('propiedades.html: faltan los marcadores INDICE');
     writeFileSync(rutaProps, salida);
     hechos.push(`propiedades.html: ${Math.min(POR_PAGINA, propiedades.length)} tarjetas + índice con ${propiedades.length} fichas`);
+  }
+
+  // ---- index.html (portada) ----
+  const rutaInicio = join(destino, 'index.html');
+  if (existsSync(rutaInicio)) {
+    let html = readFileSync(rutaInicio, 'utf8');
+    const partes = globalThis.PortadaGP.armar(propiedades, { img: imgOpt, precio: precioFmt, area: areaFmt });
+    for (const [clave, contenido] of Object.entries(partes)) {
+      html = entreMarcas(html, 'P-' + clave.toUpperCase(), contenido);
+      if (!html) throw new Error('index.html: falta el marcador P-' + clave.toUpperCase());
+    }
+    writeFileSync(rutaInicio, html);
+    hechos.push(`index.html: portada con ${propiedades.length} propiedades`);
   }
 
   // ---- golden-lake.html ----

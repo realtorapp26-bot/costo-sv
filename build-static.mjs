@@ -36,7 +36,7 @@ const EXCLUIR = new Set([
   // nada —el repo es público— pero no tienen nada que hacer ahí.
   'build-static.mjs', 'build-seo.mjs', 'build-listado.mjs', 'predeploy-check.mjs',
   'prueba-leadmeta.mjs', 'prueba-fichas.mjs', 'prueba-buscador.mjs', 'prueba-contactos.mjs', 'prueba-respuesta-ia.mjs', 'prueba-emparejar.mjs',
-  'prueba-fichaseo.mjs',
+  'prueba-fichaseo.mjs', 'prueba-buscador-web.mjs',
 ]);
 
 function log(msg) {
@@ -53,7 +53,8 @@ mkdirSync(OUT, { recursive: true });
 
 log('Copiando el sitio público (archivos estáticos) ...');
 for (const entry of readdirSync(ROOT)) {
-  if (EXCLUIR.has(entry) || entry.startsWith('.')) continue;
+  // Los .md son notas internas (guías, marketing): nunca se publican.
+  if (EXCLUIR.has(entry) || entry.startsWith('.') || entry.endsWith('.md') || /^package(-lock)?\.json$/.test(entry)) continue;
   cpSync(join(ROOT, entry), join(OUT, entry), { recursive: true });
 }
 

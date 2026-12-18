@@ -20,21 +20,21 @@
     src="https://www.facebook.com/tr?id=1592044346046889&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
-    <title>Propiedades en El Salvador | Walter Guerrero RE/MAX Elite</title>
-    <meta name="description" content="Explora casas, apartamentos, propiedades de lujo y proyectos de desarrollo en El Salvador. Contacta a un agente RE/MAX Elite para atención directa y confidencial.">
+    <title>Propiedades en venta y alquiler en El Salvador, por zona y precio</title>
+    <meta name="description" content="Casas, terrenos y apartamentos en Costa del Sol, Ruta de las Flores, San Salvador y La Libertad. Fotos, precio y contacto directo por WhatsApp.">
     <!-- SEO-META:START (generado por build-seo.mjs — no editar a mano) -->
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://guerrero-properties.com/propiedades.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Walter Guerrero · RE/MAX Elite">
     <meta property="og:locale" content="es_SV">
-    <meta property="og:title" content="Propiedades en El Salvador | Walter Guerrero RE/MAX Elite">
-    <meta property="og:description" content="Explora casas, apartamentos, propiedades de lujo y proyectos de desarrollo en El Salvador. Contacta a un agente RE/MAX Elite para atención directa y confidencial.">
+    <meta property="og:title" content="Propiedades en venta y alquiler en El Salvador, por zona y precio">
+    <meta property="og:description" content="Casas, terrenos y apartamentos en Costa del Sol, Ruta de las Flores, San Salvador y La Libertad. Fotos, precio y contacto directo por WhatsApp.">
     <meta property="og:url" content="https://guerrero-properties.com/propiedades.html">
     <meta property="og:image" content="https://guerrero-properties.com/assets/walter-guerrero-retocada.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Propiedades en El Salvador | Walter Guerrero RE/MAX Elite">
-    <meta name="twitter:description" content="Explora casas, apartamentos, propiedades de lujo y proyectos de desarrollo en El Salvador. Contacta a un agente RE/MAX Elite para atención directa y confidencial.">
+    <meta name="twitter:title" content="Propiedades en venta y alquiler en El Salvador, por zona y precio">
+    <meta name="twitter:description" content="Casas, terrenos y apartamentos en Costa del Sol, Ruta de las Flores, San Salvador y La Libertad. Fotos, precio y contacto directo por WhatsApp.">
     <meta name="twitter:image" content="https://guerrero-properties.com/assets/walter-guerrero-retocada.png">
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -45,6 +45,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="buscador.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .prop-carrusel-btn {
@@ -74,8 +75,6 @@
         .prop-card { scroll-margin-top: 104px; }
         .prop-card--destacada { outline: 3px solid var(--gold); outline-offset: 5px; box-shadow: var(--shadow-gold); }
         .prop-card--destacada.prop-card--apagar { outline-color: transparent; box-shadow: none; transition: outline-color 1.6s ease, box-shadow 1.6s ease; }
-        .filtro-categoria { background: none; border: 1px solid var(--border); color: var(--text-main); transition: var(--transition); }
-        .filtro-categoria.activo { background: var(--primary); color: white; border-color: var(--primary); }
 
         /* Tarjetas fantasma mientras llegan los datos.
            Sin esto la grilla nacía vacía y, al llegar las propiedades (unos 2
@@ -148,14 +147,14 @@
             </a>
             <button class="mobile-menu-btn" aria-label="Abrir el menú"><i class="fas fa-bars" aria-hidden="true"></i></button>
             <nav class="nav-links">
-                <a href="index.html">Inicio</a>
-                <a href="vender.html">Vender</a>
-                <a href="comprar.html">Comprar</a>
-                <a href="invertir.html">Invertir</a>
+                <a href="/">Inicio</a>
                 <a href="propiedades.html" class="active">Propiedades</a>
                 <a href="golden-lake.html">Golden Lake</a>
-                <a href="menajes.html">Menajes</a>
+                <a href="comprar.html">Comprar</a>
+                <a href="vender.html">Vender</a>
+                <a href="invertir.html">Invertir</a>
                 <a href="costo-vida.html">Costo de Vida</a>
+                <a href="sobre-mi.html">Sobre mí</a>
                 <a data-whatsapp href="#" class="btn btn-gold btn-whatsapp"><i class="fab fa-whatsapp"></i> Contactar</a>
             </nav>
         </div>
@@ -177,31 +176,37 @@
     <section class="landing-header landing-header--compacto">
         <div class="container">
             <h1 class="hero-title hero-title-sm">Casas, apartamentos y terrenos en El Salvador</h1>
-            <p class="section-subtitle" style="color: #f3e5ab; margin-bottom: 0;">En venta y alquiler, validadas técnica y legalmente.</p>
+            <p class="section-subtitle" style="color: #f3e5ab; margin-bottom: 0;">En venta y alquiler. Filtrá por zona, tipo y precio.</p>
         </div>
     </section>
 
-    <!-- Buscador + Category Filters -->
-    <div style="background-color: white; border-bottom: 1px solid var(--border); padding: 15px 0; position: sticky; top: 80px; z-index: 900;">
-        <div class="container" style="margin-bottom: 12px;">
-            <div style="position: relative; max-width: 480px;">
-                <i class="fas fa-magnifying-glass" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-light);"></i>
-                <input type="search" id="buscador-propiedades" placeholder="Buscar por ubicación, tipo o título..."
-                       style="width: 100%; padding: 12px 16px 12px 42px; border: 1px solid var(--border); border-radius: 999px; font-family: 'Outfit', sans-serif; font-size: 0.95rem; outline: none;">
+    <!-- Buscador y filtros (buscador.js). Los filtros viven en la dirección:
+         propiedades.html?op=venta&tipo=terreno&zona=Juayúa&max=100000 -->
+    <div class="fbar" id="fb">
+        <div class="container fb-fila">
+            <div class="fb-texto">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="buscador-propiedades" placeholder="Zona, tipo o precio" aria-label="Buscar propiedades" enterkeyhint="search">
+                <div class="bq-lista" id="fb-lista" hidden></div>
             </div>
-        </div>
-        <div class="container" style="display: flex; gap: 12px; overflow-x: auto; white-space: nowrap; align-items: center; justify-content: flex-start;">
-            <button type="button" class="btn btn-outline filtro-categoria activo" data-categoria="todas" style="padding: 8px 16px; cursor: pointer;">Todas</button>
-            <button type="button" class="btn btn-outline filtro-categoria" data-categoria="Vivienda Residencial" style="padding: 8px 16px; cursor: pointer;">Vivienda Residencial</button>
-            <button type="button" class="btn btn-outline filtro-categoria" data-categoria="RE/MAX Exclusive (Lujo)" style="padding: 8px 16px; cursor: pointer;">RE/MAX Exclusive (Lujo)</button>
-            <button type="button" class="btn btn-outline filtro-categoria" data-categoria="Comercial / Industrial" style="padding: 8px 16px; cursor: pointer;">Comercial / Industrial</button>
-            <button type="button" class="btn btn-outline filtro-categoria" data-categoria="Proyectos y Desarrollos" style="padding: 8px 16px; cursor: pointer;">Proyectos y Desarrollos</button>
+            <button type="button" class="fb-mas" id="fb-mas" aria-expanded="false" aria-controls="fb"><i class="fas fa-sliders" aria-hidden="true"></i> Filtros</button>
+            <select id="f-op" aria-label="Venta o alquiler"><option value="">Venta y alquiler</option><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select>
+            <select id="f-tipo" aria-label="Tipo de propiedad"><option value="">Tipo</option></select>
+            <select id="f-zona" aria-label="Zona"><option value="">Zona</option></select>
+            <select id="f-max" aria-label="Precio máximo"><option value="">Precio</option></select>
+            <select id="f-hab" aria-label="Habitaciones"><option value="">Habitaciones</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option><option value="5">5 o más</option></select>
         </div>
     </div>
 
     <!-- Listings -->
     <section class="section pt-0" style="background-color: var(--bg-main);">
         <div class="container">
+
+            <div class="fr">
+                <div><h2 id="fr-titulo">Propiedades</h2><p id="fr-cuenta" aria-live="polite">Cargando…</p></div>
+                <div><button type="button" id="fr-limpiar" hidden>Quitar filtros</button>
+                <select id="f-orden" aria-label="Ordenar"><option value="">Destacadas primero</option><option value="nuevas">Más nuevas</option><option value="barato">Precio: menor a mayor</option><option value="caro">Precio: mayor a menor</option></select></div>
+            </div>
 
             <!-- Las tarjetas de la primera página se escriben ACÁ, en HTML
                  de verdad, al compilar el sitio (build-listado.mjs). Antes
@@ -296,6 +301,7 @@
                         <li><a href="comprar.html">Comprar inmueble</a></li>
                         <li><a href="invertir.html">Inversión y Plusvalía</a></li>
                         <li><a href="menajes.html">Relocación / Menaje</a></li>
+                        <li><a href="sobre-mi.html">Sobre mí</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -330,6 +336,7 @@
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=1"></script>
     <script src="app.js?v=3"></script>
+    <script src="buscador.js?v=1"></script>
     <script>
         (function () {
             const CFG = window.SITE_CONFIG || {};
@@ -348,7 +355,7 @@
             function tarjeta(p, idx) {
                 const fotos = (p.fotos && p.fotos.length) ? p.fotos : [FOTO_RESPALDO];
                 const slug = p.slug || p.id;
-                const fichaUrl = `/propiedad/${encodeURIComponent(slug)}`;
+                const fichaUrl = B.ficha(p);
                 const meta = [
                     p.habitaciones ? `<span><i class="fas fa-bed"></i> ${p.habitaciones} Hab</span>` : '',
                     p.banos ? `<span><i class="fas fa-bath"></i> ${p.banos} Baños</span>` : '',
@@ -370,7 +377,7 @@
                 return `
                     <div class="prop-card" id="${slug}">
                         <div class="prop-img" id="${carruselId}" data-idx="0" data-fotos="${fotos.join(',').replace(/"/g, '&quot;')}">
-                            <span class="prop-badge">${p.categoria}</span>
+                            <span class="prop-badge">${B.esc(p.tipo_propiedad_detalle || p.categoria)}</span>
                             ${p.tipo_contrato ? `<span class="prop-badge-estado">${p.tipo_contrato}</span>` : ''}
                             ${p.video_url ? `<span class="prop-badge-video"><i class="fas fa-play"></i> Video</span>` : ''}
                             ${p.captacion_propia ? `<span class="prop-badge-directo" title="Walter representa directamente al propietario"><i class="fas fa-star"></i> Trato directo</span>` : ''}
@@ -408,8 +415,11 @@
             };
 
             let todasLasPropiedades = [];
-            let filtroActivo = 'todas';
-            let filtroTexto = '';
+            // Filtros activos (ver buscador.js) e índice de búsqueda ya preparado.
+            const B = window.BuscadorGP;
+            let filtros = B.deUrl(location.search);
+            let orden = new URLSearchParams(location.search).get('orden') || '';
+            let indice = null;
 
             // Paginado: 12 por página (entra justo en 3 columnas en escritorio
             // y en 2 en tablet). `filtradas` guarda el resultado del filtro
@@ -421,9 +431,6 @@
                 (document.getElementById('grid-todas') || {}).dataset?.porPagina, 10) || 12;
             let pagina = 1;
             let filtradas = [];
-
-            const DIACRITICOS = new RegExp('[' + String.fromCharCode(0x0300) + '-' + String.fromCharCode(0x036f) + ']', 'g');
-            const normalizar = (s) => String(s || '').toLowerCase().normalize('NFD').replace(DIACRITICOS, '');
 
             // Si la carga falla, los fantasmas tienen que irse y hay que decir
             // qué pasó: un bloque parpadeando sin fin parece que sigue cargando.
@@ -495,14 +502,11 @@
             function renderGrid() {
                 const grid = document.getElementById('grid-todas');
                 const vacioMsg = document.getElementById('grid-vacio-msg');
-                const porCategoria = filtroActivo === 'todas'
-                    ? todasLasPropiedades
-                    : todasLasPropiedades.filter(p => p.categoria === filtroActivo);
-                const texto = normalizar(filtroTexto.trim());
-                filtradas = !texto ? porCategoria : porCategoria.filter(p =>
-                    [p.titulo, p.ubicacion, p.tipo_propiedad_detalle, p.categoria, p.precio]
-                        .some(campo => normalizar(campo).includes(texto))
-                );
+                let lista = B.filtrar(indice, filtros);
+                const por = { nuevas: (a, b) => String(b.p.created_at).localeCompare(String(a.p.created_at)), barato: (a, b) => a.precio - b.precio, caro: (a, b) => b.precio - a.precio }[orden];
+                if (por) lista = lista.slice().sort(por);
+                filtradas = lista.map((x) => x.p);
+                pintarFiltros();
 
                 // El filtro puede dejar menos páginas de las que había; si se
                 // estaba parado en la 5 y ahora hay 2, se cae a la última real
@@ -519,9 +523,8 @@
                 grid.innerHTML = visibles.map((p, i) => tarjeta(p, desde + i)).join('');
                 renderPaginador(totalPaginas, filtradas.length, desde, visibles.length);
                 vacioMsg.style.display = filtradas.length ? 'none' : 'block';
-                vacioMsg.textContent = texto
-                    ? `No encontramos propiedades que coincidan con "${filtroTexto.trim()}".`
-                    : 'Todavía no hay propiedades cargadas en esta categoría.';
+                vacioMsg.innerHTML = `No tenemos hoy ${B.esc(B.titulo(filtros).replace(/^./, (c) => c.toLowerCase()))}. <a data-whatsapp data-wa="${B.esc('Hola Walter, busco: ' + B.titulo(filtros) + '. ¿Me avisás si tenés algo así?')}" href="#" style="color:#b91c1c;text-decoration:underline;">Pedíselo a Walter por WhatsApp</a> o quitá algún filtro.`;
+                if (window.CostoSVWhatsApp) window.CostoSVWhatsApp.procesarEnlacesWhatsapp(vacioMsg);
                 // Las tarjetas se insertan después de DOMContentLoaded — app.js
                 // ya pasó una vez, así que a estos botones de WhatsApp hay que
                 // procesarlos manualmente (href, target en celular, y registro
@@ -542,7 +545,7 @@
                     const CAMPOS = [
                         'id', 'slug', 'titulo', 'precio', 'tipo_contrato', 'categoria',
                         'ubicacion', 'habitaciones', 'banos', 'm2', 'fotos', 'video_url',
-                        'captacion_propia', 'tipo_propiedad_detalle',
+                        'captacion_propia', 'tipo_propiedad_detalle', 'created_at',
                     ].join(',');
                     const traer = (orden) =>
                         fetch(`${SUPA_URL}/rest/v1/propiedades?select=${CAMPOS}&publicada=eq.true&order=${orden}`, {
@@ -555,7 +558,10 @@
                     let res = await traer('captacion_propia.desc,orden.asc.nullslast,created_at.desc');
                     if (!res.ok) res = await traer('orden.asc.nullslast,created_at.desc');
                     if (!res.ok) throw new Error('propiedades: HTTP ' + res.status);
-                    todasLasPropiedades = await res.json();
+                    indice = (await res.json()).map(B.indexar);
+                    // El título y la operación salen ya corregidos del índice.
+                    todasLasPropiedades = indice.map((x) => (x.p.tipo_contrato === x.op ? x.p : (x.p = { ...x.p, tipo_contrato: x.op })));
+                    armarFiltros();
                     renderGrid();
                     enfocarPropiedadDesdeUrl();
                 } catch (err) {
@@ -566,10 +572,53 @@
                 }
             }
 
+            // ---------- filtros ----------
+            const el = (id) => document.getElementById(id);
+            const PRECIOS = [75000, 100000, 150000, 200000, 300000, 400000, 600000, 1000000];
+            const PRECIOS_ALQ = [1000, 2000, 3000, 5000];
+            const opcion = (v, t) => `<option value="${B.esc(v)}">${B.esc(t)}</option>`;
+
+            function armarFiltros() {
+                el('f-tipo').innerHTML = opcion('', 'Tipo') + Object.keys(B.TIPOS).map((k) => opcion(k, B.TIPOS[k].n)).join('');
+                el('f-zona').innerHTML = opcion('', 'Zona') + B.contarZonas(indice).sort((a, b) => a.zona.localeCompare(b.zona, 'es')).map((z) => opcion(z.zona, z.zona)).join('');
+            }
+
+            // Deja los controles, el título, la cuenta y la dirección iguales a `filtros`.
+            function pintarFiltros() {
+                const lista = (filtros.op === 'alquiler' ? PRECIOS_ALQ : PRECIOS).slice();
+                if (filtros.max && !lista.includes(filtros.max)) lista.push(filtros.max);
+                el('f-max').innerHTML = opcion('', 'Precio') + lista.sort((a, b) => a - b).map((n) => opcion(n, 'Hasta ' + B.dinero(n))).join('');
+                if (filtros.zona && ![...el('f-zona').options].some((o) => o.value === filtros.zona)) el('f-zona').insertAdjacentHTML('beforeend', opcion(filtros.zona, filtros.zona));
+                ['op', 'tipo', 'zona', 'max', 'hab'].forEach((k) => { el('f-' + k).value = filtros[k] || ''; el('f-' + k).classList.toggle('con', !!filtros[k]); });
+                el('f-orden').value = orden;
+                const activos = B.url(filtros) !== 'propiedades.html';
+                el('fr-titulo').textContent = B.titulo(filtros);
+                el('fr-cuenta').textContent = filtradas.length === 1 ? '1 propiedad' : `${filtradas.length} propiedades`;
+                el('fr-limpiar').hidden = !activos;
+                const indiceZonas = document.querySelector('.indice-propiedades');
+                if (indiceZonas) indiceZonas.hidden = activos; // con filtros, la lista completa al pie confunde
+            }
+
+            function aplicar() {
+                pagina = 1;
+                renderGrid();
+                // Solo la parte de filtros; se conservan los UTM y el gclid/fbclid.
+                const viejo = new URLSearchParams(location.search);
+                const nuevo = new URLSearchParams(B.url(filtros).split('?')[1] || '');
+                viejo.forEach((v, k) => { if (/^(utm_|fbclid|gclid)/.test(k)) nuevo.set(k, v); });
+                if (orden) nuevo.set('orden', orden);
+                const q = nuevo.toString();
+                history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+            }
+
+            function quitarFiltros() {
+                filtros = B.deUrl('');
+                el('buscador-propiedades').value = '';
+            }
+
             function resetearFiltroATodas() {
-                if (filtroActivo === 'todas') return;
-                document.querySelectorAll('.filtro-categoria').forEach(b => b.classList.toggle('activo', b.getAttribute('data-categoria') === 'todas'));
-                filtroActivo = 'todas';
+                if (B.url(filtros) === 'propiedades.html') return;
+                quitarFiltros();
                 pagina = 1;
                 renderGrid();
             }
@@ -617,7 +666,7 @@
                 if (!slug) return;
                 const prop = todasLasPropiedades.find(p => (p.slug || p.id) === slug);
                 if (!prop) return;
-                if (filtroActivo !== 'todas' && prop.categoria !== filtroActivo) resetearFiltroATodas();
+                resetearFiltroATodas();
                 irAPaginaDe(prop);
                 setTimeout(() => {
                     const card = document.getElementById(slug);
@@ -627,21 +676,24 @@
 
             document.addEventListener('DOMContentLoaded', () => {
                 cargarPropiedadesPublicas();
-                document.querySelectorAll('.filtro-categoria').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        document.querySelectorAll('.filtro-categoria').forEach(b => b.classList.remove('activo'));
-                        btn.classList.add('activo');
-                        filtroActivo = btn.getAttribute('data-categoria');
-                        pagina = 1;   // otra categoría, otra lista: se arranca del principio
-                        renderGrid();
-                    });
-                });
-                const buscador = document.getElementById('buscador-propiedades');
-                buscador.addEventListener('input', () => {
-                    filtroTexto = buscador.value;
-                    pagina = 1;   // cada letra cambia la lista: siempre desde la primera página
-                    renderGrid();
-                });
+                ['op', 'tipo', 'zona', 'max', 'hab'].forEach((k) => el('f-' + k).addEventListener('change', (e) => {
+                    if (!indice) return;
+                    filtros[k] = /max|hab/.test(k) ? +e.target.value || 0 : e.target.value;
+                    if (k === 'op') filtros.max = 0; // los montos de alquiler y venta no se parecen
+                    aplicar();
+                }));
+                el('f-orden').addEventListener('change', (e) => { orden = e.target.value; if (indice) aplicar(); });
+                el('fr-limpiar').addEventListener('click', () => { quitarFiltros(); aplicar(); });
+                el('fb-mas').addEventListener('click', () => el('fb-mas').setAttribute('aria-expanded', el('fb').classList.toggle('abierta')));
+                const buscador = el('buscador-propiedades');
+                const buscarTexto = () => {
+                    if (!indice) return;
+                    const f = B.entender(buscador.value);
+                    filtros = f; // lo escrito reemplaza la búsqueda anterior
+                    aplicar();
+                };
+                const wa = String(CFG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+                B.montar({ input: buscador, lista: el('fb-lista'), indice: () => indice, buscar: buscarTexto, whatsapp: (t) => `https://wa.me/${wa}?text=${encodeURIComponent(t)}` });
             });
 
             // Si ya está en la página y cambia el #hash (link interno), re-enfocar.
