@@ -15,7 +15,7 @@
   function tarjeta(x, u) {
     var p = x.p, foto = (p.fotos || [])[0];
     var d = [p.habitaciones && p.habitaciones !== '0' ? esc(p.habitaciones) + ' hab.' : '', p.banos && p.banos !== '0' ? esc(p.banos).replace(/ y (\d+) medios?/, '.5') + ' baños' : '', p.m2 ? esc(u.area(p.m2)) : ''].filter(Boolean);
-    return '<a class="pc" href="' + esc(B.ficha(p)) + '"><span class="pc-foto">' + (foto ? '<img src="' + esc(u.img(foto, 600, 70)) + '" alt="' + esc(p.titulo) + '" loading="lazy" decoding="async">' : '')
+    return '<a class="pc" href="' + esc(B.ficha(p)) + '"><span class="pc-foto">' + (foto ? '<img src="' + esc(u.img(foto, 600, 70)) + '" data-otra="' + esc(foto) + '" alt="' + esc(p.titulo) + '" loading="lazy" decoding="async">' : '')
       + (x.op === 'alquiler' ? '<em>Alquiler</em>' : '') + '</span><span class="pc-precio">' + esc(u.precio(p.precio, x.op)) + '</span>'
       + '<span class="pc-t">' + esc(p.titulo) + '</span><span class="pc-u">' + esc(x.zonas[0] || p.ubicacion) + '</span>'
       + '<span class="pc-d">' + d.join(' · ') + '</span></a>';
@@ -33,7 +33,7 @@
       var con = l.filter(function (x) { return (x.p.fotos || [])[0] && !usadas[x.p.fotos[0]]; });
       var e = con.filter(function (x) { return x.tipos.indexOf('terreno') < 0; })[0] || con[0] || l[0];
       var foto = (e.p.fotos || [])[0]; usadas[foto] = 1;
-      return '<a href="' + esc(B.url({ zona: z })) + '">' + (foto ? '<img src="' + esc(u.img(foto, 600, 70)) + '" alt="" loading="lazy" decoding="async">' : '') + '<span><b>' + esc(z) + '</b>' + l.length + (l.length === 1 ? ' propiedad' : ' propiedades') + '</span></a>';
+      return '<a href="' + esc(B.url({ zona: z })) + '">' + (foto ? '<img src="' + esc(u.img(foto, 600, 70)) + '" data-otra="' + esc(foto) + '" alt="" loading="lazy" decoding="async">' : '') + '<span><b>' + esc(z) + '</b>' + l.length + (l.length === 1 ? ' propiedad' : ' propiedades') + '</span></a>';
     }).join('');
     var fila = function (l, n) { return l.slice(0, n || 10).map(function (x) { return tarjeta(x, u); }).join(''); };
     h.nuevas = fila(ix.slice().sort(function (a, b) { return String(b.p.created_at).localeCompare(String(a.p.created_at)); }));
@@ -50,6 +50,14 @@
   if (typeof document === 'undefined' || !document.getElementById('bq')) return;
 
   // ---------- navegador ----------
+  // El optimizador de Vercel devuelve algunas fotos dañadas aunque la original
+  // abra bien: se prueba la original y, si tampoco, se quita la imagen.
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (im.tagName !== 'IMG' || !im.hasAttribute('data-otra')) return;
+    var otra = im.getAttribute('data-otra'); im.removeAttribute('data-otra');
+    if (otra) im.src = otra; else im.remove();
+  }, true);
   var $ = function (id) { return document.getElementById(id); };
   var form = $('bq'), q = $('bq-q'), tipo = $('bq-tipo'), max = $('bq-max'), indice = null;
   var op = function () { return form.querySelector('input[name=op]:checked').value; };

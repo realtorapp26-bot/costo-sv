@@ -336,7 +336,7 @@
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=1"></script>
     <script src="app.js?v=3"></script>
-    <script src="buscador.js?v=1"></script>
+    <script src="buscador.js?v=2"></script>
     <script>
         (function () {
             const CFG = window.SITE_CONFIG || {};
@@ -381,7 +381,7 @@
                             ${p.tipo_contrato ? `<span class="prop-badge-estado">${p.tipo_contrato}</span>` : ''}
                             ${p.video_url ? `<span class="prop-badge-video"><i class="fas fa-play"></i> Video</span>` : ''}
                             ${p.captacion_propia ? `<span class="prop-badge-directo" title="Walter representa directamente al propietario"><i class="fas fa-star"></i> Trato directo</span>` : ''}
-                            <img loading="lazy" decoding="async" src="${window.imgOpt ? window.imgOpt(fotos[0], 600, 70) : fotos[0]}" alt="${p.titulo}" onerror="this.src='${FOTO_RESPALDO}'"
+                            <img loading="lazy" decoding="async" src="${window.imgOpt ? window.imgOpt(fotos[0], 600, 70) : fotos[0]}" alt="${p.titulo}" data-orig="${B.esc(fotos[0])}" onerror="const o=this.dataset.orig;this.dataset.orig='${FOTO_RESPALDO}';if(this.src!==o)this.src=o;else this.onerror=null"
                                  data-share-titulo="${p.titulo.replace(/"/g, '&quot;')}" data-share-id="${p.id}"
                                  data-share-slug="${slug}"
                                  data-share-precio="${String(window.precioFmt(p.precio, p.tipo_contrato) || '').replace(/"/g, '&quot;')}"

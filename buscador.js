@@ -294,7 +294,7 @@
       if (ult.propiedades.length) h += '<div class="bq-grupo">Propiedades</div>' + ult.propiedades.map(function (p) {
         var foto = (p.fotos || [])[0];
         return '<a role="option" class="bq-op bq-prop" id="' + lista.id + '-' + (i++) + '" href="' + esc(ficha(p)) + '">'
-          + (foto ? '<img src="' + esc(raiz.imgOpt ? raiz.imgOpt(foto, 200, 60) : foto) + '" alt="" loading="lazy">' : '')
+          + (foto ? '<img src="' + esc(raiz.imgOpt ? raiz.imgOpt(foto, 200, 70) : foto) + '" alt="" loading="lazy">' : '')
           + '<span>' + esc(p.titulo) + '<small>' + esc(p.ubicacion) + '</small></span><b>' + esc(raiz.precioFmt ? raiz.precioFmt(p.precio, indexar(p).op) : p.precio) + '</b></a>';
       }).join('');
       if (!h) h = '<div class="bq-nada">No tenemos eso publicado hoy. <a href="' + esc(op.whatsapp('Hola Walter, busco: ' + input.value.trim() + '. ¿Me avisás si tenés algo así?')) + '" target="_blank" rel="noopener">Pedíselo a Walter por WhatsApp</a></div>';
