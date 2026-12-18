@@ -42,6 +42,7 @@ const PAGINAS_FIJAS = {
   'sobre-mi.html': 0.6,
   'contacto.html': 0.7,
   'centro-historico.html': 0.5,
+  'beach-property-el-salvador.html': 0.9,
 };
 
 async function propiedadesPublicadas() {

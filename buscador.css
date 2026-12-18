@@ -84,3 +84,13 @@ body.bq-abierta .floating-whatsapp { display: none; }
   .fbar { top: 70px; padding: 10px 0; } .fb-texto { flex: 1 1 0; } .fb-mas { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border: 1px solid #94a3b8; border-radius: 10px; background: #fff; font: 500 1rem 'Outfit', sans-serif; color: var(--primary); } .fbar select { display: none; flex: 1 1 45%; max-width: none; } .fbar.abierta select { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .pz img { transition: none; } }
+
+/* Página en inglés de propiedades de playa */
+.be-sub { color: #fff; font-size: 1.15rem; max-width: 38em; margin: -10px 0 24px; } .be-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; } .be-cuenta { color: #e2e8f0; margin: 18px 0 0; min-height: 1.6em; }
+.be-p { color: #334155; max-width: 68ch; margin: 8px 0 20px; } .be-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 20px; }
+.be-c > a:first-child { color: inherit; text-decoration: none; display: flex; flex-direction: column; } .ps .be-c h3 { font: 500 1.02rem/1.35 'Outfit', sans-serif; color: var(--primary); } .be-wa { color: #0b7a43; font-weight: 500; text-decoration: underline; padding: 10px 0; align-self: flex-start; }
+.be-q details { border-bottom: 1px solid var(--border); max-width: 760px; } .be-q summary { cursor: pointer; padding: 16px 0; font-weight: 500; color: var(--primary); } .be-q details p { color: #334155; margin: 0 0 18px; max-width: 65ch; } .be-q h2 { margin-bottom: 8px; }
+section[id] { scroll-margin-top: 90px; }
+/* Pantallas medianas: los filtros no se aprietan */
+@media (min-width: 901px) and (max-width: 1240px) { .fb-fila { flex-wrap: wrap; } .fbar .fb-texto { flex-basis: 100%; } .fbar select { flex: 1; min-width: 0; } }
+@media (max-width: 760px) { .be-c.pc { max-width: none; } }

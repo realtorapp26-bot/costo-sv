@@ -804,7 +804,7 @@ function render(p) {
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Walter Guerrero - Agente Inmobiliario RE/MAX Elite. Todos los derechos reservados.</p>
+                <p>&copy; 2026 Walter Guerrero - Agente Inmobiliario RE/MAX Elite. Todos los derechos reservados. · <a href="/beach-property-el-salvador.html" hreflang="en" lang="en" style="color: #cbd5e1; text-decoration: underline;">English</a></p>
             </div>
         </div>
     </footer>
@@ -826,7 +826,7 @@ function render(p) {
     </div>
 
     <script src="/config.js?v=2"></script>
-    <script src="/app.js?v=3"></script>
+    <script src="/app.js?v=4"></script>
     <script>
         window.DOSSIER_DATA = ${JSON.stringify({
           id: p.id, slug, url,

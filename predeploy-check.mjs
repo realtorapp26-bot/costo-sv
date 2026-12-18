@@ -144,6 +144,7 @@ try {
 const MARCAS = {
   'propiedades.html': ['LISTADO', 'INDICE'],
   'golden-lake.html': ['LISTADO-GL'],
+  'beach-property-el-salvador.html': ['BE-SOL', 'BE-SURF', 'BE-OESTE', 'BE-CUENTA'],
 };
 for (const [archivo, marcas] of Object.entries(MARCAS)) {
   let txt = '';

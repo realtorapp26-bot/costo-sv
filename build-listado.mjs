@@ -38,6 +38,7 @@ import { altFoto, direccionPartes } from './lib/fichaSeo.js';
 import { imgOpt } from './api/propiedad.js';
 import './buscador.js'; // deja globalThis.BuscadorGP
 import './portada.js'; // deja globalThis.PortadaGP
+import './playa-en.js'; // deja globalThis.PlayaEN
 
 const B = globalThis.BuscadorGP;
 
@@ -216,6 +217,19 @@ export async function generarListados(destino) {
     }
     writeFileSync(rutaInicio, html);
     hechos.push(`index.html: portada con ${propiedades.length} propiedades`);
+  }
+
+  // ---- beach-property-el-salvador.html (inglés) ----
+  const rutaPlaya = join(destino, 'beach-property-el-salvador.html');
+  if (existsSync(rutaPlaya)) {
+    let html = readFileSync(rutaPlaya, 'utf8');
+    const partes = globalThis.PlayaEN.armar(propiedades, { img: imgOpt, precio: precioFmt, sitio: 'https://guerrero-properties.com' });
+    for (const [clave, contenido] of Object.entries(partes)) {
+      html = entreMarcas(html, 'BE-' + clave.toUpperCase(), contenido);
+      if (!html) throw new Error('beach-property-el-salvador.html: falta el marcador BE-' + clave.toUpperCase());
+    }
+    writeFileSync(rutaPlaya, html);
+    hechos.push(`beach-property-el-salvador.html: ${partes.cuenta}`);
   }
 
   // ---- golden-lake.html ----

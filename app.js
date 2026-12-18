@@ -58,6 +58,9 @@ window.imgOpt = function (url, w, q) {
 
   const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   const path = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  // Las páginas en inglés (<html lang="en">) muestran los avisos en inglés.
+  const EN = document.documentElement.lang === 'en';
+  const tx = (es, en) => (EN ? en : es);
   const esMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   function mapInteres(path) {
@@ -185,7 +188,7 @@ window.imgOpt = function (url, w, q) {
       e.preventDefault();
       clearTimeout(waAvisoTimer);
       const telefono = input.value.trim();
-      if (telefono.replace(/\D/g, '').length < 8) { decir('Escribí un número completo, con código de país si estás fuera de El Salvador.', false); return; }
+      if (telefono.replace(/\D/g, '').length < 8) { decir(tx('Escribí un número completo, con código de país si estás fuera de El Salvador.', 'Enter a full number, with country code.'), false); return; }
 
       const btn = form.querySelector('button[type=submit]');
       const btnTexto = btn.textContent;
@@ -202,13 +205,13 @@ window.imgOpt = function (url, w, q) {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo),
         });
         if (!res.ok) throw new Error('respuesta ' + res.status);
-        form.innerHTML = '<div style="font-size:.84rem;color:#1b5e20;">¡Gracias! Walter te escribe a ese número.</div>';
+        form.innerHTML = '<div style="font-size:.84rem;color:#1b5e20;">' + tx('¡Gracias! Walter te escribe a ese número.', 'Thank you! Walter will message you at that number.') + '</div>';
         avisoWhatsappActivo = false;              // ya dejó el dato: se puede ir solo
         waAvisoTimer = setTimeout(() => { aviso.style.opacity = '0'; aviso.style.pointerEvents = 'none'; }, 6000);
       } catch (err) {
         console.error('No se pudo guardar el número:', err);
         btn.disabled = false; btn.textContent = btnTexto;
-        decir('No se pudo guardar. Probá de nuevo o escribinos al ' + formatearTelefono(WA_NUMBER) + '.', false);
+        decir(tx('No se pudo guardar. Probá de nuevo o escribinos al ', 'It could not be saved. Try again or message us at ') + formatearTelefono(WA_NUMBER) + '.', false);
       }
     });
   }
@@ -235,18 +238,17 @@ window.imgOpt = function (url, w, q) {
       aviso.innerHTML =
         '<button type="button" data-cerrar aria-label="Cerrar" style="position:absolute;top:4px;right:8px;background:none;border:none;' +
         'font-size:1.1rem;color:#94a3b8;cursor:pointer;line-height:1;padding:6px;">&times;</button>' +
-        'Se abrió WhatsApp con tu mensaje listo — <strong>tocá Enviar</strong> para mandarlo.<br>' +
-        '¿No se abrió? Escribinos al <a href="tel:+' + WA_NUMBER + '" style="color:#25D366;font-weight:700;text-decoration:underline;">' +
+        tx('Se abrió WhatsApp con tu mensaje listo — <strong>tocá Enviar</strong> para mandarlo.<br>¿No se abrió? Escribinos al ', 'WhatsApp opened with your message ready. <strong>Tap Send</strong>.<br>Did it not open? Call or message ') + '<a href="tel:+' + WA_NUMBER + '" style="color:#25D366;font-weight:700;text-decoration:underline;">' +
         formatearTelefono(WA_NUMBER) + '</a>.' +
         '<form data-wa-captura style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;">' +
           '<label for="wa-captura-tel" style="display:block;font-size:.8rem;color:#475569;margin-bottom:6px;">' +
-            'O dejame tu número y te escribo yo:</label>' +
+            tx('O dejame tu número y te escribo yo:', 'Or leave your number and I will message you:') + '</label>' +
           '<div style="display:flex;gap:6px;">' +
             '<input id="wa-captura-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required ' +
-              'placeholder="7000 0000" style="flex:1 1 auto;min-width:0;padding:9px 11px;border:1.5px solid #e2e8f0;' +
+              'placeholder="' + tx('7000 0000', '+1 000 000 0000') + '" style="flex:1 1 auto;min-width:0;padding:9px 11px;border:1.5px solid #e2e8f0;' +
               'border-radius:9px;font:inherit;font-size:.85rem;background:#f8fafc;box-sizing:border-box;">' +
             '<button type="submit" style="flex:0 0 auto;padding:9px 14px;border:none;border-radius:9px;' +
-              'background:#003da5;color:#fff;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;">Enviar</button>' +
+              'background:#003da5;color:#fff;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;">' + tx('Enviar', 'Send') + '</button>' +
           '</div>' +
           '<div data-wa-captura-msg style="display:none;margin-top:8px;font-size:.8rem;"></div>' +
         '</form>';
@@ -297,7 +299,7 @@ window.imgOpt = function (url, w, q) {
     capa.id = 'wa-pedir';
     capa.setAttribute('role', 'dialog');
     capa.setAttribute('aria-modal', 'true');
-    capa.setAttribute('aria-label', 'Dejanos tu número antes de abrir WhatsApp');
+    capa.setAttribute('aria-label', tx('Dejanos tu número antes de abrir WhatsApp', 'Leave your number before opening WhatsApp'));
     capa.style.cssText =
       'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);display:flex;' +
       'align-items:center;justify-content:center;padding:20px;font-family:inherit;';
@@ -306,21 +308,20 @@ window.imgOpt = function (url, w, q) {
         'box-shadow:0 20px 50px rgba(15,23,42,.3);color:#0f172a;">' +
         '<button type="button" data-pedir-cerrar aria-label="Cerrar" style="position:absolute;top:6px;right:10px;' +
           'background:none;border:none;font-size:1.3rem;color:#94a3b8;cursor:pointer;line-height:1;padding:6px;">&times;</button>' +
-        '<div style="font-size:1.05rem;font-weight:700;margin-bottom:6px;padding-right:20px;">¿A qué número te escribo?</div>' +
+        '<div style="font-size:1.05rem;font-weight:700;margin-bottom:6px;padding-right:20px;">' + tx('¿A qué número te escribo?', 'What number can I message you at?') + '</div>' +
         '<p style="font-size:.88rem;line-height:1.5;color:#475569;margin:0 0 16px;">' +
-          'Muchos chats se abren y nunca llegan a enviarse. Con tu número te escribo yo ' +
-          'y no perdemos la consulta.</p>' +
+          tx('Muchos chats se abren y nunca llegan a enviarse. Con tu número te escribo yo y no perdemos la consulta.', 'Many chats are opened and never sent. With your number I can write to you, so we don\'t lose touch.') + '</p>' +
         '<form data-pedir-form>' +
-          '<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000 0000" ' +
+          '<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + tx('7000 0000', '+1 000 000 0000') + '" ' +
             'style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;' +
             'font:inherit;font-size:.95rem;background:#f8fafc;box-sizing:border-box;">' +
           '<div data-pedir-msg style="display:none;margin-top:8px;font-size:.8rem;color:#9a3412;"></div>' +
           '<button type="submit" style="width:100%;margin-top:12px;padding:13px;border:none;border-radius:10px;' +
             'background:#25D366;color:#fff;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;">' +
-            'Continuar a WhatsApp</button>' +
+            tx('Continuar a WhatsApp', 'Continue to WhatsApp') + '</button>' +
         '</form>' +
         '<p style="font-size:.76rem;line-height:1.4;color:#94a3b8;margin:10px 0 0;text-align:center;">' +
-          'O escribinos al <a href="tel:+' + WA_NUMBER + '" style="color:#25D366;font-weight:600;">' +
+          tx('O escribinos al ', 'Or message us at ') + '<a href="tel:+' + WA_NUMBER + '" style="color:#25D366;font-weight:600;">' +
           formatearTelefono(WA_NUMBER) + '</a></p>' +
       '</div>';
     document.body.appendChild(capa);
@@ -358,7 +359,7 @@ window.imgOpt = function (url, w, q) {
       e.preventDefault();
       const telefono = input.value.trim();
       if (telefono.replace(/\D/g, '').length < 8) {
-        msg.textContent = 'Escribí un número completo, con código de país si estás fuera de El Salvador.';
+        msg.textContent = tx('Escribí un número completo, con código de país si estás fuera de El Salvador.', 'Enter a full number, with country code.');
         msg.style.display = 'block';
         return;
       }

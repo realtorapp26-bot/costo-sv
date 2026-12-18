@@ -58,6 +58,7 @@ const PAGES = {
   'propiedades.html': 'Propiedades',
   'golden-lake.html': 'Golden Lake',
   'centro-historico.html': 'Centro Histórico',
+  'beach-property-el-salvador.html': 'Beach property',
   'menajes.html': 'Menajes',
   'costo-vida.html': 'Costo de Vida',
   'sobre-mi.html': 'Sobre mí',
@@ -68,12 +69,16 @@ const PAGES = {
 // Foto propia al compartir el link (WhatsApp, Facebook). Sin entrada acá,
 // la página usa la foto de Walter (BIZ.ogImage).
 const OG_IMAGEN = {
+  'beach-property-el-salvador.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
   'golden-lake.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const rx = (t) => (t.match(/<title>([^<]*)<\/title>/) || [])[1]?.trim() || '';
+const rx = (t) => (t.match(/<title>([^<]*)<\/title>/) || [])[1]?.trim().replace(/&amp;/g, '&') || '';
 const rd = (t) => (t.match(/<meta name="description" content="([^"]*)"/) || [])[1]?.trim() || '';
+
+// Páginas en inglés: idioma correcto al compartir y en los datos para Google.
+const EN_INGLES = new Set(['beach-property-el-salvador.html', 'centro-historico.html']);
 
 function jsonld(file, title, desc, label) {
   const graph = [
@@ -93,9 +98,12 @@ function jsonld(file, title, desc, label) {
   ];
   if (label) {
     graph.push({ '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: '%%SITE_URL%%/' },
+      { '@type': 'ListItem', position: 1, name: EN_INGLES.has(file) ? 'Home' : 'Inicio', item: '%%SITE_URL%%/' },
       { '@type': 'ListItem', position: 2, name: label, item: `%%SITE_URL%%/${file}` },
     ]});
+  }
+  if (EN_INGLES.has(file)) {
+    graph.push({ '@type': 'WebPage', '@id': `%%SITE_URL%%/${file}#page`, url: `%%SITE_URL%%/${file}`, name: title, description: desc, inLanguage: 'en', isPartOf: { '@id': '%%SITE_URL%%/#website' } });
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 }
@@ -107,7 +115,7 @@ function bloque(file, title, desc, label) {
     <link rel="canonical" href="%%SITE_URL%%/${rutaDe(file)}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="${esc(BIZ.siteName)}">
-    <meta property="og:locale" content="es_SV">
+    <meta property="og:locale" content="${EN_INGLES.has(file) ? 'en_US' : 'es_SV'}">
     <meta property="og:title" content="${t}">
     <meta property="og:description" content="${d}">
     <meta property="og:url" content="%%SITE_URL%%/${rutaDe(file)}">
