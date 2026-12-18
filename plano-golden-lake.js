@@ -22,24 +22,18 @@ const POLY = {
 /* Para ubicar una propiedad: pon su polígono y lote y las coordenadas del pin (x,y) en el plano. */
 const PROPS = [
   {
-    /* El lote 4 es el contiguo al 5, que se vendio en noviembre de 2026. Se
-       repite la misma oferta (casa en planos) sobre una porcion de este lote.
-       Todavia NO esta segregado: el area de cada porcion sale recien cuando el
-       topografo la recorta, asi que aca va la medida del lote entero y la de
-       la porcion se declara aproximada, nunca inventada al centimetro. */
-    id:"casa4", n:1, name:"Casa nueva en Golden Lake", sub:"Polígono 7 · Lote 4 · porción disponible",
-    notaUnidades:"Ninguna de las dos porciones está segregada todavía: el lote se recorta al reservar y el topógrafo fija las medidas definitivas. Los tamaños de arriba salen de las medidas del plano aprobado.",
-    price:"$350,000", priceRegular:"$400,000", tag:null, priceNote:"Promoción solo en diciembre · $350,000 en plano, amueblada, reservando con el 30% · Terminada: $400,000 sin muebles · Entrega proyectada septiembre 2027", poly:7, lote:"4", xy:[342,776],
-    kv:[["Terreno","321.14 m² (460 v²) — la mitad del lote, que mide 649.13 m² (929 v²)"],["Medidas del lote","20.00 m de frente, con lados de 33.14 y 31.77 m"],["Frente a","Calle Barcelona"],["Acceso","A pocos metros de la entrada principal"]],
-    units:[
-      {t:"Porción 1 · 321.14 m² (460 v²)", s:"En venta · por recortar", ok:true},
-      {t:"Porción 2 · 327.99 m² (469 v²)", s:"Por recortar"}
-    ]
+    /* Casas en preventa (dic 2026): no hay casa lista. La del Lote 5
+       ya se vendio. El pin marca la zona donde sigue la
+       construccion; el lote de cada comprador se confirma al reservar. */
+    id:"casa4", n:1, name:"Casa en preventa", sub:"Por construir · entrega septiembre 2027",
+    ubicacion:"Se confirma al reservar",
+    price:"$350,000", priceRegular:"$400,000", tag:null, priceNote:"Preventa hasta el 31 de diciembre de 2026, amueblada (excepto camas), reservando con el 30% · Terminada: $400,000 sin muebles", poly:7, lote:"4", xy:[342,776],
+    kv:[["Estado","Por construir"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Septiembre de 2027"]]
   },
   {
-    id:"clovis", n:2, xy:[297,776], name:"Casa nueva en Golden Lake", sub:"Polígono 7 · Lote 5 · vendido",
-    price:"$350,000", tag:null, vendida:true, priceNote:"Vendida en noviembre de 2026. El lote contiguo es el próximo a segregar.", poly:7, lote:"5",
-    kv:[["Terreno","308.33 m² (441 v²), con título propio"],["Medidas","≈ 10 m de frente × 31 m de fondo"],["Frente a","Calle Barcelona"],["Acceso","A pocos metros de la entrada principal"]],
+    id:"clovis", n:2, xy:[297,776], name:"Casa nueva en Golden Lake", sub:"Polígono 7 · Lote 5 · vendida",
+    price:"$350,000", tag:null, vendida:true, priceNote:"Vendida en noviembre de 2026.", poly:7, lote:"5",
+    kv:[["Terreno","308.33 m² (441 v²)"],["Medidas","≈ 10 m de frente × 31 m de fondo"],["Frente a","Calle Barcelona"],["Acceso","A pocos metros de la entrada principal"]],
     units:[
       {t:"Porción 1 · 308.33 m²", s:"Vendida", res:true},
       {t:"Porción 2 · 314.57 m²", s:"Vendida", res:true}
@@ -115,11 +109,11 @@ function showProp(id){
   else if(p.poly) document.querySelector(`.block[data-p="${p.poly}"]`)?.classList.add("sel");
   const units=(p.units||[]).map(u=>`<div class="unit"><strong>${u.t}</strong><span class="status ${u.ok?"ok":""} ${u.res?"res":""}">${u.s}</span></div>`).join("");
   const kv=p.kv.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
-  const where=p.poly?`Polígono ${p.poly}, Lote ${p.lote}`:"Por confirmar";
+  const where=p.ubicacion?p.ubicacion:p.poly?`Polígono ${p.poly}, Lote ${p.lote}`:"Por confirmar";
   const msg=p.vendida
     ? `Hola Walter, vi que ${p.name} (${p.poly?`Polígono ${p.poly}, Lote ${p.lote}`:"Golden Lake"}) ya se vendió. ¿Qué queda disponible en Golden Lake?`
-    : `Hola Walter, me interesa la propiedad en Golden Lake: ${p.name} (${p.price}). ¿Podemos agendar una visita?`;
-  const cta=p.vendida?"Preguntar qué queda disponible":"Agendar visita por WhatsApp";
+    : `Hola Walter, me interesa la propiedad en Golden Lake: ${p.name} (${p.price}). ¿Me das más información?`;
+  const cta=p.vendida?"Preguntar qué queda disponible":"Preguntar por WhatsApp";
   $("#gl-plano-panel").innerHTML=`
     <div class="eyebrow">Propiedad ${p.n} · Golden Lake</div>
     <h2>${p.name}</h2>
@@ -139,8 +133,8 @@ function showPoly(n){
   document.querySelector(`.block[data-p="${n}"]`)?.classList.add("sel");
   const here=PROPS.filter(p=>p.poly==n);
   const items=here.length
-    ? here.map(p=>`<div class="unit" style="cursor:pointer" data-go="${p.id}"><strong>${p.n} · ${p.name}</strong><span>${p.price} · Lote ${p.lote}</span></div>`).join("")
-    : `<p class="note">En este momento no tengo propiedades publicadas en este polígono. Escríbeme y te aviso cuando haya una disponible.</p>`;
+    ? here.map(p=>`<div class="unit" style="cursor:pointer" data-go="${p.id}"><strong>${p.n} · ${p.name}</strong><span>${p.price}${p.ubicacion?"":` · Lote ${p.lote}`}</span></div>`).join("")
+    : `<p class="note">En este momento no tengo propiedades publicadas en este polígono. Escribime y te aviso cuando haya una disponible.</p>`;
   $("#gl-plano-panel").innerHTML=`
     <div class="eyebrow">Polígono ${n}</div>
     <h2>${d.lotes} lotes · ${fmt(d.m2)} m²</h2>
@@ -215,13 +209,13 @@ const LOT7_PORC = {
      sea que es un trapecio. Partido por la mitad del frente da 321.14 y
      327.99 m2, que suman los 649.13 del cuadro de areas al centavo. Son
      medidas calculadas, no recortadas: las definitivas las da el topografo. */
-  4: {1:{area:321.14,estado:"En venta · por recortar",enVenta:true,medidas:"≈ 10 m de frente × 31.77 m de fondo",calculada:true},
-      2:{area:327.99,estado:"Por recortar",medidas:"≈ 10 m de frente × 33.14 m de fondo",calculada:true}}
+  4: {1:{area:321.14,estado:"Preventa · por construir",enVenta:true,medidas:"≈ 10 m de frente × 31.77 m de fondo",calculada:true},
+      2:{area:327.99,estado:"Por construir",medidas:"≈ 10 m de frente × 33.14 m de fondo",calculada:true}}
 };
 /* Lotes enteros: el 6 es el próximo a segregar; del 4 se conocen las medidas
    del plano aunque todavía no se haya partido. */
 const LOT7_LOTE = {
-  6: {estado:"Por segregar"}
+  6: {estado:"Consultar disponibilidad"}
 };
 document.querySelectorAll(".lotevendido").forEach(el=>{
   const n=+el.dataset.lot, por=el.dataset.por;
@@ -259,16 +253,11 @@ function showLot7(n,por,el){
   const titulo=`Lote ${n}${por?` · Porción ${por}`:""}`;
   const estado=porc?porc.estado:LOT7_LOTE[n]?.estado;
   const medidas=porc?porc.medidas:LOT7_LOTE[n]?.medidas;
-  // Una porción "Por segregar" todavía no existe como parcela: se recorta
-  // cuando se vende la anterior. Conviene decirlo para que nadie pregunte
-  // por algo que todavía no se puede escriturar.
-  const aviso=(estado&&/segregar|recortar/.test(estado))
-    ? `${por?"Esta porción":"Este lote"} todavía no está segregad${por?"a":"o"}: se recorta una vez vendida la porción anterior. Pregúntame por la disponibilidad.`
-    : "Pregúntame por la disponibilidad de este lote y por las casas que se están construyendo en el Polígono 7.";
+  const aviso="Preguntame por la disponibilidad de este lote y por las casas en preventa.";
   $("#gl-plano-panel").innerHTML=`
     <div class="eyebrow">Polígono 7 · ${titulo}</div>
     <h2>${titulo}</h2>
-    <dl class="kv"><dt>Polígono</dt><dd>7 · franja frente al Bulevar Costa del Sol</dd><dt>Frente a</dt><dd>Calle Barcelona</dd><dt>Tamaño</dt><dd>${fmt2(area)} m² (${v2(area)} v²)${porc?.calculada?" <span class=\"aprox\">calculada, pendiente de recorte</span>":""}</dd>${medidas?`<dt>Medidas</dt><dd>${medidas}</dd>`:""}${estado?`<dt>Estado</dt><dd>${estado}</dd>`:""}</dl>
+    <dl class="kv"><dt>Polígono</dt><dd>7 · franja frente al Bulevar Costa del Sol</dd><dt>Frente a</dt><dd>Calle Barcelona</dd><dt>Tamaño</dt><dd>${fmt2(area)} m² (${v2(area)} v²)${porc?.calculada?" <span class=\"aprox\">aproximada</span>":""}</dd>${medidas?`<dt>Medidas</dt><dd>${medidas}</dd>`:""}${estado?`<dt>Estado</dt><dd>${estado}</dd>`:""}</dl>
     <p class="note">${aviso}</p>
     <a class="cta" href="${waLink(`Hola Walter, me interesa el ${titulo} del Polígono 7 en Golden Lake.`)}" target="_blank" rel="noopener">Preguntar por el ${titulo}</a>
     <div class="phone">${WA_TXT}</div>`;

@@ -65,6 +65,12 @@ const PAGES = {
   'privacidad.html': 'Política de Privacidad',
 };
 
+// Foto propia al compartir el link (WhatsApp, Facebook). Sin entrada acá,
+// la página usa la foto de Walter (BIZ.ogImage).
+const OG_IMAGEN = {
+  'golden-lake.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
+};
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const rx = (t) => (t.match(/<title>([^<]*)<\/title>/) || [])[1]?.trim() || '';
 const rd = (t) => (t.match(/<meta name="description" content="([^"]*)"/) || [])[1]?.trim() || '';
@@ -105,11 +111,11 @@ function bloque(file, title, desc, label) {
     <meta property="og:title" content="${t}">
     <meta property="og:description" content="${d}">
     <meta property="og:url" content="%%SITE_URL%%/${rutaDe(file)}">
-    <meta property="og:image" content="${BIZ.ogImage}">
+    <meta property="og:image" content="${OG_IMAGEN[file] || BIZ.ogImage}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${t}">
     <meta name="twitter:description" content="${d}">
-    <meta name="twitter:image" content="${BIZ.ogImage}">
+    <meta name="twitter:image" content="${OG_IMAGEN[file] || BIZ.ogImage}">
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="favicon.svg">
