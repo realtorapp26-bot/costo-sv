@@ -39,6 +39,7 @@ import { imgOpt } from './api/propiedad.js';
 import './buscador.js'; // deja globalThis.BuscadorGP
 import './portada.js'; // deja globalThis.PortadaGP
 import './playa-en.js'; // deja globalThis.PlayaEN
+import './guias.js'; // deja globalThis.GuiasGP
 
 const B = globalThis.BuscadorGP;
 
@@ -230,6 +231,19 @@ export async function generarListados(destino) {
     }
     writeFileSync(rutaPlaya, html);
     hechos.push(`beach-property-el-salvador.html: ${partes.cuenta}`);
+  }
+
+  // ---- que-casa-comprar-en-el-salvador.html (guía por presupuesto) ----
+  const rutaGuia = join(destino, 'que-casa-comprar-en-el-salvador.html');
+  if (existsSync(rutaGuia)) {
+    let html = readFileSync(rutaGuia, 'utf8');
+    const partes = globalThis.GuiasGP.armar(propiedades, { img: imgOpt, precio: precioFmt, area: areaFmt, sitio: 'https://guerrero-properties.com' });
+    for (const [clave, contenido] of Object.entries(partes)) {
+      html = entreMarcas(html, 'G-' + clave.toUpperCase(), contenido);
+      if (!html) throw new Error('que-casa-comprar-en-el-salvador.html: falta el marcador G-' + clave.toUpperCase());
+    }
+    writeFileSync(rutaGuia, html);
+    hechos.push(`que-casa-comprar-en-el-salvador.html: ${partes.r1n} | ${partes.r2n} | ${partes.r3n}`);
   }
 
   // ---- golden-lake.html ----

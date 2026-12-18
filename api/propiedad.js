@@ -800,6 +800,7 @@ function render(p) {
                     <ul>
                         <li><a href="/propiedades.html">Ver inmuebles</a></li>
                         <li><a href="/costo-vida.html">Costo de Vida</a></li>
+                        <li><a href="/noticias.html">Noticias y guías</a></li>
                     </ul>
                 </div>
             </div>

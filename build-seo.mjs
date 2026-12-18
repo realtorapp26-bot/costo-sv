@@ -59,6 +59,8 @@ const PAGES = {
   'golden-lake.html': 'Golden Lake',
   'centro-historico.html': 'Centro Histórico',
   'beach-property-el-salvador.html': 'Beach property',
+  'noticias.html': 'Noticias y guías',
+  'que-casa-comprar-en-el-salvador.html': 'Qué casa comprar según tu presupuesto',
   'menajes.html': 'Menajes',
   'costo-vida.html': 'Costo de Vida',
   'sobre-mi.html': 'Sobre mí',
@@ -70,6 +72,7 @@ const PAGES = {
 // la página usa la foto de Walter (BIZ.ogImage).
 const OG_IMAGEN = {
   'beach-property-el-salvador.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
+  'que-casa-comprar-en-el-salvador.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
   'golden-lake.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
 };
 
@@ -79,6 +82,11 @@ const rd = (t) => (t.match(/<meta name="description" content="([^"]*)"/) || [])[
 
 // Páginas en inglés: idioma correcto al compartir y en los datos para Google.
 const EN_INGLES = new Set(['beach-property-el-salvador.html', 'centro-historico.html']);
+
+// Guías: fecha de publicación y de última edición (cambiar `editado` al corregir el texto).
+const GUIAS = {
+  'que-casa-comprar-en-el-salvador.html': { publicado: '2026-12-18', editado: '2026-12-18' },
+};
 
 function jsonld(file, title, desc, label) {
   const graph = [
@@ -105,6 +113,11 @@ function jsonld(file, title, desc, label) {
   if (EN_INGLES.has(file)) {
     graph.push({ '@type': 'WebPage', '@id': `%%SITE_URL%%/${file}#page`, url: `%%SITE_URL%%/${file}`, name: title, description: desc, inLanguage: 'en', isPartOf: { '@id': '%%SITE_URL%%/#website' } });
   }
+  if (GUIAS[file]) {
+    graph.push({ '@type': 'Article', '@id': `%%SITE_URL%%/${file}#articulo`, headline: title, description: desc, image: OG_IMAGEN[file] || BIZ.ogImage, inLanguage: 'es',
+      datePublished: GUIAS[file].publicado, dateModified: GUIAS[file].editado, mainEntityOfPage: `%%SITE_URL%%/${file}`,
+      author: { '@type': 'Person', name: BIZ.name, jobTitle: BIZ.jobTitle, url: '%%SITE_URL%%/sobre-mi.html' }, publisher: { '@id': '%%SITE_URL%%/#agent' } });
+  }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 }
 
@@ -113,7 +126,7 @@ function bloque(file, title, desc, label) {
   return `    <!-- SEO-META:START (generado por build-seo.mjs — no editar a mano) -->
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="%%SITE_URL%%/${rutaDe(file)}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="${GUIAS[file] ? 'article' : 'website'}">
     <meta property="og:site_name" content="${esc(BIZ.siteName)}">
     <meta property="og:locale" content="${EN_INGLES.has(file) ? 'en_US' : 'es_SV'}">
     <meta property="og:title" content="${t}">
@@ -140,7 +153,8 @@ for (const [file, label] of Object.entries(PAGES)) {
   html = html.replace(/[ \t]*<!-- SEO-META:START[\s\S]*?<!-- SEO-META:END -->\n?/, '');
   // insertar justo después de la línea de <meta name="description" ...>
   const seo = bloque(file, title, desc, label).replaceAll('%%SITE_URL%%', SITE);
-  html = html.replace(/(<meta name="description"[^>]*>\n)/, `$1${seo}\n`);
+  // Con función y no con texto: un "$100" en el título se leería como "grupo 1".
+  html = html.replace(/<meta name="description"[^>]*>\n/, (m) => m + seo + '\n');
   writeFileSync(new URL('./' + file, import.meta.url), html);
   hechos++;
 }

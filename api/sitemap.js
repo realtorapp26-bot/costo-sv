@@ -43,6 +43,8 @@ const PAGINAS_FIJAS = {
   'contacto.html': 0.7,
   'centro-historico.html': 0.5,
   'beach-property-el-salvador.html': 0.9,
+  'noticias.html': 0.7,
+  'que-casa-comprar-en-el-salvador.html': 0.9,
 };
 
 async function propiedadesPublicadas() {
