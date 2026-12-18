@@ -307,8 +307,12 @@ function render(p) {
   // tamaños). Por eso el srcset solo se arma cuando la URL sí se optimiza.
   const heroOptimizable = imgOpt(foto0, 1080, 75) !== foto0;
   const HERO_SIZES = '(max-width: 900px) 100vw, 740px';
+  // Tres anchos, no cuatro: se quitó el de 600 porque queda entre 400 y 800 y
+  // casi ningún aparato lo elegía, pero costaba una transformación por ficha
+  // (ver la nota del cupo de Vercel en las miniaturas, más abajo). 400 cubre
+  // el celular, 800 el celular grande y la tablet, 1080 el escritorio.
   const heroSrcset = heroOptimizable
-    ? [400, 600, 800, 1080].map((w) => `${imgOpt(foto0, w, 75)} ${w}w`).join(', ')
+    ? [400, 800, 1080].map((w) => `${imgOpt(foto0, w, 75)} ${w}w`).join(', ')
     : foto0;
   const url = `${SITE_URL}/propiedad/${slug}`;
   const precioN = precioNumero(p.precio);
@@ -392,12 +396,19 @@ function render(p) {
     // Las miniaturas se MUESTRAN a 96x68 px (ver .ficha-thumb abajo) pero se
     // pedían a 300 px de ancho, que el optimizador redondea a 400: 23 KB cada
     // una, 253 KB sólo de miniaturas en una ficha de 11 fotos, más que la foto
-    // principal. Con srcset una pantalla normal baja la de 160 (4 KB) y una
-    // retina la de 280 (12 KB), que es lo que de verdad necesita cada una.
+    // principal. Ahora se pide UN solo ancho, 280.
+    //
+    // POR QUÉ UN SOLO ANCHO Y NO srcset (2026-12-17): antes había srcset con
+    // 160 y 280, para que una pantalla normal bajara 4 KB y una retina 12 KB.
+    // Se quitó porque el plan Hobby de Vercel cobra por TRANSFORMACIÓN, y cada
+    // combinación foto+ancho cuenta aparte: con 11 fotos por ficha eran 22
+    // transformaciones, 85% del gasto de la página, y el cupo mensual (5,000)
+    // se agotó — el optimizador empezó a devolver 402 y las fotos salían rotas
+    // en la portada. Con un solo ancho son 11. A 280 px para una miniatura de
+    // 96 px se ve nítida igual en retina; lo único que se pierde es que una
+    // pantalla normal baja 12 KB en vez de 4 KB, y son imágenes `lazy`.
     ? `<div class="ficha-thumbs">${fotos.map((f, i) => {
-      const thumbOpt = imgOpt(f, 160, 65) !== f;
-      const srcset = thumbOpt ? ` srcset="${esc([160, 280].map((w) => `${imgOpt(f, w, 65)} ${w}w`).join(', '))}" sizes="96px"` : '';
-      return `<button type="button" class="ficha-thumb${i === 0 ? ' activo' : ''}" onclick="verFoto(${i})"><img src="${esc(imgOpt(f, 280, 65))}"${srcset} alt="${esc(altFoto(p, i + 1))}" loading="lazy" decoding="async"></button>`;
+      return `<button type="button" class="ficha-thumb${i === 0 ? ' activo' : ''}" onclick="verFoto(${i})"><img src="${esc(imgOpt(f, 280, 65))}" alt="${esc(altFoto(p, i + 1))}" loading="lazy" decoding="async"></button>`;
     }).join('')}</div>`
     : '';
 
