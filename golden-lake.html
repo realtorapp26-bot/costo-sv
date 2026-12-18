@@ -1214,7 +1214,7 @@
                 // Sol"): para un lector de pantalla era la misma foto repetida
                 // 23 veces. Numerarlas no inventá nada y las distingue.
                 cont.innerHTML = fotos.map((f, i) => `
-                    <a href="${f}" target="_blank" rel="noopener"><img src="${window.imgOpt(f, 400, 65)}" alt="Golden Lake, Costa del Sol — foto ${i + 1} de ${fotos.length}" loading="lazy" decoding="async" onerror="this.closest('a').remove()"></a>
+                    <a href="${f}" target="_blank" rel="noopener"><img src="${window.imgOpt(f, 400, 70)}" onerror="this.onerror=null;this.src='${f}'" alt="Golden Lake, Costa del Sol — foto ${i + 1} de ${fotos.length}" loading="lazy" decoding="async" onerror="this.closest('a').remove()"></a>
                 `).join('');
                 // En PC se muestran 10 y el resto se abre con el botón; en
                 // celular la galería se desliza, así que van todas.

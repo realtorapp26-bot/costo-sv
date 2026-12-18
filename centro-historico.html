@@ -103,11 +103,20 @@
 
         .ch-sources { font-size: 0.8rem; color: var(--text-light); columns: 2; column-gap: 30px; margin-top: 12px; }
         .ch-sources li { margin-bottom: 8px; break-inside: avoid; }
+        .ch-sources a { color: inherit; text-decoration: underline; }
+        .ch-callout a { color: #b91c1c; text-decoration: underline; }
+        .ch-ls { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; margin-bottom: 24px; }
+        .ch-l { display: flex; flex-direction: column; gap: 8px; padding: 25px; background: #fff; border: 1px solid #94a3b8; border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; }
+        .ch-l[hidden] { display: none; } .ch-l:hover { border-color: var(--primary); } .ch-l h3 { font: 600 1.15rem/1.3 'Outfit', sans-serif; color: var(--primary); margin: 0; } .ch-l p { margin: 0; }
+        .ch-p { font-size: 1.3rem; color: var(--primary); } .ch-p:empty { display: none; } .ch-l span { color: #b91c1c; text-decoration: underline; margin-top: auto; }
+        section[id] { scroll-margin-top: 85px; }
         @media (max-width: 640px) {
             .ch-sources { columns: 1; }
             .ch-timeline li { grid-template-columns: 1fr; gap: 4px; }
             .ch-cta { padding: 34px 24px; }
             .ch-table th:last-child, .ch-table td:last-child { display: none; }
+            .ch-table td:first-child { white-space: normal; width: 42%; }
+            .ch-cta .btn { padding-left: 16px; padding-right: 16px; letter-spacing: 0; font-size: 0.95rem; max-width: 100%; }
         }
     </style>
 </head>
@@ -119,17 +128,14 @@
                 <img decoding="async" src="assets/logo-remax.png" alt="RE/MAX Logo" style="height: 35px; object-fit: contain;">
                 <span style="color: white; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.5px; opacity: 0.9;">Walter Guerrero</span>
             </a>
-            <button class="mobile-menu-btn" aria-label="Abrir el menú"><i class="fas fa-bars" aria-hidden="true"></i></button>
-            <nav class="nav-links">
-                <a href="/">Inicio</a>
-                <a href="propiedades.html">Propiedades</a>
-                <a href="golden-lake.html">Golden Lake</a>
-                <a href="comprar.html">Comprar</a>
-                <a href="vender.html">Vender</a>
-                <a href="invertir.html">Invertir</a>
-                <a href="costo-vida.html">Costo de Vida</a>
-                <a href="sobre-mi.html">Sobre mí</a>
-                <a data-whatsapp href="#" class="btn btn-gold btn-whatsapp"><i class="fab fa-whatsapp"></i> Contactar</a>
+            <button class="mobile-menu-btn" aria-label="Open menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+            <nav class="nav-links" aria-label="Main">
+                <a href="#incentives">Incentives</a>
+                <a href="#market">Market</a>
+                <a href="#for-sale">For sale</a>
+                <a href="beach-property-el-salvador.html">Beach property</a>
+                <a href="/" lang="es" hreflang="es">Español</a>
+                <a data-whatsapp data-wa="Hello Walter, I'd like to learn more about property in San Salvador's Historic Center." href="#" class="btn btn-gold btn-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
             </nav>
         </div>
     </header>
@@ -139,7 +145,7 @@
         <div class="container" style="position: relative; z-index: 2;">
             <span class="ch-eyebrow">Investment Briefing — Prepared for U.S. Capital Partners</span>
             <h1 class="hero-title hero-title-sm">San Salvador's Historic Center Is Being Rebuilt by Law, Not by Hope</h1>
-            <p style="font-size: 1.2rem; color: #f3e5ab; max-width: 720px; margin: 0 auto; line-height: 1.65;">A government authority with statutory tax powers, a 15-year master plan, and a 90-day permitting guarantee is already recovering eighty city blocks of colonial-era real estate — and nine of every ten dollars moving into it so far has been Salvadoran.</p>
+            <p style="font-size: 1.2rem; color: #f3e5ab; max-width: 720px; margin: 0 auto; line-height: 1.65;">A government authority with statutory tax powers, a 15-year master plan and a 90-business-day deadline on permits is recovering eighty city blocks in the heart of the capital. Most of the investors so far are Salvadoran.</p>
             <div class="ch-lang-note"><i class="fas fa-globe"></i> This briefing is presented in English for our U.S. and international partners.</div>
         </div>
     </section>
@@ -166,51 +172,50 @@
         <div class="container">
             <div class="ch-head"><span class="ch-num">02</span><h2 class="ch-h2">The Authority Rebuilding It: APLAN</h2></div>
             <p class="ch-lead">Recovery of the Centro Histórico isn't a marketing campaign — it's run by a statutory public authority with its own budget, its own regulation, and its own tax powers.</p>
-            <p style="max-width: 68ch; color: var(--text-main);"><b>APLAN</b> — the Autoridad de Planificación del Centro Histórico de San Salvador — was created by legislative decree and sits under El Salvador's Ministry of Tourism (MITUR). It is led by Director Adriana Larín, and in August 2026 it opened a <b>15-year master plan</b> (the PEOT) covering eighty city blocks — heritage conservation, land use, mobility, and economic development under one authority. A parallel program, PlanES, funds facade recovery and technical restoration assistance with support from Italian cooperation.</p>
+            <p style="max-width: 68ch; color: var(--text-main);"><b>APLAN</b> — the Autoridad de Planificación del Centro Histórico de San Salvador — was created by legislative decree and sits under El Salvador's Ministry of Tourism (MITUR). It is led by Director Adriana Larín, and in August 2026 the government presented a <b>15-year master plan</b> covering eighty city blocks: heritage conservation, land use, mobility, and economic development. A parallel program, PlanES, funds facade recovery and technical restoration assistance with support from Italian cooperation.</p>
             <div class="ch-callout">
                 <span class="tag">What this means for a foreign buyer</span>
-                <p>APLAN runs the country's first true single-window permitting office — a <i>ventanilla única</i> — for the historic district. Applications are resolved within 90 days by law; if the authority misses that window, <b>silencio administrativo positivo</b> applies and the permit is deemed approved by default. That single mechanism removes the single biggest risk in Latin American urban-core investing: an application that never gets answered.</p>
+                <p>APLAN handles permits for the historic district through a single office, the <i>ventanilla única</i>. Its <a href="https://centrohistorico.gob.sv/ventanilla-unica/tramites/" target="_blank" rel="noopener">official site</a> gives a deadline of <b>90 business days</b> to answer, and the law treats silence after that deadline as approval (<i>silencio administrativo positivo</i>). Ask APLAN how it applies to your project before you count on it.</p>
             </div>
         </div>
     </section>
 
     <!-- 03 Incentives -->
-    <section class="ch-section">
+    <section class="ch-section" id="incentives">
         <div class="container">
             <div class="ch-head"><span class="ch-num">03</span><h2 class="ch-h2">The Incentive Structure</h2></div>
-            <p class="ch-lead">The Centro Histórico is the only historic zone in El Salvador with its own dedicated fiscal incentive regime, layered on top of the country's national tourism and free-zone law.</p>
+            <p class="ch-lead">The Centro Histórico has its own tax incentives, set by the APLAN law and by a regulation in force since November 12, 2025.</p>
             <div class="ch-table-wrap">
                 <table class="ch-table">
                     <thead><tr><th>Incentive</th><th>Applies to</th><th>Source</th></tr></thead>
                     <tbody>
-                        <tr><td>10-year income tax exemption</td><td>Construction, remodeling, expansion, recovery and conservation of qualifying properties</td><td>APLAN regulation</td></tr>
-                        <tr><td>Municipal tax exemption</td><td>Any investment authorized through APLAN's single window</td><td>APLAN regulation</td></tr>
-                        <tr><td>Qualifying thresholds</td><td>Min. $25,000 on units under 25m²; or $1,000/m² on larger footprints</td><td>APLAN regulation</td></tr>
+                        <tr><td>Income tax exemption, up to 10 years</td><td>Construction, remodeling, expansion, recovery and conservation of qualifying properties</td><td>APLAN regulation</td></tr>
+                        <tr><td>Municipal tax exemption</td><td>Investments that qualify under the same regulation</td><td>APLAN regulation</td></tr>
+                        <tr><td>Qualifying thresholds</td><td>At least $25,000 for properties under 25 m², or $1,000 per m² for larger ones</td><td>APLAN regulation</td></tr>
                         <tr><td>Up to 10-year tax holiday</td><td>Priority-sector projects (tourism, free zones) nationally, plus VAT exemption on imported equipment</td><td>Tourism &amp; Free Zone Law</td></tr>
-                        <tr><td>0% capital gains tax</td><td>Bitcoin-denominated transactions; full exemption certificate (CNAD) for ≥3 BTC inbound</td><td>Bitcoin Law, Decree 57</td></tr>
                         <tr><td>3% transfer tax</td><td>Standard baseline — applies only to value above $28,571.43</td><td>National tax code</td></tr>
                     </tbody>
                 </table>
             </div>
-            <p style="max-width: 68ch; color: var(--text-main);">No other heritage district in the country stacks a local tax authority on top of the national tourism-law exemptions this way. It is, structurally, the most subsidized square mile of real estate in El Salvador.</p>
+            <p style="max-width: 68ch; color: var(--text-main);">These benefits are not automatic. Each project has to apply and meet the requirements, so confirm your case with APLAN and a local tax adviser before you buy.</p>
         </div>
     </section>
 
     <!-- 04 Momentum -->
-    <section class="ch-section">
+    <section class="ch-section" id="market">
         <div class="container">
             <div class="ch-head"><span class="ch-num">04</span><h2 class="ch-h2">Momentum — The Market Is Already Moving</h2></div>
             <p class="ch-lead">This isn't a plan on paper. APLAN's own permitting data shows the capital arriving in real time.</p>
             <ul class="ch-timeline">
-                <li><span class="date">3-YR TOTAL</span><span class="body"><b>$195–200M</b> in private investment processed through APLAN's single window, across roughly <b>1,000 projects</b>.</span></li>
+                <li><span class="date">OCT 2026</span><span class="body">About <b>$210M</b> in private investment received by APLAN's permit office through the end of October. That includes projects already open, under restoration, and still in process.</span></li>
+                <li><span class="date">APR 2026</span><span class="body"><b>City Centro by Marriott</b> opened with 31 rooms in the former Hotel Cardedeu, overlooking Plaza Morazán.</span></li>
                 <li><span class="date">JAN 2026</span><span class="body"><b>$9M</b> in permits filed in a single month — restoration and new-build combined.</span></li>
-                <li><span class="date">2026–27</span><span class="body"><b>City Express by Marriott</b> confirmed to relaunch the historic Hotel Cardedeu, targeting a 2027 opening — the first globally-branded hospitality flag in the district.</span></li>
                 <li><span class="date">2026</span><span class="body"><b>Garten Hotel &amp; Social Club</b> under construction at Plaza Morazán — suites, spa, rooftop, and a library café facing the Cathedral and Palacio Nacional.</span></li>
                 <li><span class="date">2026</span><span class="body">A boutique hotel is also underway steps from the Metropolitan Cathedral.</span></li>
             </ul>
             <div class="ch-callout">
                 <span class="tag">The white space</span>
-                <p>Over <b>90% of current Centro Histórico investors are Salvadoran</b>. International capital has not arrived at scale yet — the tax structure, the security data, and the permitting guarantee are in place before the crowd is.</p>
+                <p>Over <b>90% of current Centro Histórico investors are Salvadoran</b>. International capital has not arrived at scale yet — which means less competition today, and also fewer past sales to compare prices with.</p>
             </div>
         </div>
     </section>
@@ -229,15 +234,20 @@
     </section>
 
     <!-- 06 Opportunity -->
-    <section class="ch-section">
+    <section class="ch-section" id="for-sale">
         <div class="container">
-            <div class="ch-head"><span class="ch-num">06</span><h2 class="ch-h2">What's Actually For Sale</h2></div>
-            <p class="ch-lead">The district breaks into three real asset categories worth underwriting differently.</p>
+            <div class="ch-head"><span class="ch-num">06</span><h2 class="ch-h2">What You Can Buy</h2></div>
+            <p class="ch-lead">Downtown commercial property I have listed today, and the kinds of buildings you will find in the district.</p>
+            <div class="ch-ls" id="ch-ls">
+                <a class="ch-l" data-slug="oportunidad-de-inversion-en-san-salvador-centro" href="/propiedad/oportunidad-de-inversion-en-san-salvador-centro"><h3>Two-story commercial building, Barrio Concepción</h3><p>512 m² (5,510 sq ft) built on a 591 m² (6,360 sq ft) lot. Main hall plus 12 office spaces.</p><b class="ch-p"></b><span>See photos and price (in Spanish)</span></a>
+                <a class="ch-l" data-slug="commercial-space-for-sale-in-gzg-condominio-san-sa" href="/propiedad/commercial-space-for-sale-in-gzg-condominio-san-sa"><h3>Commercial unit, Condominio GZG</h3><p>67 m² (720 sq ft) on the second floor, on 1a Avenida Norte and 17 Calle Poniente. Currently rented.</p><b class="ch-p"></b><span>See photos and price (in Spanish)</span></a>
+            </div>
+            <p style="color: var(--text-main); max-width: 68ch;">Not every downtown address is inside APLAN's eighty blocks, and the incentives only apply inside them. Check the address with APLAN before you make an offer.</p>
             <div class="ch-opp-grid">
                 <div class="detail-card" style="padding: 25px;">
                     <i class="fas fa-landmark" style="color: var(--gold); font-size: 1.8rem; margin-bottom: 14px;"></i>
                     <h3 style="font-size: 1.15rem; font-family: 'Playfair Display', serif; color: var(--primary);">Colonial-Era Buildings</h3>
-                    <p style="color: var(--text-light); font-size: 0.94rem;">Full-facade, multi-story structures suited to boutique hotel or adaptive-reuse conversion — the exact profile APLAN's 10-year exemption was built for.</p>
+                    <p style="color: var(--text-light); font-size: 0.94rem;">Full-facade, multi-story structures suited to boutique hotel or adaptive-reuse conversion.</p>
                 </div>
                 <div class="detail-card" style="padding: 25px;">
                     <i class="fas fa-building-columns" style="color: var(--gold); font-size: 1.8rem; margin-bottom: 14px;"></i>
@@ -250,7 +260,7 @@
                     <p style="color: var(--text-light); font-size: 0.94rem;">Larger footprints near anchor landmarks — the Cathedral, Palacio Nacional, Teatro Nacional, Plaza Morazán — positioned for ground-up development under the master plan's new zoning.</p>
                 </div>
             </div>
-            <p style="margin-top: 24px; color: var(--text-light); font-size: 0.92rem;">Specific listings, floor plates, and asking prices are prepared case-by-case once a partner's investment profile is understood — this briefing is the macro case, not the rent roll.</p>
+            <p style="margin-top: 24px; color: var(--text-light); font-size: 0.92rem;">Looking for something specific? Tell me the size, use and budget, and I will search the RE/MAX network for it.</p>
         </div>
     </section>
 
@@ -260,7 +270,7 @@
             <div class="ch-cta">
                 <span style="color: var(--gold); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;">Next Step</span>
                 <h2>Underwriting This Requires Someone on the Ground</h2>
-                <p>APLAN's incentives are real but conditional — restoration standards, permitting sequence, and municipal sign-off all have to be navigated in Spanish, in person, inside a fifteen-year plan that's still being written. That coordination is the actual service being offered here. Reach out and we'll prepare a tailored package for your investment profile.</p>
+                <p>APLAN's incentives are real but conditional — restoration standards, permitting sequence, and municipal sign-off all have to be navigated in Spanish and in person, under a master plan that was presented only in August 2026. That coordination is the actual service being offered here. Reach out and we'll prepare a tailored package for your investment profile.</p>
                 <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px;">
                     <a data-whatsapp data-wa="Hello Walter, I'd like to learn more about investment opportunities in the Centro Histórico of San Salvador." href="#" class="btn btn-gold"><i class="fab fa-whatsapp"></i> Talk to Walter on WhatsApp</a>
                     <a href="mailto:walter.guerrero@remax.com.sv?subject=Centro%20Hist%C3%B3rico%20Investment%20Inquiry" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.35);"><i class="fas fa-envelope"></i> walter.guerrero@remax.com.sv</a>
@@ -273,18 +283,19 @@
     <section class="ch-section" style="padding-top: 0;">
         <div class="container">
             <h3 style="font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--primary); margin-bottom: 6px;">Sources</h3>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin: 0;">Updated December 18, 2026. General information, not legal or tax advice.</p>
             <ul class="ch-sources">
-                <li>Infobae El Salvador — APLAN 15-year master plan &amp; investment figures, Feb–Aug 2026</li>
-                <li>Diario El Mundo — APLAN incentive regulation and single-window detail</li>
-                <li>Asamblea Legislativa de El Salvador — APLAN statutory funding record</li>
-                <li>El Diario de Hoy — Centro Histórico private investment reporting</li>
-                <li>elsalvador.com — City Express/Marriott, Garten Hotel &amp; Social Club project coverage</li>
-                <li>SWI swissinfo.ch — 2025 national homicide figures</li>
-                <li>Corsatur / Invest in El Salvador — national tourism &amp; free-zone fiscal incentives</li>
-                <li>PwC Tax Summaries — El Salvador corporate &amp; transfer tax reference</li>
-                <li>Bitcoin Magazine / CryptoBriefing — Bitcoin Law capital-gains treatment</li>
-                <li>ia.sv / El Salvador HQ — 2026 foreign-buyer transaction data</li>
-                <li>centrohistorico.gob.sv — Ventanilla Única, official APLAN portal</li>
+                <li><a href="https://centrohistorico.gob.sv/ventanilla-unica/tramites/" target="_blank" rel="noopener">APLAN, permit deadline (official site)</a></li>
+                <li><a href="https://centrohistorico.gob.sv/noticia/plan-especial-ordenamiento-desarrollo-territorial/" target="_blank" rel="noopener">APLAN, 2026 master plan (official site)</a></li>
+                <li><a href="https://www.elsalvador.com/noticias/nacional/centro-historico-incentivos-fiscales/1250668/2025/" target="_blank" rel="noopener">elsalvador.com, tax incentive regulation, Nov 2025</a></li>
+                <li><a href="https://diarioelsalvador.com/depais/el-centro-historico-de-san-salvador-es-el-unico-sitio-turistico-con-incentivo-fiscal/663986" target="_blank" rel="noopener">Diario El Salvador, minimum investment</a></li>
+                <li><a href="https://www.elsalvador.com/dinero-y-negocios/entorno-economico/centro-historico-san-salvador-nueva-apuesta-habitacional/1307737/2026/" target="_blank" rel="noopener">elsalvador.com, $210M in private investment, Dec 2026</a></li>
+                <li><a href="https://www.elsalvador.com/dinero-y-negocios/vision-empresarial/centro-historico-san-salvador-hoteles-turismo/1269191/2026/" target="_blank" rel="noopener">elsalvador.com, City Centro by Marriott, Apr 2026</a></li>
+                <li><a href="https://www.eldiariodehoy.com/noticias/nacionales/millonarias-inversiones-redefinen-el-centro-historico-de-san-salvador/55018/2026/" target="_blank" rel="noopener">El Diario de Hoy, Garten Hotel and Social Club</a></li>
+                <li><a href="https://diario.elmundo.sv/nacionales/seguridad-oficializa-82-homicidios-durante-el-2025" target="_blank" rel="noopener">Diario El Mundo, 2025 homicide figures</a></li>
+                <li><a href="https://taxsummaries.pwc.com/el-salvador/corporate/other-taxes" target="_blank" rel="noopener">PwC Tax Summaries, transfer tax</a></li>
+                <li>Corsatur / Invest in El Salvador, national tourism &amp; free-zone incentives</li>
+                <li>ia.sv / El Salvador HQ, 2026 foreign-buyer transaction data</li>
             </ul>
         </div>
     </section>
@@ -333,5 +344,17 @@
 
     <script src="config.js?v=2"></script>
     <script src="app.js?v=4"></script>
+    <script>
+        // Precio de hoy de las dos propiedades; la que ya no esté publicada se esconde sola.
+        (function () {
+            var C = window.SITE_CONFIG || {}, t = [].slice.call(document.querySelectorAll('#ch-ls [data-slug]'));
+            fetch(C.SUPABASE_URL + '/rest/v1/propiedades?select=slug,precio&publicada=eq.true&slug=in.(' + t.map(function (a) { return a.dataset.slug; }).join(',') + ')', { headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY } })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(function (l) { t.forEach(function (a) {
+                    var p = l.filter(function (x) { return x.slug === a.dataset.slug; })[0]; a.hidden = !p; if (!p) return;
+                    var n = parseFloat(String(p.precio).replace(/[^0-9.]/g, '')); if (n > 0) { a.querySelector('.ch-p').textContent = '$' + n.toLocaleString('en-US'); a.querySelector('span').textContent = 'See photos (in Spanish)'; }
+                }); }).catch(function () {});
+        })();
+    </script>
 </body>
 </html>

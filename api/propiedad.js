@@ -240,7 +240,7 @@ function paginaNoEncontrada(slug, sugeridas, pistas) {
       p.m2 ? esc(areaFmt(p.m2)) : '',
     ].filter(Boolean).join(' · ');
     return `<a href="${ficha}" class="nd-card">
-      ${foto ? `<img src="${esc(imgOpt(foto, 400, 65))}" alt="${esc(p.titulo)}" loading="lazy" decoding="async">` : '<div class="nd-sinfoto"></div>'}
+      ${foto ? `<img src="${esc(imgOpt(foto, 400, 70))}" onerror="this.onerror=null;this.src='${esc(foto)}'" alt="${esc(p.titulo)}" loading="lazy" decoding="async">` : '<div class="nd-sinfoto"></div>'}
       <div class="nd-card-txt">
         <h3>${esc(p.titulo)}</h3>
         ${p.ubicacion ? `<p class="nd-lugar">${esc(p.ubicacion)}</p>` : ''}
@@ -408,7 +408,7 @@ function render(p) {
     // 96 px se ve nítida igual en retina; lo único que se pierde es que una
     // pantalla normal baja 12 KB en vez de 4 KB, y son imágenes `lazy`.
     ? `<div class="ficha-thumbs">${fotos.map((f, i) => {
-      return `<button type="button" class="ficha-thumb${i === 0 ? ' activo' : ''}" onclick="verFoto(${i})"><img src="${esc(imgOpt(f, 280, 65))}" alt="${esc(altFoto(p, i + 1))}" loading="lazy" decoding="async"></button>`;
+      return `<button type="button" class="ficha-thumb${i === 0 ? ' activo' : ''}" onclick="verFoto(${i})"><img src="${esc(imgOpt(f, 280, 70))}" onerror="this.onerror=null;this.src='${esc(f)}'" alt="${esc(altFoto(p, i + 1))}" loading="lazy" decoding="async"></button>`;
     }).join('')}</div>`
     : '';
 
