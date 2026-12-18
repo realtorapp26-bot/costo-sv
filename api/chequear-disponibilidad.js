@@ -32,7 +32,7 @@ const SITE_URL = 'https://guerrero-properties.com';
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const HOST_CHEQUEABLE = /(^|\.)remax-ccamls\.com$/i;
 const TIMEOUT_MS = 8000;
-const CAMPOS = 'id,titulo,slug,link_referencia,fotos';
+const CAMPOS = 'id,titulo,slug,link_referencia,fotos,captacion_propia';
 
 // Días seguidos sin responder antes de ocultar la propiedad. Tres y no uno
 // porque el chequeo corre una vez al día: con uno, un corte de red o un rato
@@ -190,6 +190,18 @@ export default async function handler(req, res) {
           continue;
         }
         const dias = antes + 1;
+        // Una captacion propia NUNCA se oculta sola. Este chequeo existe para
+        // detectar fichas dadas de baja en RE/MAX; una captacion propia es de
+        // Walter y su vigencia no la decide RE/MAX, asi que el link del portal
+        // puede dejar de responder (ficha retirada de ahi) con la propiedad
+        // perfectamente en venta -- que es justo lo que paso con la casa en
+        // preventa de Golden Lake el 17-dic-2026, a un dia de ocultarse sola.
+        // Se sigue avisando por Telegram, pero publicada no se toca.
+        if (p.captacion_propia) {
+          await guardar(serviceKey, p.id, { dias_sin_responder: dias });
+          enAviso.push({ ...p, dias, propia: true });
+          continue;
+        }
         if (dias >= DIAS_PARA_OCULTAR) {
           // El contador vuelve a cero junto con el ocultado: si Walter la
           // vuelve a publicar, arranca de nuevo con los tres días completos.
@@ -218,12 +230,19 @@ export default async function handler(req, res) {
         bloques.push(
           `⚠️ Sin responder, todavía publicada${enAviso.length === 1 ? '' : 's'}:\n\n` +
           enAviso.map((p) => {
+            if (p.propia) return `• ${p.titulo}\n  ${p.motivo} (captación propia: NO se oculta sola, día ${p.dias})\n  ${ficha(p)}`;
             const cuenta = p.dias ? `día ${p.dias} de ${DIAS_PARA_OCULTAR}` : 'aviso';
             return `• ${p.titulo}\n  ${p.motivo} (${cuenta})\n  ${ficha(p)}`;
           }).join('\n\n') +
-          (conContador
-            ? `\n\nSi sigue${enAviso.length === 1 ? '' : 'n'} así, se oculta${enAviso.length === 1 ? '' : 'n'} sola${enAviso.length === 1 ? '' : 's'} al día ${DIAS_PARA_OCULTAR}.`
-            : `\n\nFalta aplicar la migración de "días sin responder", así que por ahora esto es solo un aviso y no se oculta nada solo.`)
+          // Tres casos distintos, no dos: si no hay contador la nota es la de la
+          // migracion pendiente; si lo hay, la advertencia del dia 3 solo tiene
+          // sentido cuando en la lista queda alguna que SI se puede ocultar (las
+          // captaciones propias nunca se ocultan, ya lo dice su propia linea).
+          (!conContador
+            ? `\n\nFalta aplicar la migración de "días sin responder", así que por ahora esto es solo un aviso y no se oculta nada solo.`
+            : enAviso.some((p) => !p.propia)
+              ? `\n\nSi sigue${enAviso.length === 1 ? '' : 'n'} así, se oculta${enAviso.length === 1 ? '' : 'n'} sola${enAviso.length === 1 ? '' : 's'} al día ${DIAS_PARA_OCULTAR}.`
+              : '')
         );
       }
       const mensaje = `Disponibilidad — Costo SV\n\n${bloques.join('\n\n———\n\n')}`;
