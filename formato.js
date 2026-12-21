@@ -81,4 +81,25 @@
       return n2.toLocaleString('en-US', { minimumFractionDigits: d > 2 ? 2 : d, maximumFractionDigits: 2 });
     });
   };
+  // Etiqueta del tipo de propiedad para mostrar al cliente (la "pastilla" de
+  // las tarjetas y de la ficha). `tipo_propiedad_detalle` viene del listado
+  // de RE/MAX con nombres de catálogo ("Lote/Terreno", "Apto/Condominio") y
+  // `categoria` es una clasificación INTERNA del panel ("Proyectos y
+  // Desarrollos", "RE/MAX Exclusive (Lujo)") que no le dice nada al
+  // comprador: un terreno salía como "Proyectos y Desarrollos". Por eso la
+  // categoría nunca se muestra; si no hay detalle, se dice "Propiedad".
+  var TIPOS = {
+    'lote/terreno': 'Terreno', 'lote': 'Terreno', 'terreno': 'Terreno',
+    'casa/villa': 'Casa', 'casa': 'Casa', 'villa': 'Casa',
+    'apto/condominio': 'Apartamento', 'apartamento': 'Apartamento', 'condominio': 'Apartamento',
+    'rancho': 'Rancho', 'rancho de playa': 'Rancho de playa',
+    'comercial': 'Local comercial', 'local comercial': 'Local comercial',
+    'edificio': 'Edificio', 'negocio': 'Negocio', 'multifamiliar': 'Multifamiliar',
+    'finca': 'Finca', 'bodega': 'Bodega', 'oficina': 'Oficina',
+  };
+  window.tipoFmt = function (detalle) {
+    var t = String(detalle == null ? '' : detalle).trim();
+    if (!t) return 'Propiedad';
+    return TIPOS[t.toLowerCase()] || t;
+  };
 })();

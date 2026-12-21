@@ -33,7 +33,7 @@
 // ============================================================
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { precioFmt, areaFmt } from './lib/formato.js';
+import { precioFmt, areaFmt, tipoFmt } from './lib/formato.js';
 import { altFoto, direccionPartes } from './lib/fichaSeo.js';
 import { imgOpt } from './api/propiedad.js';
 import './buscador.js'; // deja globalThis.BuscadorGP
@@ -97,7 +97,7 @@ function tarjeta(p, i) {
 
   return `<div class="prop-card" id="${esc(p.slug || p.id)}">
                     <div class="prop-img">
-                        <span class="prop-badge">${esc(p.tipo_propiedad_detalle || p.categoria)}</span>
+                        <span class="prop-badge">${esc(tipoFmt(p.tipo_propiedad_detalle))}</span>
                         ${p.tipo_contrato ? `<span class="prop-badge-estado">${esc(p.tipo_contrato)}</span>` : ''}
                         ${p.video_url ? '<span class="prop-badge-video"><i class="fas fa-play"></i> Video</span>' : ''}
                         ${p.captacion_propia ? '<span class="prop-badge-directo" title="Walter representa directamente al propietario"><i class="fas fa-star"></i> Trato directo</span>' : ''}

@@ -64,6 +64,11 @@ try {
     const b = mod.areaFmt(valor);
     if (a !== b) errores.push(`formato de área desincronizado para ${JSON.stringify(valor)}: formato.js da "${a}" y lib/formato.js da "${b}".`);
   }
+  for (const valor of ['Lote/Terreno', 'Casa/Villa', 'Apto/Condominio', 'Rancho de playa', 'Comercial', 'Negocio', '', null, 'Algo nuevo']) {
+    const a = sandbox.window.tipoFmt(valor);
+    const b = mod.tipoFmt(valor);
+    if (a !== b) errores.push(`etiqueta de tipo desincronizada para ${JSON.stringify(valor)}: formato.js da "${a}" y lib/formato.js da "${b}".`);
+  }
 } catch (e) {
   errores.push('No se pudo comparar formato.js con lib/formato.js: ' + e.message);
 }

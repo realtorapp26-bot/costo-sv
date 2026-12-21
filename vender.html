@@ -44,7 +44,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -76,6 +76,9 @@
         <div class="container" style="position: relative; z-index: 2;">
             <h1 class="hero-title hero-title-sm">Vendé tu propiedad al precio real de mercado</h1>
             <p class="section-subtitle" style="color: #f3e5ab; margin-bottom: 0;">Sin curiosos, sin vueltas: análisis comparativo, compradores precalificados y acompañamiento de principio a fin. Vos decidís, yo negocio.</p>
+            <!-- En celular el formulario queda debajo de todo el texto: este
+                 botón lleva directo a él. -->
+            <a href="#evaluacion" class="btn btn-gold" style="margin-top: 26px;"><i class="fas fa-paper-plane"></i> Pedir evaluación gratis</a>
         </div>
     </section>
 
@@ -125,44 +128,37 @@
                     <strong>2. Reporte ACM:</strong> Definición de la estrategia de precio.<br><br>
                     <strong>3. Producción Visual:</strong> Tomas fotográficas de alta calidad para destacar los ambientes.<br><br>
                     <strong>4. Lanzamiento al Mercado:</strong> Múltiples portales y base de datos interna.<br><br>
-                    <strong>5. Negociación y Cierre:</strong> Manejo de ofertas para conseguir el máximo retorno posible para ti.</p>
+                    <strong>5. Negociación y Cierre:</strong> Manejo de ofertas para conseguir el máximo retorno posible para vos.</p>
                 </div>
             </div>
 
             <!-- Formulario Leads Derecho -->
-            <div class="landing-sidebar">
+            <div class="landing-sidebar" id="evaluacion" style="scroll-margin-top: 100px;">
                 <div class="form-wrapper">
-                    <h3 style="margin-bottom: 20px; text-align: center; color: var(--primary);">Solicita la evaluación de tu propiedad</h3>
-                    <p style="font-size: 0.9rem; color: var(--text-light); text-align: center; margin-bottom: 25px;">Llena los datos a continuación y me pondré en contacto de inmediato con los próximos pasos.</p>
+                    <h3 style="margin-bottom: 20px; text-align: center; color: var(--primary);">Pedí la evaluación de tu propiedad</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-light); text-align: center; margin-bottom: 25px;">Dejame estos datos y te escribo por WhatsApp con los próximos pasos.</p>
                     
                     <form class="webhook-form" action="" method="POST">
                         <input type="hidden" name="servicio" value="vender">
                         
                         <div class="form-group">
-                            <label>Nombre Completo*</label>
+                            <label>Nombre*</label>
                             <input type="text" name="nombre" class="form-control" required placeholder="Ej: Roberto Flores">
                         </div>
                         
-                        <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                            <div>
-                                <label>Teléfono*</label>
-                                <input type="tel" name="telefono" class="form-control" required placeholder="+503...">
-                            </div>
-                            <div>
-                                <label>WhatsApp activo*</label>
-                                <input type="tel" name="whatsapp" class="form-control" required placeholder="+503... (Si es igual, repítelo)">
-                            </div>
-                        </div>
-
+                        <!-- Un solo número (antes pedía Teléfono y WhatsApp por
+                             separado, los dos obligatorios, y el correo también
+                             era obligatorio). app.js guarda este campo como el
+                             teléfono del lead. -->
                         <div class="form-group">
-                            <label>Correo Electrónico*</label>
-                            <input type="email" name="email" class="form-control" required placeholder="tu@correo.com">
+                            <label>WhatsApp o teléfono*</label>
+                            <input type="tel" name="telefono" class="form-control" required placeholder="+503 ... o +1 ...">
                         </div>
 
                         <div class="form-group">
                             <label>Tipo de Propiedad*</label>
                             <select name="tipo_propiedad" class="form-control" required>
-                                <option value="" disabled selected>Selecciona un tipo...</option>
+                                <option value="" disabled selected>Elegí un tipo...</option>
                                 <option value="Casa en Residencial Privada">Casa en Residencial Privada</option>
                                 <option value="Casa en Colonia Abierta">Casa en Colonia Abierta</option>
                                 <option value="Apartamento">Apartamento</option>
@@ -173,7 +169,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Ubicación (Municipio y Departamento)*</label>
+                            <label>¿Dónde está? (municipio y departamento)*</label>
                             <input type="text" name="ciudad_origen" class="form-control" required placeholder="Ej: Santa Tecla, La Libertad">
                         </div>
 
@@ -183,7 +179,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Tiempo ideal para vender*</label>
+                            <label>¿Para cuándo querés vender?</label>
                             <select name="tiempo" class="form-control" required>
                                 <option value="Lo antes posible (Urgente)">Lo antes posible (Urgente)</option>
                                 <option value="En menos de 3 meses" selected>En menos de 3 meses</option>
@@ -193,8 +189,8 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Comentario adicional (Estado de la casa, área, etc.)</label>
-                            <textarea name="mensaje" class="form-control" style="min-height: 80px;" placeholder="Cuéntame más sobre tu propiedad..."></textarea>
+                            <label>Comentario (estado de la casa, medidas, etc.)</label>
+                            <textarea name="mensaje" class="form-control" style="min-height: 80px;" placeholder="Contame más sobre tu propiedad (opcional)..."></textarea>
                         </div>
 
                         <button type="submit" class="btn btn-gold" style="width: 100%; font-size: 1.1rem; padding: 16px;"><i class="fas fa-paper-plane"></i> Enviar información ahora</button>

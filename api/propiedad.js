@@ -24,7 +24,7 @@ const AGENTE = {
   email: 'walter.guerrero@remax.com.sv',
   foto: '/assets/walter-guerrero-retocada.png',
 };
-import { precioFmt, areaFmt } from '../lib/formato.js';
+import { precioFmt, areaFmt, tipoFmt } from '../lib/formato.js';
 import {
   altFoto, areaM2, direccionPartes, numeroLimpio, tipoAlojamientoSchema, tipoCorto,
   tituloCortoFicha,
@@ -577,10 +577,12 @@ function render(p) {
           media="print" onload="this.media='all';this.onload=null">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <style>
-        .ficha-wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
-        .ficha-volver { display: inline-flex; align-items: center; gap: 8px; color: var(--text-light); text-decoration: none; font-size: 0.9rem; margin-bottom: 24px; }
+        .ficha-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; }
+        .ficha-volver { display: inline-flex; align-items: center; gap: 8px; color: var(--text-light); text-decoration: none; font-size: 0.9rem; margin-bottom: 16px; }
         .ficha-volver:hover { color: var(--primary); }
-        .ficha-hero-img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; border-radius: var(--radius-md); cursor: zoom-in; background: var(--bg-alt); }
+        /* Tope de alto: sin él, a 16:10 y todo el ancho, la foto medía ~700 px
+           en una computadora y empujaba todo lo demás fuera de la pantalla. */
+        .ficha-hero-img { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: min(62vh, 600px); object-fit: contain; border-radius: var(--radius-md); cursor: zoom-in; background: var(--bg-alt); }
         .ficha-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
         .ficha-thumb { flex: 0 0 96px; height: 68px; border: 2px solid transparent; border-radius: 8px; overflow: hidden; padding: 0; cursor: pointer; background: none; }
         .ficha-thumb.activo { border-color: var(--gold); }
@@ -613,7 +615,12 @@ function render(p) {
         .ficha-contacto .form-group label { font-size: 0.82rem; }
         .ficha-contacto .form-control { padding: 11px 13px; font-size: 0.92rem; }
         .ficha-contacto .form-alert { font-size: 0.86rem; line-height: 1.45; }
-        .ficha-encabezado { margin-top: 30px; }
+        .ficha-encabezado { margin-bottom: 22px; }
+        .ficha-encabezado .ficha-ubicacion { margin-bottom: 14px; }
+        .ficha-precio-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; }
+        .ficha-precio-top .ficha-precio { margin: 2px 0 0; }
+        .ficha-precio-top .btn { flex: 0 0 auto; }
+        .ficha-chips { margin-top: 22px; }
         .ficha-extras { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
         .ficha-extras a, .ficha-extras button { background: none; border: 0; padding: 0; font: inherit; font-size: 0.82rem; color: var(--text-light); text-decoration: none; cursor: pointer; }
         .ficha-extras a:hover, .ficha-extras button:hover { color: var(--primary); text-decoration: underline; }
@@ -635,7 +642,13 @@ function render(p) {
                3.754px — había que bajar más de la mitad para encontrar dónde
                dejar los datos. */
             .ficha-aside { position: static; width: 100%; flex-basis: auto; order: -1; }
-            .ficha-titulo { font-size: 1.7rem; }
+            /* En celular el precio y el botón ya están arriba, junto al
+               título: no se repiten en la tarjeta de contacto. */
+            .ficha-aside-precio { display: none; }
+            .ficha-aside .ficha-contacto { margin-top: 0; padding-top: 0; border-top: 0; }
+            .ficha-titulo { font-size: 1.55rem; }
+            .ficha-precio-top .ficha-precio { font-size: 1.7rem; }
+            .ficha-precio-top .btn { flex: 1 1 100%; }
         }
         /* Barra fija de WhatsApp, SOLO en celular. En el teléfono el botón
            de consultar queda arriba y se pierde al bajar por las fotos y la
@@ -699,20 +712,30 @@ function render(p) {
     <div class="ficha-wrap">
         <a href="/propiedades.html#${esc(slug)}" class="ficha-volver"><i class="fas fa-arrow-left"></i> Volver al inventario</a>
 
+        <!-- El encabezado (qué es, dónde, precio y WhatsApp) va ANTES de la
+             foto (2026-12-21). Antes la foto principal medía 16:10 a todo el
+             ancho: en una pantalla de computadora ocupaba la pantalla entera
+             y el título, el precio y el botón quedaban abajo, sin verse al
+             abrir la ficha. En celular el precio aparecía recién después de
+             bajar. Ahora quien llega desde un anuncio ve lo que busca sin
+             mover el dedo: nombre, precio y cómo escribirle a Walter. -->
+        <div class="ficha-encabezado">
+            <span class="ficha-badge">${esc(tipoFmt(p.tipo_propiedad_detalle))} · ${contrato}</span>
+            <h1 class="ficha-titulo">${esc(p.titulo)}</h1>
+            ${p.ubicacion ? `<p class="ficha-ubicacion"><i class="fas fa-location-dot"></i>${esc(p.ubicacion)}</p>` : ''}
+            <div class="ficha-precio-top">
+                <div>
+                    <div class="ficha-precio-label">Precio</div>
+                    <div class="ficha-precio">${esc(precioLegible(p.precio, p.tipo_contrato))}</div>
+                </div>
+                <a data-whatsapp data-wa="${esc(waMsg)}" href="${esc(waHref)}" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
+            </div>
+        </div>
+
         <img id="ficha-hero" class="ficha-hero-img" src="${esc(imgOpt(foto0, 1080, 75))}" srcset="${esc(heroSrcset)}" sizes="${HERO_SIZES}" fetchpriority="high" decoding="async" alt="${esc(altFoto(p, 1))}" onerror="this.removeAttribute('srcset');this.src='${FOTO_RESPALDO}'" onclick="abrirGaleria()">
         ${galeriaThumbs}
 
-        <!-- El encabezado vive FUERA de las dos columnas. Así, en celular, el
-             orden queda: foto -> qué es y dónde -> precio y contacto ->
-             descripción. Antes el precio y el formulario caían al final de
-             todo: había que pasar descripción, video, características y mapa
-             para llegar a ellos, en la página que recibe el 80% del tráfico. -->
-        <div class="ficha-encabezado">
-            <span class="ficha-badge">${esc(p.categoria || 'Propiedad')} · ${contrato}</span>
-            <h1 class="ficha-titulo">${esc(p.titulo)}</h1>
-            ${p.ubicacion ? `<p class="ficha-ubicacion"><i class="fas fa-location-dot"></i>${esc(p.ubicacion)}</p>` : ''}
-            ${chips ? `<div class="ficha-chips">${chips}</div>` : ''}
-        </div>
+        ${chips ? `<div class="ficha-chips">${chips}</div>` : ''}
 
         <div class="ficha-layout">
             <div class="ficha-main">
@@ -725,9 +748,11 @@ function render(p) {
             </div>
 
             <aside class="ficha-aside">
-                <div class="ficha-precio-label">Precio</div>
-                <div class="ficha-precio">${esc(precioLegible(p.precio, p.tipo_contrato))}</div>
-                <a data-whatsapp data-wa="${esc(waMsg)}" href="${esc(waHref)}" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Consultar por WhatsApp</a>
+                <div class="ficha-aside-precio">
+                    <div class="ficha-precio-label">Precio</div>
+                    <div class="ficha-precio">${esc(precioLegible(p.precio, p.tipo_contrato))}</div>
+                    <a data-whatsapp data-wa="${esc(waMsg)}" href="${esc(waHref)}" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
+                </div>
 
                 <!-- Captura de datos. Antes la ficha SOLO ofrecía WhatsApp: si la
                      persona no tocaba Enviar dentro de WhatsApp, el lead quedaba

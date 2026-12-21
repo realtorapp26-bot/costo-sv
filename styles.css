@@ -941,7 +941,10 @@ textarea.form-control {
 .landing-layout {
     display: flex;
     gap: 60px;
-    padding: 80px 0;
+    /* Los 24px laterales son los de .container: con "80px 0" esta regla los
+       pisaba y en celular el texto quedaba pegado al borde de la pantalla
+       (Vender, Comprar, Invertir, Menajes, Sobre mí). */
+    padding: 80px 24px;
 }
 
 .landing-content {

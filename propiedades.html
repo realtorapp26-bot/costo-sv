@@ -335,7 +335,7 @@
 
     <!-- Scripts -->
     <script src="config.js?v=2"></script>
-    <script src="formato.js?v=1"></script>
+    <script src="formato.js?v=2"></script>
     <script src="app.js?v=4"></script>
     <script src="buscador.js?v=2"></script>
     <script>
@@ -345,12 +345,11 @@
             const SUPA_KEY = CFG.SUPABASE_ANON_KEY;
             if (!SUPA_URL || !SUPA_KEY) return;
 
-            const CTA_POR_CATEGORIA = {
-                'Vivienda Residencial': 'Preguntar Disponibilidad',
-                'RE/MAX Exclusive (Lujo)': 'Solicitar Dossier Privado',
-                'Comercial / Industrial': 'Trato RE/MAX Commercial',
-                'Proyectos y Desarrollos': 'Agendar Presentación',
-            };
+            // Un solo texto para el botón de WhatsApp en todas las tarjetas.
+            // Antes cambiaba según la categoría interna ("Trato RE/MAX
+            // Commercial", "Solicitar Dossier Privado", "Agendar
+            // Presentación") y el cliente no sabía qué iba a pasar al tocarlo.
+            const CTA = 'Preguntar por WhatsApp';
             const FOTO_RESPALDO = 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
 
             function tarjeta(p, idx) {
@@ -362,7 +361,7 @@
                     p.banos ? `<span><i class="fas fa-bath"></i> ${p.banos} Baños</span>` : '',
                     p.m2 ? `<span><i class="fas fa-vector-square"></i> ${window.areaFmt(p.m2)}</span>` : '',
                 ].filter(Boolean).join('');
-                const cta = CTA_POR_CATEGORIA[p.categoria] || 'Preguntar Disponibilidad';
+                const cta = CTA;
                 // Texto crudo (sin encodeURIComponent): app.js arma el link wa.me con
                 // esto vía data-wa, así el botón queda cubierto por el mismo sistema
                 // que ya maneja el target correcto en celular y registra el lead.
@@ -378,7 +377,7 @@
                 return `
                     <div class="prop-card" id="${slug}">
                         <div class="prop-img" id="${carruselId}" data-idx="0" data-fotos="${fotos.join(',').replace(/"/g, '&quot;')}">
-                            <span class="prop-badge">${B.esc(p.tipo_propiedad_detalle || p.categoria)}</span>
+                            <span class="prop-badge">${B.esc(window.tipoFmt(p.tipo_propiedad_detalle))}</span>
                             ${p.tipo_contrato ? `<span class="prop-badge-estado">${p.tipo_contrato}</span>` : ''}
                             ${p.video_url ? `<span class="prop-badge-video"><i class="fas fa-play"></i> Video</span>` : ''}
                             ${p.captacion_propia ? `<span class="prop-badge-directo" title="Walter representa directamente al propietario"><i class="fas fa-star"></i> Trato directo</span>` : ''}
