@@ -27,12 +27,12 @@ const PROPS = [
        construccion; el lote de cada comprador se confirma al reservar. */
     id:"casa4", n:1, name:"Casa en preventa", sub:"Por construir · entrega diciembre 2027",
     ubicacion:"Se confirma al reservar",
-    price:"$350,000", priceRegular:"$400,000", tag:null, priceNote:"Preventa hasta el 31 de diciembre de 2026, amueblada (excepto camas), reservando con el 30% · Terminada: $400,000 sin muebles", poly:7, lote:"4", xy:[342,776],
+    price:"$350,000", priceRegular:"$400,000", tag:"$350,000 · Preventa", priceNote:"Preventa hasta el 31 de diciembre de 2026, amueblada (excepto camas), reservando con el 30% · Terminada: $400,000 sin muebles", poly:7, lote:"4", xy:[342,776],
     kv:[["Estado","Por construir"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Diciembre de 2027"]]
   },
   {
     id:"clovis", n:2, xy:[297,776], name:"Casa nueva en Golden Lake", sub:"Polígono 7 · Lote 5 · vendida",
-    price:"$350,000", tag:null, vendida:true, priceNote:"Vendida en noviembre de 2026.", poly:7, lote:"5",
+    price:"$350,000", tag:"Vendida", tagLeft:true, vendida:true, priceNote:"Vendida en noviembre de 2026.", poly:7, lote:"5",
     kv:[["Terreno","308.33 m² (441 v²)"],["Medidas","≈ 10 m de frente × 31 m de fondo"],["Frente a","Calle Barcelona"],["Acceso","A pocos metros de la entrada principal"]],
     units:[
       {t:"Porción 1 · 308.33 m²", s:"Vendida", res:true},

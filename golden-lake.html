@@ -379,6 +379,12 @@
         .gl-lab-pol{font-family:var(--display);font-weight:700;font-size:26px;fill:rgba(255,255,255,.82);text-anchor:middle;dominant-baseline:middle}
         .gl-lab-calle{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;fill:rgba(255,255,255,.55);text-anchor:middle;dominant-baseline:middle}
         .gl-lab-verde{font-family:var(--body);font-size:12px;fill:rgba(170,225,190,.7);text-anchor:middle}
+        .gl-entrada rect{fill:#0F1829;stroke:var(--gold);stroke-width:1.5}
+        .gl-entrada text{font-family:var(--body);font-weight:600;font-size:12px;fill:var(--gold);text-anchor:middle;dominant-baseline:middle}
+        .pin.vendido .tag rect{stroke:#c64a42}
+        .pin.vendido .tag text{fill:#f4e2df}
+        .pin.sel .tag rect{fill:var(--gold)}
+        .pin.sel .tag text{fill:var(--pin-ink)}
         .gl-oficial{display:none}
         #gl-plano-map.ver-oficial .gl-oficial{display:inline}
         #gl-plano-map.ver-oficial #gl-limpio,#gl-plano-map.ver-oficial #gl-limpio-textos{display:none}
@@ -722,11 +728,10 @@
         <div class="legend">
           <span><i style="background:var(--gold)"></i>En venta</span>
           <span><i style="background:#c64a42"></i>Vendido</span>
-          <span><i style="background:#1D6F7C"></i>Lagunas</span>
-          <span><i style="background:#15322A;border:1px solid rgba(170,225,190,.4)"></i>Áreas verdes</span>
-          <span><b style="font-family:var(--display);color:var(--ink)">1–11</b> Polígonos</span>
+          <span><i style="background:#1A2641;border:1px solid rgba(255,255,255,.3)"></i>Otros lotes: preguntá</span>
           <span class="planonota">Guía sobre el plano aprobado · ARQYTOP · dic 2020</span>
         </div>
+
         <div class="zoom">
           <button id="gl-plano-vista" class="vista" type="button" aria-pressed="false">Plano oficial</button>
           <button id="gl-plano-zout" type="button" aria-label="Alejar">−</button>
@@ -853,7 +858,7 @@
             <text class="gl-lab-calle" x="132" y="516" transform="rotate(90 132 516)">Calle Cádiz</text>
             <text class="gl-lab-calle" x="479" y="612" transform="rotate(58.5 479 612)">Calle Andalucía</text>
             <text class="gl-lab-calle" x="645" y="11" transform="rotate(0 645 11)">Calzada Jaltepeque</text>
-            <text class="gl-lab-calle" x="537" y="800" transform="rotate(90 537 800)">Entrada</text>
+            <g class="gl-entrada" transform="translate(537 812)"><rect x="-58" y="-13" width="116" height="26" rx="13"/><text y="1">▲ Entrada</text></g>
             <text class="gl-lab-verde" x="97" y="395">Área ecológica</text>
             <text class="gl-lab-verde" x="303" y="431">Área verde</text>
           </g>
@@ -1447,6 +1452,6 @@
         })();
     </script>
     <script src="dossier-golden-lake.js?v=3"></script>
-    <script src="plano-golden-lake.js?v=5"></script>
+    <script src="plano-golden-lake.js?v=6"></script>
 </body>
 </html>
