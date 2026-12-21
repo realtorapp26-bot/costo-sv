@@ -84,12 +84,12 @@
     return ant[b.length];
   }
 
-  // La casa de Golden Lake se vende en preventa y tiene su propia página.
+  // La casa de Golden Lake tiene su propia página (la preventa terminó en dic 2026).
   var CASA_GL = 'new-contemporary-home-for-sale-in-golden-lake-cost';
   function ajustar(p) {
     if (p.slug !== CASA_GL) return p;
     var c = {}; Object.keys(p).forEach(function (k) { c[k] = p[k]; });
-    c.titulo = 'Casa nueva en preventa en Golden Lake, Costa del Sol';
+    c.titulo = 'Casa nueva en Golden Lake, Costa del Sol';
     c.banos = '5 y 1 medio';
     return c;
   }

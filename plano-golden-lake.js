@@ -22,12 +22,12 @@ const POLY = {
 /* Para ubicar una propiedad: pon su polígono y lote y las coordenadas del pin (x,y) en el plano. */
 const PROPS = [
   {
-    /* Casas en preventa (dic 2026): no hay casa lista. La del Lote 5
+    /* Casas nuevas (dic 2026; la preventa terminó): no hay casa lista. La del Lote 5
        ya se vendio. El pin marca la zona donde sigue la
        construccion; el lote de cada comprador se confirma al reservar. */
-    id:"casa4", n:1, name:"Casa en preventa", sub:"Por construir · entrega diciembre 2027",
+    id:"casa4", n:1, name:"Casa nueva", sub:"Por construir · entrega diciembre 2027",
     ubicacion:"Se confirma al reservar",
-    price:"$350,000", priceRegular:"$400,000", tag:"$350,000 · Preventa", priceNote:"Precio de preventa hasta el 31 de diciembre de 2026, reservando con el 30 %. Terminada cuesta $400,000.", poly:7, lote:"4", xy:[342,776],
+    price:"$400,000", tag:"$400,000", eyebrow:"Casa nueva", priceNote:"Precio de la casa terminada, sin muebles. Reservas a partir de febrero de 2027.", poly:7, lote:"4", xy:[342,776],
     kv:[["Estado","Por construir"],["Construcción","350 m² en 2 niveles"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Diciembre de 2027"]]
   },
   {
@@ -115,7 +115,7 @@ function showProp(id){
     : `Hola Walter, me interesa la propiedad en Golden Lake: ${p.name} (${p.price}). ¿Me das más información?`;
   const cta=p.vendida?"Preguntar qué queda disponible":"Preguntar por WhatsApp";
   $("#gl-plano-panel").innerHTML=`
-    <div class="eyebrow">${p.vendida?"Vendida":p.priceRegular?"En preventa":"Golden Lake"}</div>
+    <div class="eyebrow">${p.vendida?"Vendida":p.eyebrow||"Golden Lake"}</div>
     <h2>${p.name}</h2>
     ${p.priceRegular?`<div style="font-size:15px;color:var(--muted);text-decoration:line-through;margin-bottom:2px">${p.priceRegular}</div>`:""}
     <div class="price"${p.vendida?' style="text-decoration:line-through;opacity:.55"':""}>${p.price}</div>
@@ -215,7 +215,7 @@ const LOT7_PORC = {
      sea que es un trapecio. Partido por la mitad del frente da 321.14 y
      327.99 m2, que suman los 649.13 del cuadro de areas al centavo. Son
      medidas calculadas, no recortadas: las definitivas las da el topografo. */
-  4: {1:{area:321.14,estado:"Preventa · por construir",enVenta:true,medidas:"≈ 10 m de frente × 31.77 m de fondo",calculada:true},
+  4: {1:{area:321.14,estado:"Por construir",enVenta:true,medidas:"≈ 10 m de frente × 31.77 m de fondo",calculada:true},
       2:{area:327.99,estado:"Por construir",medidas:"≈ 10 m de frente × 33.14 m de fondo",calculada:true}}
 };
 /* Lotes enteros: el 6 es el próximo a segregar; del 4 se conocen las medidas
@@ -259,7 +259,7 @@ function showLot7(n,por,el){
   const titulo=`Lote ${n}${por?` · Porción ${por}`:""}`;
   const estado=porc?porc.estado:LOT7_LOTE[n]?.estado;
   const medidas=porc?porc.medidas:LOT7_LOTE[n]?.medidas;
-  const aviso="Preguntame por la disponibilidad de este lote y por las casas en preventa.";
+  const aviso="Preguntame por la disponibilidad de este lote y por las casas nuevas.";
   $("#gl-plano-panel").innerHTML=`
     <div class="eyebrow">Polígono 7 · ${titulo}</div>
     <h2>${titulo}</h2>
