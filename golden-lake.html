@@ -67,6 +67,14 @@
         /* Oscurece solo el lado del texto para que se lea y la casa se vea. */
         .hero::after { background: linear-gradient(90deg, rgba(10,15,28,0.92) 0%, rgba(10,15,28,0.72) 42%, rgba(10,15,28,0.08) 78%); }
         .gl-hero { padding: 72px 0; min-height: min(78vh, 760px); }
+        /* Aviso de reservas (dic 2026): sobrio, con los colores del sitio */
+        .gl-aviso { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 1.4rem; padding: 12px 18px; border-radius: 6px; background: rgba(10,15,28,0.72); border: 1px solid rgba(212,175,55,0.55); color: #fff; max-width: 560px; backdrop-filter: blur(4px); }
+        .gl-aviso i { color: var(--gold); font-size: 1.05rem; }
+        .gl-aviso p { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+        .gl-aviso strong { font-weight: 600; }
+        .gl-aviso a { color: var(--gold); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+        .gl-aviso a:hover { color: #f3e5ab; }
+        @media (max-width: 600px) { .gl-aviso { display: flex; padding: 10px 14px; } .gl-aviso p { font-size: 0.92rem; } }
         .gl-hero .hero-bg { animation: none; transform: none; object-position: 70% 60%; }
         .gl-hero .hero-title { font-size: clamp(2.3rem, 5vw, 4rem); margin-bottom: 1rem; text-wrap: balance; }
         .gl-hero .hero-tagline { margin-bottom: 1rem; }
@@ -707,6 +715,10 @@
         </picture>
         <div class="container">
             <div class="hero-content">
+                <div class="gl-aviso" role="note">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <p><strong>Reservas a partir de febrero de 2027.</strong> <a data-whatsapp data-wa="Hola Walter, quiero que me avisés cuando abran las reservas de Golden Lake en febrero." href="#">Avisame por WhatsApp</a></p>
+                </div>
                 <div class="hero-tagline">Golden Lake · Costa del Sol, El Salvador</div>
                 <h1 class="hero-title">Casa nueva en Golden Lake</h1>
                 <p class="hero-subtitle gl-hero-sub">Cinco habitaciones y piscina privada en una comunidad cerrada. Por construir: las próximas casas se entregan en diciembre de 2027 (fecha estimada). En preventa se entrega amueblada (excepto camas).</p>
