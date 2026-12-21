@@ -581,6 +581,98 @@
         .house.res rect.fp{stroke:var(--muted)} .house.res path{fill:var(--muted);opacity:.6}
         .dimt{font-family:var(--mono);font-size:10px;fill:var(--gold);text-anchor:middle;pointer-events:none}
         .status.res{background:var(--surface-2);color:var(--muted)} .status.res::before{background:var(--muted)}
+
+        /* ===== Línea gráfica del sitio (dic 2026) =====
+           La sección del plano usa lo mismo que el resto de guerrero-properties.com:
+           fondo claro del sitio, títulos Playfair centrados con la barra dorada,
+           texto Outfit, tarjetas blancas con borde fino y radio 12, botón dorado
+           de WhatsApp. Sin tipografía monoespaciada ni tonos propios. */
+        .gl-plano{--bg:#F8FAFC;--surface:#FFFFFF;--ink:#0A0F1C;--muted:#64748B;--line:#E2E8F0;
+          --gold:#D4AF37;--gold-ink:#9A7B1F;--sold:#B91C1C;--mono:"Outfit",system-ui,sans-serif;border-top:0}
+        .gl-plano .wrap{max-width:1280px;padding:100px 24px 24px;gap:28px}
+        .gl-plano .gl-plano-cab{display:block;text-align:center}
+        .gl-plano .gl-plano-cab .section-subtitle{margin-bottom:8px}
+        .gl-plano .mapcard{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 20px -5px rgba(0,0,0,.08)}
+        .gl-plano .maptools,.gl-plano .finder{border-bottom:1px solid var(--line);color:var(--muted);padding:12px 16px;font-size:14px}
+        .gl-plano .legend{color:var(--muted);font-size:14px;gap:6px 18px}
+        .gl-plano .legend i{width:10px;height:10px;border-radius:50%;vertical-align:0}
+        .gl-plano .legend .sw-venta{background:var(--gold)}
+        .gl-plano .legend .sw-vendido{background:var(--sold)}
+        .gl-plano .legend .sw-otros{background:#FFFFFF;border:1px solid #CBD5E1}
+        .gl-plano .zoom button,.gl-plano .zoom button.vista{background:#FFFFFF;border:1px solid var(--line);color:var(--ink);border-radius:6px;height:36px}
+        .gl-plano .zoom button{width:36px}
+        .gl-plano .zoom button.vista{width:auto;padding:0 14px;font-size:14px}
+        .gl-plano .zoom button:hover{border-color:var(--ink)}
+        .gl-plano .zoom button.vista[aria-pressed="true"]{background:#F1F5F9;border-color:var(--ink)}
+        .gl-plano .finder button.irprop{background:var(--gold);color:var(--ink);border:0;border-radius:6px;padding:9px 18px;font-weight:600;font-size:14px;letter-spacing:.2px}
+        .gl-plano .finder button.irprop:hover{filter:none;box-shadow:0 10px 25px -5px rgba(212,175,55,.3)}
+        .gl-plano .finder select,.gl-plano .finder input{background:#FFFFFF;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+        .gl-plano .finder button{border:1px solid var(--ink);color:var(--ink);background:#FFFFFF;border-radius:6px;padding:8px 16px}
+        .gl-plano .finder .msg{color:var(--sold)}
+        /* Plano: grises fríos del sitio en vez de tonos crema */
+        .gl-plano .gl-tierra,#gl-plano-mapscroll{fill:#F1F5F9;background:#F1F5F9}
+        .gl-plano .gl-verde{fill:#E3ECE6}
+        .gl-plano .gl-calle-borde{stroke:#DCE3EA}
+        .gl-plano .gl-bloque{fill:#FFFFFF;stroke:#94A3B8;stroke-width:.7}
+        .gl-plano .gl-lote{stroke:#CBD5E1}
+        .gl-plano .gl-laguna{fill:#D5E5EE;stroke:#9DB8C7}
+        .gl-plano .gl-lab-agua{fill:#557283}
+        .gl-plano .gl-lab-pol{fill:#334155;font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:17px}
+        .gl-plano .gl-lab-calle{fill:#94A3B8}
+        .gl-plano .gl-lab-verde{fill:#6F8A78}
+        .gl-plano .gl-entrada rect{fill:var(--ink)}
+        #gl-plano-map .pin circle.dot{fill:var(--ink)}
+        #gl-plano-map .tag rect{fill:var(--ink);rx:6px}
+        #gl-plano-map .tag text{font-family:"Outfit",sans-serif}
+        #gl-plano-map .pin.sel .tag rect{fill:var(--gold)}
+        #gl-plano-map .pin.sel .tag text{fill:var(--ink)}
+        #gl-plano-map .pin.sel circle.dot{fill:var(--gold);stroke:var(--ink)}
+        #gl-plano-map .pin.sel text{fill:var(--ink)}
+        #gl-plano-map .pin.vendido circle.dot{stroke:var(--sold)}
+        #gl-plano-map .pin.vendido text,#gl-plano-map .pin.vendido .tag text{fill:var(--sold)}
+        #gl-plano-map .pin.vendido .tag rect{fill:#FFFFFF;stroke:var(--sold)}
+        #gl-plano-map .lotevendido{fill:rgba(185,28,28,.10);stroke:var(--sold)}
+        #gl-plano-map .lot7.porcion-a{fill:rgba(212,175,55,.32);stroke:var(--gold-ink)}
+        #gl-plano-map .lot7.porcion-b{fill:rgba(212,175,55,.12);stroke:rgba(154,123,31,.55)}
+        #gl-plano-map .corte{stroke:var(--gold-ink)}
+        #gl-plano-map .corte-firme{stroke:var(--sold)}
+        #gl-plano-map .block:hover{fill:rgba(212,175,55,.08)}
+        #gl-plano-map .block.sel{fill:rgba(212,175,55,.10);stroke:var(--gold-ink);stroke-width:1.4}
+        /* Ficha y lista: tarjetas del sitio */
+        .gl-plano .panel,.gl-plano .prop{--muted:#64748B;--ink:#0A0F1C;background:#FFFFFF;border:1px solid var(--line);color:var(--ink);border-radius:12px}
+        .gl-plano .panel{padding:24px;box-shadow:0 10px 20px -5px rgba(0,0,0,.08)}
+        .gl-plano .panel .eyebrow{font-family:"Outfit",sans-serif;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+        .gl-plano .panel h2{font-family:"Playfair Display",serif;font-size:26px;color:var(--ink);margin:6px 0 10px}
+        .gl-plano .price{font-family:"Playfair Display",serif;font-size:34px;color:var(--ink)}
+        .gl-plano .kv{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;gap:8px 16px;font-size:15px}
+        .gl-plano .kv dt{font-family:"Outfit",sans-serif;font-size:14px;text-transform:none;letter-spacing:0;color:var(--muted)}
+        .gl-plano .kv dd{color:var(--ink)}
+        .gl-plano .note,.gl-plano .phone{color:var(--muted);font-size:14px}
+        .gl-plano .phone{font-family:"Outfit",sans-serif;margin-top:10px}
+        .gl-plano .cta{background:var(--gold);color:var(--ink);border-radius:6px;padding:14px 18px;font-weight:600;font-size:16px;margin-top:20px;transition:box-shadow .3s,transform .3s}
+        .gl-plano .cta:hover{filter:none;transform:translateY(-2px);box-shadow:0 10px 25px -5px rgba(212,175,55,.3)}
+        .gl-plano .unit{border-color:var(--line);border-radius:8px}
+        .gl-plano .status{background:#F1F5F9;color:var(--ink)}
+        .gl-plano .status.res::before{background:var(--sold)}
+        .gl-plano .list{gap:10px}
+        .gl-plano .list h3{font-family:"Outfit",sans-serif;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+        .gl-plano .prop{padding:14px 16px}
+        .gl-plano .prop .n{background:var(--ink);color:#FFFFFF;font-family:"Outfit",sans-serif;font-weight:600;font-size:13px}
+        .gl-plano .prop .p{font-family:"Outfit",sans-serif;font-weight:600;color:var(--ink)}
+        .gl-plano .prop .p.vend{color:var(--sold);font-weight:500;font-size:14px}
+        .gl-plano .prop.sel,.gl-plano .prop:hover{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+        .gl-plano .amen{gap:16px}
+        .gl-plano .amen div{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 4px 6px -1px rgba(0,0,0,.05)}
+        .gl-plano .amen b{font-family:"Playfair Display",serif;font-size:19px;color:var(--ink);margin-bottom:6px}
+        .gl-plano .amen span{font-size:14.5px;color:var(--muted);line-height:1.6}
+        .gl-plano footer{font-size:13px;color:#94A3B8;max-width:none}
+        .gl-plano .tip{background:#FFFFFF;border:1px solid var(--line);border-radius:6px;font-family:"Outfit",sans-serif;color:var(--ink)}
+        .gl-plano .tip b{color:var(--ink)}
+        @media (max-width:768px){
+          .gl-plano .wrap{padding:60px 16px 16px;gap:20px}
+          .gl-plano .panel{padding:20px}
+          .gl-plano .finder button.irprop{width:100%}
+        }
     </style>
 </head>
 <body>
@@ -753,29 +845,18 @@
     <!-- Plano de la lotificacion: de donde esta cada lote/poligono, no de como llegar (eso ya lo cubre Ubicacion mas abajo) -->
     <section class="gl-plano" id="golden-lake-plano" aria-label="Plano de la lotificación Golden Lake">
       <div class="wrap">
-  <header>
-    <div>
-      <div class="brand">Guerrero Properties · RE/MAX Elite</div>
-      <div class="eyebrow" style="margin-top:10px">Lotificación turística · Costa del Sol, La Herradura, La Paz</div>
-      <h2 class="gl-plano-titulo">Golden <span>Lake</span></h2>
-      <p class="sub">Casas en preventa y lotes junto a tres lagunas privadas, con acceso controlado sobre el Bulevar Costa del Sol. Tocá una propiedad en el plano para ver su ubicación, su precio y agendar tu visita.</p>
-    </div>
-    <div class="facts">
-      <div><b>121</b>lotes</div>
-      <div><b>11</b>polígonos</div>
-      <div><b>3</b>lagunas</div>
-      <div><b>8.9 ha</b>de terreno</div>
-    </div>
+  <header class="gl-plano-cab">
+    <h2 class="section-title">Ubicá tu casa en el plano</h2>
+    <p class="section-subtitle">121 lotes en 11 polígonos, alrededor de tres lagunas. Tocá un polígono o buscá tu lote para ver qué está disponible.</p>
   </header>
 
   <div class="grid">
     <section class="mapcard" aria-label="Plano de Golden Lake">
       <div class="maptools">
         <div class="legend">
-          <span><i style="background:#9C7A2E"></i>En venta</span>
-          <span><i style="background:#8E2F2A"></i>Vendido</span>
-          <span><i style="background:#FBFAF7;border:1px solid #8E8B82"></i>Otros lotes: preguntá</span>
-          <span class="planonota">Guía sobre el plano aprobado · ARQYTOP · dic 2020</span>
+          <span><i class="sw-venta"></i>En venta</span>
+          <span><i class="sw-vendido"></i>Vendido</span>
+          <span><i class="sw-otros"></i>Otros lotes: preguntá</span>
         </div>
 
         <div class="zoom">
@@ -939,7 +1020,7 @@
     <div><b>Ubicación</b><span>San Luis La Herradura, La Paz. Frente al Bulevar Costa del Sol, en el tramo hacia el Hotel Tesoro Beach.</span></div>
   </section>
 
-  <footer>Plano ilustrativo elaborado a partir del plano aprobado de la lotificación. Las formas, medidas y la posición de cada lote son aproximadas; las medidas definitivas se confirman en la asesoría de compra. Precios sujetos a cambio.</footer>
+  <footer>Plano ilustrativo elaborado a partir del plano aprobado de la lotificación (ARQYTOP, diciembre de 2020). Las formas, medidas y la posición de cada lote son aproximadas; las medidas definitivas se confirman en la asesoría de compra. Precios sujetos a cambio.</footer>
       </div>
     </section>
 
@@ -1498,6 +1579,6 @@
         })();
     </script>
     <script src="dossier-golden-lake.js?v=3"></script>
-    <script src="plano-golden-lake.js?v=9"></script>
+    <script src="plano-golden-lake.js?v=10"></script>
 </body>
 </html>

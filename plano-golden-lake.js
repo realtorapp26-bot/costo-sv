@@ -27,7 +27,7 @@ const PROPS = [
        construccion; el lote de cada comprador se confirma al reservar. */
     id:"casa4", n:1, name:"Casa en preventa", sub:"Por construir · entrega diciembre 2027",
     ubicacion:"Se confirma al reservar",
-    price:"$350,000", priceRegular:"$400,000", tag:"$350,000 · Preventa", priceNote:"Preventa hasta el 31 de diciembre de 2026, amueblada (excepto camas), reservando con el 30% · Terminada: $400,000 sin muebles", poly:7, lote:"4", xy:[342,776],
+    price:"$350,000", priceRegular:"$400,000", tag:"$350,000 · Preventa", priceNote:"Precio de preventa hasta el 31 de diciembre de 2026, reservando con el 30 %. Terminada cuesta $400,000.", poly:7, lote:"4", xy:[342,776],
     kv:[["Estado","Por construir"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Diciembre de 2027"]]
   },
   {
@@ -72,7 +72,7 @@ function renderPins(){
       const w=Math.round(tag.length*7.6+22);
       // El globo va a la izquierda cuando a la derecha hay etiquetas del plano.
       const tx=p.tagLeft?-16-w:16;
-      globo=`<g class="tag" transform="translate(${tx} -38)"><rect width="${w}" height="24" rx="3"/><text x="${w/2}" y="16.5" text-anchor="middle">${tag}</text></g>`;
+      globo=`<g class="tag" transform="translate(${tx} -38)"><rect width="${w}" height="24" rx="6"/><text x="${w/2}" y="16.5" text-anchor="middle">${tag}</text></g>`;
     }
     pin.innerHTML=`<circle class="halo" r="15"/>${globo}<circle class="dot" r="7"/><text y="3">${p.n}</text>`;
     pin.addEventListener("click",e=>{e.stopPropagation();showProp(p.id)});
@@ -89,7 +89,7 @@ function renderList(){
   PROPS.filter(p=>p.xy).forEach(p=>{
     const b=document.createElement("button");
     b.type="button"; b.className="prop"; b.dataset.id=p.id;
-    b.innerHTML=`<span class="n ${p.xy?"":"off"}">${p.n}</span><span class="t"><b>${p.name}</b><span>${p.sub}</span></span><span class="p">${p.price}</span>`;
+    b.innerHTML=`<span class="n ${p.xy?"":"off"}">${p.n}</span><span class="t"><b>${p.name}</b><span>${p.sub}</span></span><span class="p${p.vendida?" vend":""}">${p.vendida?"Vendida":p.price}</span>`;
     b.addEventListener("click",()=>showProp(p.id));
     list.appendChild(b);
   });
@@ -115,7 +115,7 @@ function showProp(id){
     : `Hola Walter, me interesa la propiedad en Golden Lake: ${p.name} (${p.price}). ¿Me das más información?`;
   const cta=p.vendida?"Preguntar qué queda disponible":"Preguntar por WhatsApp";
   $("#gl-plano-panel").innerHTML=`
-    <div class="eyebrow">Propiedad ${p.n} · Golden Lake</div>
+    <div class="eyebrow">${p.vendida?"Vendida":p.priceRegular?"En preventa":"Golden Lake"}</div>
     <h2>${p.name}</h2>
     ${p.priceRegular?`<div style="font-size:15px;color:var(--muted);text-decoration:line-through;margin-bottom:2px">${p.priceRegular}</div>`:""}
     <div class="price"${p.vendida?' style="text-decoration:line-through;opacity:.55"':""}>${p.price}</div>
@@ -123,7 +123,7 @@ function showProp(id){
     <dl class="kv"><dt>Ubicación</dt><dd>${where}</dd>${kv}</dl>
     ${units?`<div class="units">${units}</div>`:""}
     ${p.notaUnidades?`<p class="note">${p.notaUnidades}</p>`:""}
-    <a class="cta" href="${waLink(msg)}" target="_blank" rel="noopener">${cta}</a>
+    <a class="cta" href="${waLink(msg)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> ${cta}</a>
     <div class="phone">${WA_TXT} · Walter Guerrero, RE/MAX Elite</div>`;
   if(p.xy) scrollToPoint(p.xy);
 }
@@ -141,7 +141,7 @@ function showPoly(n){
     <dl class="kv"><dt>Área</dt><dd>${fmt(d.m2)} m² (${v2(d.m2)} v²)</dd><dt>Lotes</dt><dd>${d.lotes}</dd><dt>Promedio</dt><dd>${fmt(d.m2/d.lotes)} m² por lote</dd></dl>
     ${d.nota?`<p class="note">${d.nota}</p>`:""}
     <div class="units">${items}</div>
-    <a class="cta" href="${waLink(`Hola Walter, me interesa un lote o casa en el Polígono ${n} de Golden Lake.`)}" target="_blank" rel="noopener">Preguntar por el Polígono ${n}</a>
+    <a class="cta" href="${waLink(`Hola Walter, me interesa un lote o casa en el Polígono ${n} de Golden Lake.`)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> Preguntar por el Polígono ${n}</a>
     <div class="phone">${WA_TXT}</div>`;
   $("#gl-plano-panel").querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>showProp(el.dataset.go)));
 }
@@ -192,7 +192,7 @@ function showLot(p,n){
     <dl class="kv"><dt>Ubicación</dt><dd>${POLY_WHERE[p]}</dd><dt>Tamaño</dt><dd>${size}</dd><dt>Polígono</dt><dd>${d.lotes} lotes · ${fmt(d.m2)} m² en total</dd></dl>
     ${d.nota?`<p class="note">${d.nota}</p>`:""}
     <p class="note">Consulta si este lote está disponible o si hay una casa en venta en este polígono.</p>
-    <a class="cta" href="${waLink(`Hola Walter, me interesa el Lote ${n} del Polígono ${p} en Golden Lake.`)}" target="_blank" rel="noopener">Preguntar por el Lote ${n}</a>
+    <a class="cta" href="${waLink(`Hola Walter, me interesa el Lote ${n} del Polígono ${p} en Golden Lake.`)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> Preguntar por el Lote ${n}</a>
     <div class="phone">${WA_TXT}</div>`;
 }
 /* Lotes del Polígono 7 */
@@ -265,7 +265,7 @@ function showLot7(n,por,el){
     <h2>${titulo}</h2>
     <dl class="kv"><dt>Polígono</dt><dd>7 · franja frente al Bulevar Costa del Sol</dd><dt>Frente a</dt><dd>Calle Barcelona</dd><dt>Tamaño</dt><dd>${fmt2(area)} m² (${v2(area)} v²)${porc?.calculada?" <span class=\"aprox\">aproximada</span>":""}</dd>${medidas?`<dt>Medidas</dt><dd>${medidas}</dd>`:""}${estado?`<dt>Estado</dt><dd>${estado}</dd>`:""}</dl>
     <p class="note">${aviso}</p>
-    <a class="cta" href="${waLink(`Hola Walter, me interesa el ${titulo} del Polígono 7 en Golden Lake.`)}" target="_blank" rel="noopener">Preguntar por el ${titulo}</a>
+    <a class="cta" href="${waLink(`Hola Walter, me interesa el ${titulo} del Polígono 7 en Golden Lake.`)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> Preguntar por el ${titulo}</a>
     <div class="phone">${WA_TXT}</div>`;
 }
 
