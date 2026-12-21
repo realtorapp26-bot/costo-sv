@@ -106,6 +106,15 @@
   ],
   "headers": [
     {
+      "source": "/revisar-ficha.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/panel.html",
       "headers": [
         {

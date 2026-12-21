@@ -468,6 +468,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=1"></script>
+    <script type="module" src="revisar-ficha.js?v=1"></script>
     <script src="login.js?v=6"></script>
     <script>
         const SUPA_URL = window.SITE_CONFIG.SUPABASE_URL;
@@ -1297,6 +1298,20 @@
                 copy_venta: document.getElementById('edp-copy').value.trim() || null,
                 fotos: obtenerUrlsFotosDe('edp-fotos'),
             };
+            // Revisión antes de guardar (regla única en revisar-ficha.js): el
+            // título se guarda limpio y lo grave no se publica.
+            if (window.RevisarFicha) {
+                body.titulo = window.RevisarFicha.limpiarTitulo(body.titulo);
+                const actual = propiedades.find(x => x.id === edicionPropActualId) || {};
+                const avisos = window.RevisarFicha.revisarFicha(body)
+                    .filter(a => !(a.campo === 'titulo' && a.nivel === 'aviso' && a.mensaje.startsWith('El título se va a guardar así')));
+                const lista = avisos.map(a => (a.nivel === 'grave' ? '✖ ' : '• ') + a.mensaje).join('\n');
+                if (actual.publicada !== false && window.RevisarFicha.tieneGraves(avisos)) {
+                    alert('No se puede publicar así:\n\n' + lista);
+                    return;
+                }
+                if (avisos.length && !confirm('Revisá antes de guardar:\n\n' + lista + '\n\n¿Guardar igual?')) return;
+            }
             try {
                 const headers = await CostoSVAuth.authHeaders();
                 const res = await fetch(`${SUPA_URL}/rest/v1/propiedades?id=eq.${edicionPropActualId}`, {

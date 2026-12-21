@@ -106,6 +106,41 @@ try {
   errores.push('No se pudieron comparar los dominios de imágenes: ' + e.message);
 }
 
+// 4b. La limpieza de títulos de revisar-ficha.js (la que aplican el panel y
+//     los importadores al guardar) tiene que seguir corrigiendo los errores
+//     reales que aparecieron en la revisión del 2026-12-21, y NO tocar los
+//     títulos que ya están bien escritos.
+const MUESTRAS_LIMPIEZA = [
+  ['LOTES PLANOS CARRETERA AL PUERTO DE LA LIBERATD', 'Lotes planos carretera al Puerto de La Libertad'],
+  ['Terreno en Venta las Granadillas, la Palma.chalatenango', 'Terreno en venta Las Granadillas, La Palma, Chalatenango'],
+  ['¡gran Terreno para Proyecto con Vista Panorámica en los Naranjos!', '¡Gran terreno para proyecto con vista panorámica en Los Naranjos!'],
+  ['La Gloria, Mejicanos | Inmueble en Venta | Uso Mixto | Z Walmart', 'La Gloria, Mejicanos, inmueble en venta, uso mixto, zona Walmart'],
+  ['Se Vende | Exclusiva Residencia en Riverside Park, San Miguel', 'Exclusiva residencia en Riverside Park, San Miguel'],
+  ['Apartamento en Venta en Torre del Mirador, Col. Escalón – Totalmente Amueblado', 'Apartamento en venta en Torre del Mirador, Colonia Escalón – totalmente amueblado'],
+  ['Juayúa, Terreno en Venta. Semiplano con Vista Panorámica a volcanes, Ideal p Casa de Campo o Airbnb', 'Juayúa, terreno en venta, semiplano con vista panorámica a volcanes, ideal para casa de campo o Airbnb'],
+  ['Apartamentos a Estrenar en la Florida, Nuevo Cuscatlan', 'Apartamentos a estrenar en La Florida, Nuevo Cuscatlán'],
+  ['Terreno 700 V2 los Naranjos Calle Camino a Juayua', 'Terreno 700 v² Los Naranjos Calle Camino a Juayúa'],
+  // Bien escritos: no se tocan.
+  ['Casa en venta en Jardines de La Cima II, San Salvador', 'Casa en venta en Jardines de La Cima II, San Salvador'],
+  ['Casa de playa frente al mar en venta en Playa Las Flores, La Libertad', 'Casa de playa frente al mar en venta en Playa Las Flores, La Libertad'],
+  ['Terreno de 1.5 manzanas en venta en Apaneca con vista a Ahuachapán y a los 3 volcanes de Guatemala', 'Terreno de 1.5 manzanas en venta en Apaneca con vista a Ahuachapán y a los 3 volcanes de Guatemala'],
+  ['Local comercial en venta en Condominio GZG, San Salvador', 'Local comercial en venta en Condominio GZG, San Salvador'],
+  ['', ''],
+];
+try {
+  const { limpiarTitulo, revisarFicha } = await import('./revisar-ficha.js');
+  for (const [entra, espera] of MUESTRAS_LIMPIEZA) {
+    const sale = limpiarTitulo(entra);
+    if (sale !== espera) errores.push(`revisar-ficha.js: para ${JSON.stringify(entra)} esperaba ${JSON.stringify(espera)} y dio ${JSON.stringify(sale)}.`);
+  }
+  const graves = revisarFicha({ titulo: 'House for sale', precio: '', fotos: [] }).filter((a) => a.nivel === 'grave').length;
+  if (graves !== 3) errores.push(`revisar-ficha.js: una ficha en inglés, sin precio y sin fotos debería dar 3 avisos graves y dio ${graves}.`);
+  const sana = revisarFicha({ titulo: 'Casa en venta en Santa Tecla', precio: '$150,000', fotos: ['a', 'b', 'c', 'd'], ubicacion: 'Santa Tecla, La Libertad', tipo_propiedad_detalle: 'Casa', tipo_contrato: 'venta', copy_venta: 'x'.repeat(250) });
+  if (sana.length) errores.push('revisar-ficha.js: una ficha completa no debería tener avisos y dio: ' + sana.map((a) => a.mensaje).join(' | '));
+} catch (e) {
+  errores.push('No se pudo probar revisar-ficha.js: ' + e.message);
+}
+
 // 5. El normalizador de títulos (lib/tituloRemax.js) tiene que seguir
 //    bajando las MAYÚSCULAS SOSTENIDAS y respetando las siglas. Es la pieza
 //    que evita que los títulos de RE/MAX vuelvan a entrar como

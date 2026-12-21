@@ -35,6 +35,8 @@ const EXCLUIR = new Set([
   // (guerrero-properties.com/build-static.mjs devolvía 200). No filtraban
   // nada —el repo es público— pero no tienen nada que hacer ahí.
   'build-static.mjs', 'build-seo.mjs', 'build-listado.mjs', 'predeploy-check.mjs',
+  // Tipos de revisar-ficha.js para el panel nuevo: no son parte del sitio.
+  'revisar-ficha.d.ts',
   'prueba-leadmeta.mjs', 'prueba-fichas.mjs', 'prueba-buscador.mjs', 'prueba-contactos.mjs', 'prueba-respuesta-ia.mjs', 'prueba-emparejar.mjs',
   'prueba-fichaseo.mjs', 'prueba-buscador-web.mjs',
 ]);

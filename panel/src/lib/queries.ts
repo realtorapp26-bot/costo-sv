@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
+import { limpiarTitulo } from './revisarFicha';
 import type { CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
 
 const LEAD_COLS_BASE =
@@ -138,7 +139,9 @@ export function useCreatePropiedad() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (v: PropiedadCampos) => {
-      const { error } = await supabase.from('propiedades').insert(v);
+      // El título se guarda siempre limpio (ver revisar-ficha.js): así no
+      // vuelven los "LIBERATD", "Se Vende |" y mayúsculas sueltas.
+      const { error } = await supabase.from('propiedades').insert({ ...v, titulo: limpiarTitulo(v.titulo) });
       // 23505 = unique_violation. El único índice único con el que se puede
       // chocar acá es propiedades_id_externo_publicada_idx, o sea: esta
       // propiedad de RE/MAX ya está publicada. Sin este mensaje el panel
@@ -161,7 +164,7 @@ export function useUpdatePropiedad() {
     mutationFn: async ({ id, campos }: { id: string; campos: PropiedadCampos }) => {
       const { error } = await supabase
         .from('propiedades')
-        .update({ ...campos, updated_at: new Date().toISOString() })
+        .update({ ...campos, titulo: limpiarTitulo(campos.titulo), updated_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
     },

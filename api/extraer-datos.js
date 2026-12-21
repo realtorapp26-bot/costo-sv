@@ -11,6 +11,7 @@
 // título sigue saliendo del modelo (y el prompt le pide español).
 
 import { tituloEsDesdeHtml, informationDesdeHtml } from '../lib/tituloRemax.js';
+import { limpiarTitulo } from '../revisar-ficha.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 import {
     MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
@@ -134,6 +135,8 @@ export default async function handler(req, res) {
         // pegado es el HTML de RE/MAX Connect; si no está, se deja el extraído.
         const tituloEs = tituloEsDesdeHtml(texto);
         if (tituloEs) extraido.titulo = tituloEs;
+        // Misma limpieza que el panel aplica al guardar (ver revisar-ficha.js).
+        if (extraido.titulo) extraido.titulo = limpiarTitulo(extraido.titulo);
 
         // Cuando lo pegado es el HTML de RE/MAX, los datos duros se leen del
         // bloque `var information` en vez de confiar en lo que entendió el

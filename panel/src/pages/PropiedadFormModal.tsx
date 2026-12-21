@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Categoria, Propiedad, TipoContrato } from '../lib/types';
 import { CATEGORIAS, TIPO_CONTRATO_LABEL } from '../lib/enums';
@@ -7,6 +7,7 @@ import { useContactosPropiedad, useCreatePropiedad, useUpdatePropiedad } from '.
 import { Button, Field, Modal, inputClass } from '../components/ui';
 import { ImageUploader } from '../components/ImageUploader';
 import { ContactoSeccion } from '../components/ContactoPropiedad';
+import { limpiarTitulo, revisarFicha, tieneGraves } from '../lib/revisarFicha';
 
 const VACIO: PropiedadCampos = {
   orden: null,
@@ -77,14 +78,26 @@ export function PropiedadFormModal({
 
   function set<K extends keyof PropiedadCampos>(campo: K, valor: PropiedadCampos[K]) {
     setForm((f) => ({ ...f, [campo]: valor }));
+    setBloqueo('');
   }
+
+  // Revisión en vivo de la ficha (ver revisar-ficha.js). Lo marcado como
+  // grave no deja PUBLICAR; se puede guardar igual como borrador
+  // (destildando "Publicada").
+  const avisos = useMemo(() => revisarFicha(form as unknown as Record<string, unknown>), [form]);
+  const [bloqueo, setBloqueo] = useState('');
 
   async function guardar() {
     if (!form.titulo.trim()) return;
+    const campos = { ...form, titulo: limpiarTitulo(form.titulo) };
+    if (campos.publicada && tieneGraves(revisarFicha(campos as unknown as Record<string, unknown>))) {
+      setBloqueo('No se puede publicar así: corregí lo marcado en rojo, o destildá "Publicada" para guardarla como borrador.');
+      return;
+    }
     if (esEdicion && propiedad) {
-      await actualizar.mutateAsync({ id: propiedad.id, campos: form });
+      await actualizar.mutateAsync({ id: propiedad.id, campos });
     } else {
-      await crear.mutateAsync(form);
+      await crear.mutateAsync(campos);
     }
     onClose();
   }
@@ -273,6 +286,21 @@ export function PropiedadFormModal({
           </span>
         </label>
       </div>
+
+      {avisos.length > 0 && (
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+          <p className="mb-1 font-semibold text-slate-700">Revisión antes de publicar</p>
+          <ul className="space-y-1">
+            {avisos.map((a, i) => (
+              <li key={i} className={a.nivel === 'grave' ? 'text-red-700' : 'text-amber-800'}>
+                {a.nivel === 'grave' ? '✖ ' : '• '}
+                {a.mensaje}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {bloqueo && <p className="mt-3 text-sm font-medium text-red-700">{bloqueo}</p>}
 
       <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
         <Button variant="outline" onClick={onClose}>

@@ -24,6 +24,9 @@
 // ============================================================
 
 import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentable } from '../lib/tituloRemax.js';
+// Limpieza final del título (mayúsculas, "|", abreviaturas, tildes de
+// lugares): la misma regla que aplica el panel al guardar. Ver revisar-ficha.js.
+import { limpiarTitulo } from '../revisar-ficha.js';
 import {
   MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
   datosDeInformation, generarCopyVenta, costoDeUso, textoDeRespuesta,
@@ -220,7 +223,7 @@ async function enriquecerConPaginaIndividual(propiedad) {
 
     const enriquecida = {
       ...propiedad,
-      titulo: tituloEs || propiedad.titulo,
+      titulo: limpiarTitulo(tituloEs || propiedad.titulo),
       descripcion_original: descripcion,
       fotos: fotos.length ? fotos : (propiedad.foto ? [propiedad.foto] : []),
       latitud: info && info.latitude ? parseFloat(info.latitude) || null : null,

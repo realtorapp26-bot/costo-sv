@@ -1406,6 +1406,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=1"></script>
+    <script type="module" src="revisar-ficha.js?v=1"></script>
     <script src="login.js?v=6"></script>
     <script>
         const SUPA_URL = window.SITE_CONFIG.SUPABASE_URL;
@@ -2076,7 +2077,7 @@
                 for (const p of nuevas) {
                     const body = {
                         link_referencia: p.link_referencia,
-                        titulo: p.titulo,
+                        titulo: window.RevisarFicha ? window.RevisarFicha.limpiarTitulo(p.titulo) : p.titulo,
                         precio: p.precio || 'Precio a consultar',
                         ubicacion: p.ubicacion,
                         categoria: p.categoria,
@@ -2290,6 +2291,19 @@
                 comunidad_cerrada: document.getElementById('f-comunidad-cerrada').checked,
                 propiedad_nueva: document.getElementById('f-nueva').checked,
             };
+            // Revisión antes de guardar (regla única en revisar-ficha.js): el
+            // título se guarda limpio y lo grave no se publica.
+            if (window.RevisarFicha) {
+                body.titulo = window.RevisarFicha.limpiarTitulo(body.titulo);
+                const avisos = window.RevisarFicha.revisarFicha(body)
+                    .filter(a => !(a.campo === 'titulo' && a.nivel === 'aviso' && a.mensaje.startsWith('El título se va a guardar así')));
+                const lista = avisos.map(a => (a.nivel === 'grave' ? '✖ ' : '• ') + a.mensaje).join('\n');
+                if (window.RevisarFicha.tieneGraves(avisos)) {
+                    alert('No se puede publicar así:\n\n' + lista);
+                    return;
+                }
+                if (avisos.length && !confirm('Revisá antes de guardar:\n\n' + lista + '\n\n¿Guardar igual?')) return;
+            }
             try {
                 const headers = await CostoSVAuth.authHeaders();
                 const res = await fetch(`${SUPA_URL}/rest/v1/propiedades`, {
