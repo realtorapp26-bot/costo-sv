@@ -313,7 +313,11 @@ document.querySelectorAll(".lot7").forEach(l=>{
     showProp(p.id);
     /* El ancho del plano cambia con una transición de 0.2 s: se vuelve a
        centrar en la casa cuando termina, si no queda fuera de vista. */
-    setTimeout(()=>scrollToPoint(p.xy),260);
+    setTimeout(()=>{
+      const pin=document.querySelector(`.pin[data-id="${p.id}"]`);
+      if(pin&&pin.scrollIntoView) pin.scrollIntoView({block:"center",inline:"center",behavior:"smooth"});
+      else scrollToPoint(p.xy);
+    },260);
   });
 })();
 
