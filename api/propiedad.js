@@ -648,7 +648,9 @@ function render(p) {
             .ficha-aside .ficha-contacto { margin-top: 0; padding-top: 0; border-top: 0; }
             .ficha-titulo { font-size: 1.55rem; }
             .ficha-precio-top .ficha-precio { font-size: 1.7rem; }
-            .ficha-precio-top .btn { flex: 1 1 100%; }
+            /* La barra fija de abajo ya es el botón de WhatsApp en celular:
+               otro botón igual arriba se veía repetido en la misma pantalla. */
+            .ficha-precio-top .btn { display: none; }
         }
         /* Barra fija de WhatsApp, SOLO en celular. En el teléfono el botón
            de consultar queda arriba y se pierde al bajar por las fotos y la
