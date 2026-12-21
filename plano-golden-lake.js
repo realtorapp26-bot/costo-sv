@@ -162,6 +162,12 @@ function setZoom(nz){
   requestAnimationFrame(()=>{sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2; sc.scrollTop=cy*sc.scrollHeight-sc.clientHeight/2;});
 }
 $("#gl-plano-zin").onclick=()=>setZoom(z+.5);
+/* Plano dibujado (por defecto) o el escaneo del plano oficial */
+$("#gl-plano-vista").onclick=e=>{
+  const on=map.classList.toggle("ver-oficial");
+  e.currentTarget.setAttribute("aria-pressed",on?"true":"false");
+  e.currentTarget.textContent=on?"Plano simple":"Plano oficial";
+};
 $("#gl-plano-zout").onclick=()=>setZoom(z-.5);
 function scrollToPoint([x,y]){
   if(z===1) return;

@@ -366,9 +366,27 @@
         .road-edge{fill:none;stroke:var(--road-edge);stroke-linecap:round;stroke-linejoin:round}
         .hwy{fill:none;stroke:var(--road-edge);stroke-linecap:butt}
         .site{fill:var(--bg);stroke:var(--muted);stroke-width:2;stroke-dasharray:10 6}
-        .block{fill:rgba(0,0,0,0);stroke:rgba(214,230,232,.14);stroke-width:2;cursor:pointer;transition:fill .15s,stroke .15s}
-        .block:hover,.block.sel{fill:rgba(224,178,74,.2)}
-        .block.sel{stroke:var(--gold);stroke-width:3}
+        /* Plano dibujado limpio. El escaneo oficial queda escondido hasta
+           que se toca "Plano oficial". */
+        .gl-tierra{fill:#0F1829}
+        .gl-verde{fill:#15322A}
+        .gl-calle-borde{fill:none;stroke:#0A1120;stroke-linecap:round;stroke-linejoin:round}
+        .gl-calle{fill:none;stroke:#2B3956;stroke-linecap:round;stroke-linejoin:round}
+        .gl-bloque{fill:#1A2641;stroke:rgba(255,255,255,.14);stroke-width:1.3}
+        .gl-lote{stroke:rgba(255,255,255,.14);stroke-width:1.3}
+        .gl-laguna{fill:#1D6F7C;stroke:#55B9C6;stroke-width:2}
+        .gl-lab-agua{font-family:var(--display);font-style:italic;font-size:16px;fill:#DDF3F6;text-anchor:middle;dominant-baseline:middle}
+        .gl-lab-pol{font-family:var(--display);font-weight:700;font-size:26px;fill:rgba(255,255,255,.82);text-anchor:middle;dominant-baseline:middle}
+        .gl-lab-calle{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;fill:rgba(255,255,255,.55);text-anchor:middle;dominant-baseline:middle}
+        .gl-lab-verde{font-family:var(--body);font-size:12px;fill:rgba(170,225,190,.7);text-anchor:middle}
+        .gl-oficial{display:none}
+        #gl-plano-map.ver-oficial .gl-oficial{display:inline}
+        #gl-plano-map.ver-oficial #gl-limpio,#gl-plano-map.ver-oficial #gl-limpio-textos{display:none}
+        .vista{border:1px solid var(--line);background:var(--bg);border-radius:8px;height:34px;padding:0 12px;font-size:13px}
+        .vista[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+        .block{fill:rgba(0,0,0,0);stroke:none;cursor:pointer;transition:fill .15s,stroke .15s}
+        .block:hover,.block.sel{fill:rgba(224,178,74,.14)}
+        .block.sel{stroke:var(--gold);stroke-width:2}
         .lotline{stroke:var(--muted);stroke-width:1.5;opacity:.55}
         .lot7{fill:var(--lot);stroke:var(--muted);stroke-width:1.5;cursor:pointer;transition:fill .15s}
         .lot7:hover{fill:var(--lot-hi)}
@@ -704,10 +722,13 @@
         <div class="legend">
           <span><i style="background:var(--gold)"></i>En venta</span>
           <span><i style="background:#c64a42"></i>Vendido</span>
-          <span><i style="background:#17707c"></i>Lagunas</span>
-          <span class="planonota">Plano aprobado · ARQYTOP · dic 2020</span>
+          <span><i style="background:#1D6F7C"></i>Lagunas</span>
+          <span><i style="background:#15322A;border:1px solid rgba(170,225,190,.4)"></i>Áreas verdes</span>
+          <span><b style="font-family:var(--display);color:var(--ink)">1–11</b> Polígonos</span>
+          <span class="planonota">Guía sobre el plano aprobado · ARQYTOP · dic 2020</span>
         </div>
         <div class="zoom">
+          <button id="gl-plano-vista" class="vista" type="button" aria-pressed="false">Plano oficial</button>
           <button id="gl-plano-zout" type="button" aria-label="Alejar">−</button>
           <button id="gl-plano-zin" type="button" aria-label="Acercar">+</button>
         </div>
@@ -730,35 +751,76 @@
             <pattern id="gl-plano-resv" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#1B2A28"/><line x1="0" y1="0" x2="0" y2="10" stroke="#3A4F4B" stroke-width="4"/></pattern>
             <radialGradient id="gl-plano-glow"><stop offset="0" stop-color="#D9AE55" stop-opacity=".35"/><stop offset="1" stop-color="#D9AE55" stop-opacity="0"/></radialGradient>
           </defs>
-          <!-- El mapa ES el plano aprobado (ARQYTOP, 16-dic-2020,
-               matricula 55038305), limpiado y pasado a los colores del
-               sitio. La forma es exacta porque no se redibujo nada. -->
-          <image href="golden-lake-plano.webp" x="0" y="0" width="996" height="842"
+          <!-- Plano dibujado limpio (dic 2026): calles, lagunas, áreas verdes y
+               polígonos trazados encima del plano aprobado (ARQYTOP,
+               16-dic-2020, matrícula 55038305), sin las cotas ni los
+               números de lote que hacían ilegible el escaneo. Es una
+               guía para ubicarse; la forma exacta está en el plano
+               oficial, que se ve con el botón "Plano oficial".
+               Lo genera un script a partir de coordenadas del escaneo:
+               si se retoca a mano, que siga calzando con él. -->
+          <g id="gl-limpio" pointer-events="none">
+            <rect class="gl-tierra" x="0" y="0" width="996" height="842"/>
+            <path class="gl-verde" d="M25.8 153.6L154.8 144.5L161.3 387.1C129 400 77.4 406.5 25.8 412.9Z"/>
+            <path class="gl-verde" d="M161.3 143.2L212.9 126.5C270.9 114.8 361.2 104.5 419.3 96.8C445.1 141.9 451.6 193.6 451.6 256.8L412.8 258.1L412.8 283.9C425.8 316.2 419.3 348.4 406.4 380.7C380.6 431 335.4 464.6 270.9 476.2L212.9 478.7Z"/>
+            <path class="gl-calle-borde" d="M-12.9 72.3C77.4 69.7 167.7 59.4 258 40C335.4 24.5 412.8 14.2 516.1 10.3L709.6 10.3C838.6 11.6 935.4 16.8 1012.8 20.6" stroke-width="23.2"/>
+            <path class="gl-calle-borde" d="M516.1 21.9C554.8 71 572.8 148.4 571.5 232.3C570.2 303.2 554.8 361.3 529 412.9C496.7 474.2 445.1 519.4 387 548.4C322.5 577.5 245.1 585.9 174.2 583.9C148.4 583.3 132.9 596.8 132.2 619.4" stroke-width="20.6"/>
+            <path class="gl-calle-borde" d="M430.9 536.8L535.4 707.2" stroke-width="19.4"/>
+            <path class="gl-calle-borde" d="M132.2 714.9L861.2 700.7" stroke-width="19.4"/>
+            <path class="gl-calle-borde" d="M556.1 369.1L851.5 361.3" stroke-width="18.1"/>
+            <path class="gl-calle-borde" d="M689.6 25.8L689.6 704.6" stroke-width="18.1"/>
+            <path class="gl-calle-borde" d="M847 38.7L847 851.7" stroke-width="18.1"/>
+            <path class="gl-calle-borde" d="M132.2 412.9L132.2 851.7" stroke-width="18.1"/>
+            <path class="gl-calle-borde" d="M420.6 267.1L562.5 271" stroke-width="15.5"/>
+            <path class="gl-calle-borde" d="M536.7 707.2L536.7 851.7" stroke-width="20.6"/>
+            <path class="gl-calle-borde" d="M132.2 833.6L847 833.6" stroke-width="15.5"/>
+            <path class="gl-calle" d="M-12.9 72.3C77.4 69.7 167.7 59.4 258 40C335.4 24.5 412.8 14.2 516.1 10.3L709.6 10.3C838.6 11.6 935.4 16.8 1012.8 20.6" stroke-width="19.4"/>
+            <path class="gl-calle" d="M516.1 21.9C554.8 71 572.8 148.4 571.5 232.3C570.2 303.2 554.8 361.3 529 412.9C496.7 474.2 445.1 519.4 387 548.4C322.5 577.5 245.1 585.9 174.2 583.9C148.4 583.3 132.9 596.8 132.2 619.4" stroke-width="16.8"/>
+            <path class="gl-calle" d="M430.9 536.8L535.4 707.2" stroke-width="15.5"/>
+            <path class="gl-calle" d="M132.2 714.9L861.2 700.7" stroke-width="15.5"/>
+            <path class="gl-calle" d="M556.1 369.1L851.5 361.3" stroke-width="14.2"/>
+            <path class="gl-calle" d="M689.6 25.8L689.6 704.6" stroke-width="14.2"/>
+            <path class="gl-calle" d="M847 38.7L847 851.7" stroke-width="14.2"/>
+            <path class="gl-calle" d="M132.2 412.9L132.2 851.7" stroke-width="14.2"/>
+            <path class="gl-calle" d="M420.6 267.1L562.5 271" stroke-width="11.6"/>
+            <path class="gl-calle" d="M536.7 707.2L536.7 851.7" stroke-width="16.8"/>
+            <path class="gl-calle" d="M132.2 833.6L847 833.6" stroke-width="11.6"/>
+            <path class="gl-bloque" d="M858 46.5L943.1 46.5L943.1 842L858 842Z"/>
+            <path class="gl-bloque" d="M700.6 47.7Q700.6 38.7 709.6 38.7L828.3 38.7Q837.3 38.7 837.3 47.7L837.3 345.8Q837.3 353.6 828.3 353.6L709.6 353.6Q700.6 353.6 700.6 345.8Z"/>
+            <path class="gl-bloque" d="M700.6 383.3Q700.6 374.2 709.6 374.2L828.3 372.9Q837.3 372.9 837.3 382L837.3 683.9Q837.3 693 828.3 693L709.6 694.2Q700.6 694.2 700.6 685.2Z"/>
+            <path class="gl-bloque" d="M567.7 47.7L670.9 38.7Q678.6 38.7 678.6 46.5L678.6 348.4Q678.6 356.2 670.9 356.2L574.1 358.7Q565.1 358.7 566.4 348.4C575.4 271 581.9 161.3 567.7 47.7Z"/>
+            <path class="gl-bloque" d="M559.9 382L670.9 378.1Q678.6 378.1 678.6 385.8L678.6 686.5Q678.6 694.2 670.9 694.2L549.6 696.8Q540.6 696.8 535.4 689.1L451.6 553.6Q447.7 545.8 454.1 540.7C496.7 503.3 535.4 451.6 559.9 382Z"/>
+            <path class="gl-bloque" d="M150.9 606.5Q150.9 597.5 161.3 596.8C245.1 598.8 322.5 588.4 399.9 561.3Q412.8 556.2 419.3 565.2L509.6 685.2Q514.8 695.5 503.2 696.8L161.3 704.6Q150.9 704.6 150.9 695.5Z"/>
+            <path class="gl-bloque" d="M145.8 734.2Q145.8 725.2 154.8 725.2L516.1 718.8Q525.1 718.8 525.1 727.8L525.1 815.5Q525.1 823.3 516.1 823.3L154.8 823.3Q145.8 823.3 145.8 815.5Z"/>
+            <path class="gl-bloque" d="M549.6 726.5Q549.6 717.5 558.6 717.5L828.3 712.3Q837.3 712.3 837.3 721.3L837.3 814.3Q837.3 823.3 828.3 823.3L558.6 823.3Q549.6 823.3 549.6 814.3Z"/>
+            <path class="gl-bloque" d="M25.8 420.7L120 420.7L120 842L25.8 842Z"/>
+            <path class="gl-bloque" d="M412.8 283.9L556.1 282.6C553.5 335.5 535.4 387.1 509.6 431C470.9 490.4 419.3 527.8 361.2 548.4C296.7 569.1 225.8 574.2 153.5 571.7L150.9 490.4Q150.9 480 161.3 480L270.9 476.2C335.4 464.6 380.6 431 406.4 380.7C419.3 348.4 425.8 316.2 412.8 283.9Z"/>
+            <path class="gl-bloque" d="M41.3 126.5C129 103.2 258 82.6 361.2 71C412.8 64.5 464.5 58.1 507 38.7C529 71 545.7 109.7 553.5 154.9C558.6 193.6 558.6 232.3 556.1 258.1L451.6 256.8C451.6 193.6 445.1 141.9 419.3 96.8C361.2 104.5 270.9 114.8 212.9 126.5L161.3 143.2L41.3 152.3Z"/>
+            <path class="gl-lote" d="M206.4 725.2L206.4 823.3"/>
+            <path class="gl-lote" d="M266.4 725.2L266.4 823.3"/>
+            <path class="gl-lote" d="M327.1 725.2L327.1 823.3"/>
+            <path class="gl-lote" d="M387 725.2L387 823.3"/>
+            <path class="gl-lote" d="M438.7 725.2L438.7 823.3"/>
+            <path class="gl-lote" d="M483.8 725.2L483.8 823.3"/>
+            <path class="gl-laguna" d="M38.7 164.5C77.4 149.7 122.6 167.8 138 212.9C153.5 264.5 152.2 322.6 135.5 361.3C120 387.1 77.4 380.7 58.1 361.3C64.5 335.5 77.4 316.2 69.7 296.8C61.9 283.9 42.6 283.9 36.1 258.1C29.7 225.8 25.8 180.7 38.7 164.5Z"/>
+            <path class="gl-laguna" d="M227.1 153.6C238.7 126.5 303.2 120 361.2 126.5C406.4 132.9 419.3 161.3 412.8 193.6C405.1 232.3 361.2 250.3 296.7 249.1C245.1 247.8 219.3 219.4 219.3 193.6C219.3 174.2 222.6 162.6 227.1 153.6Z"/>
+            <path class="gl-laguna" d="M265.8 278.7C283.8 255.5 335.4 251.6 374.1 260.7C407.7 269.7 412.8 303.2 402.5 335.5C390.9 365.2 354.8 376.8 317.4 374.2C277.4 371.6 258 342 260.6 316.2C261.9 300 260.6 290.3 265.8 278.7Z"/>
+          </g>
+          <image id="gl-plano-oficial" class="gl-oficial" href="golden-lake-plano.webp" x="0" y="0" width="996" height="842"
                  preserveAspectRatio="xMidYMid meet"/>
-          <!-- Color sobre el plano: agua y verde. El plano en papel es
-               blanco y negro; esto le devuelve la lectura rapida de donde
-               estan las lagunas y las areas verdes. -->
-          <g style="mix-blend-mode:screen" pointer-events="none">
-            <path fill="#10402f" opacity=".6" style="filter:blur(16px)" d="M168 158 C170 122 240 108 318 116 C412 126 496 158 514 220 C530 282 500 372 440 414 C376 458 254 468 196 426 C150 392 150 296 160 240 Z"/>
-          </g>
-          <g style="mix-blend-mode:screen" pointer-events="none">
-            <ellipse cx="92" cy="262" rx="62" ry="100" transform="rotate(-4 92 262)" fill="#17707c" opacity=".78" style="filter:blur(9px)"/>
-            <ellipse cx="314" cy="191" rx="88" ry="58" transform="rotate(-4 314 191)" fill="#17707c" opacity=".78" style="filter:blur(9px)"/>
-            <ellipse cx="336" cy="307" rx="66" ry="48" transform="rotate(-4 336 307)" fill="#17707c" opacity=".78" style="filter:blur(9px)"/>
-          </g>
-          <!-- Zonas para tocar cada poligono -->
+          <!-- Zonas para tocar cada polígono: misma forma que el dibujo -->
           <g id="gl-plano-blocks">
-            <path class="block" data-p="1" d="M878 50 L962 50 L962 828 L878 828 Z"/>
-            <path class="block" data-p="2" d="M538 720 L722 720 L722 824 L538 824 Z"/>
-            <path class="block" data-p="3" d="M708 370 L862 370 L862 694 L708 694 Z"/>
-            <path class="block" data-p="4" d="M708 50 L862 50 L862 344 L708 344 Z"/>
-            <path class="block" data-p="5" d="M518 140 L692 140 L692 314 L518 314 Z"/>
-            <path class="block" data-p="6" d="M528 370 L692 370 L692 574 L528 574 Z"/>
-            <path class="block" data-p="7" d="M158 724 L402 724 L402 814 L158 814 Z"/>
-            <path class="block" data-p="8" d="M152 574 L402 574 L402 694 L152 694 Z"/>
-            <path class="block" data-p="9" d="M18 492 L100 492 L100 822 L18 822 Z"/>
-            <path class="block" data-p="10" d="M158 370 L432 370 L432 574 L158 574 Z"/>
-            <path class="block" data-p="11" d="M148 20 L432 20 L432 104 L148 104 Z"/>
+            <path class="block" data-p="1" d="M858 46.5L943.1 46.5L943.1 842L858 842Z"/>
+            <path class="block" data-p="2" d="M549.6 726.5Q549.6 717.5 558.6 717.5L828.3 712.3Q837.3 712.3 837.3 721.3L837.3 814.3Q837.3 823.3 828.3 823.3L558.6 823.3Q549.6 823.3 549.6 814.3Z"/>
+            <path class="block" data-p="3" d="M700.6 383.3Q700.6 374.2 709.6 374.2L828.3 372.9Q837.3 372.9 837.3 382L837.3 683.9Q837.3 693 828.3 693L709.6 694.2Q700.6 694.2 700.6 685.2Z"/>
+            <path class="block" data-p="4" d="M700.6 47.7Q700.6 38.7 709.6 38.7L828.3 38.7Q837.3 38.7 837.3 47.7L837.3 345.8Q837.3 353.6 828.3 353.6L709.6 353.6Q700.6 353.6 700.6 345.8Z"/>
+            <path class="block" data-p="5" d="M567.7 47.7L670.9 38.7Q678.6 38.7 678.6 46.5L678.6 348.4Q678.6 356.2 670.9 356.2L574.1 358.7Q565.1 358.7 566.4 348.4C575.4 271 581.9 161.3 567.7 47.7Z"/>
+            <path class="block" data-p="6" d="M559.9 382L670.9 378.1Q678.6 378.1 678.6 385.8L678.6 686.5Q678.6 694.2 670.9 694.2L549.6 696.8Q540.6 696.8 535.4 689.1L451.6 553.6Q447.7 545.8 454.1 540.7C496.7 503.3 535.4 451.6 559.9 382Z"/>
+            <path class="block" data-p="7" d="M145.8 734.2Q145.8 725.2 154.8 725.2L516.1 718.8Q525.1 718.8 525.1 727.8L525.1 815.5Q525.1 823.3 516.1 823.3L154.8 823.3Q145.8 823.3 145.8 815.5Z"/>
+            <path class="block" data-p="8" d="M150.9 606.5Q150.9 597.5 161.3 596.8C245.1 598.8 322.5 588.4 399.9 561.3Q412.8 556.2 419.3 565.2L509.6 685.2Q514.8 695.5 503.2 696.8L161.3 704.6Q150.9 704.6 150.9 695.5Z"/>
+            <path class="block" data-p="9" d="M25.8 420.7L120 420.7L120 842L25.8 842Z"/>
+            <path class="block" data-p="10" d="M412.8 283.9L556.1 282.6C553.5 335.5 535.4 387.1 509.6 431C470.9 490.4 419.3 527.8 361.2 548.4C296.7 569.1 225.8 574.2 153.5 571.7L150.9 490.4Q150.9 480 161.3 480L270.9 476.2C335.4 464.6 380.6 431 406.4 380.7C419.3 348.4 425.8 316.2 412.8 283.9Z"/>
+            <path class="block" data-p="11" d="M41.3 126.5C129 103.2 258 82.6 361.2 71C412.8 64.5 464.5 58.1 507 38.7C529 71 545.7 109.7 553.5 154.9C558.6 193.6 558.6 232.3 556.1 258.1L451.6 256.8C451.6 193.6 445.1 141.9 419.3 96.8C361.2 104.5 270.9 114.8 212.9 126.5L161.3 143.2L41.3 152.3Z"/>
           </g>
           <g id="gl-plano-hatch"></g>
           <g id="gl-plano-cells"></g>
@@ -768,6 +830,32 @@
           <g id="gl-plano-ripples"></g>
           <g id="gl-plano-trees"></g>
           <g id="gl-plano-plabels"></g>
+          <g id="gl-limpio-textos" pointer-events="none">
+            <text class="gl-lab-agua" x="90" y="271">Laguna 1</text>
+            <text class="gl-lab-agua" x="317" y="188">Laguna 2</text>
+            <text class="gl-lab-agua" x="334" y="316">Laguna 3</text>
+            <text class="gl-lab-pol" x="901" y="452">1</text>
+            <text class="gl-lab-pol" x="693" y="772">2</text>
+            <text class="gl-lab-pol" x="769" y="536">3</text>
+            <text class="gl-lab-pol" x="769" y="200">4</text>
+            <text class="gl-lab-pol" x="623" y="194">5</text>
+            <text class="gl-lab-pol" x="613" y="536">6</text>
+            <text class="gl-lab-pol" x="194" y="774">7</text>
+            <text class="gl-lab-pol" x="271" y="652">8</text>
+            <text class="gl-lab-pol" x="73" y="632">9</text>
+            <text class="gl-lab-pol" x="452" y="452">10</text>
+            <text class="gl-lab-pol" x="497" y="161">11</text>
+            <text class="gl-lab-calle" x="361" y="710" transform="rotate(-1.1 361 710)">Calle Barcelona</text>
+            <text class="gl-lab-calle" x="626" y="367" transform="rotate(-1.5 626 367)">Calle Granada</text>
+            <text class="gl-lab-calle" x="690" y="529" transform="rotate(90 690 529)">Calle Valencia</text>
+            <text class="gl-lab-calle" x="847" y="258" transform="rotate(90 847 258)">Calle Málaga</text>
+            <text class="gl-lab-calle" x="132" y="516" transform="rotate(90 132 516)">Calle Cádiz</text>
+            <text class="gl-lab-calle" x="479" y="612" transform="rotate(58.5 479 612)">Calle Andalucía</text>
+            <text class="gl-lab-calle" x="645" y="11" transform="rotate(0 645 11)">Calzada Jaltepeque</text>
+            <text class="gl-lab-calle" x="537" y="800" transform="rotate(90 537 800)">Entrada</text>
+            <text class="gl-lab-verde" x="97" y="395">Área ecológica</text>
+            <text class="gl-lab-verde" x="303" y="431">Área verde</text>
+          </g>
           <g id="gl-plano-p7">
             <!-- Lote 5: vendido en noviembre de 2026, las dos porciones -->
             <path class="lotevendido" data-lot="5" data-por="1" d="M268 736 L297 736 L297 817 L268 817 Z"/>
@@ -1358,6 +1446,6 @@
         })();
     </script>
     <script src="dossier-golden-lake.js?v=3"></script>
-    <script src="plano-golden-lake.js?v=4"></script>
+    <script src="plano-golden-lake.js?v=5"></script>
 </body>
 </html>
