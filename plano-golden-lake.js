@@ -28,7 +28,7 @@ const PROPS = [
     id:"casa4", n:1, name:"Casa en preventa", sub:"Por construir · entrega diciembre 2027",
     ubicacion:"Se confirma al reservar",
     price:"$350,000", priceRegular:"$400,000", tag:"$350,000 · Preventa", priceNote:"Precio de preventa hasta el 31 de diciembre de 2026, reservando con el 30 %. Terminada cuesta $400,000.", poly:7, lote:"4", xy:[342,776],
-    kv:[["Estado","Por construir"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Diciembre de 2027"]]
+    kv:[["Estado","Por construir"],["Construcción","350 m² en 2 niveles"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Diciembre de 2027"]]
   },
   {
     id:"clovis", n:2, xy:[297,776], name:"Casa nueva en Golden Lake", sub:"Polígono 7 · Lote 5 · vendida",
