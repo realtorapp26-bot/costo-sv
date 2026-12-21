@@ -357,7 +357,10 @@
         .gl-plano button{font:inherit;color:inherit;cursor:pointer}
         .zoom button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:18px;line-height:1}
         .zoom button:focus-visible,.prop:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-        .mapscroll{overflow:auto;max-height:78vh;touch-action:pan-x pan-y}
+        .mapscroll{overflow:auto;touch-action:pan-x pan-y}
+        /* Con el plano entero a la vista se ve completo (la casa está abajo,
+           en el Polígono 7); al acercar, se recorre dentro de un marco. */
+        .mapscroll.zoomed{max-height:78vh}
         #gl-plano-map{display:block;width:100%;height:auto;transition:width .2s}
         @media (prefers-reduced-motion:reduce){#gl-plano-map{transition:none}}
         
@@ -1452,6 +1455,6 @@
         })();
     </script>
     <script src="dossier-golden-lake.js?v=3"></script>
-    <script src="plano-golden-lake.js?v=6"></script>
+    <script src="plano-golden-lake.js?v=7"></script>
 </body>
 </html>

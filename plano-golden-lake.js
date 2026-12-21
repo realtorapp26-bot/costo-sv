@@ -158,7 +158,7 @@ let z=1;
 const map=$("#gl-plano-map"), sc=$("#gl-plano-mapscroll");
 function setZoom(nz){
   const cx=(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth, cy=(sc.scrollTop+sc.clientHeight/2)/sc.scrollHeight;
-  z=Math.min(3,Math.max(1,nz)); map.style.width=(z*100)+"%";
+  z=Math.min(3,Math.max(1,nz)); map.style.width=(z*100)+"%"; sc.classList.toggle("zoomed",z>1);
   requestAnimationFrame(()=>{sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2; sc.scrollTop=cy*sc.scrollHeight-sc.clientHeight/2;});
 }
 $("#gl-plano-zin").onclick=()=>setZoom(z+.5);
@@ -311,6 +311,9 @@ document.querySelectorAll(".lot7").forEach(l=>{
     const p=PROPS.find(x=>x.xy&&!x.sinPin); if(!p) return;
     if(z<2.1) setZoom(2.1);
     showProp(p.id);
+    /* El ancho del plano cambia con una transición de 0.2 s: se vuelve a
+       centrar en la casa cuando termina, si no queda fuera de vista. */
+    setTimeout(()=>scrollToPoint(p.xy),260);
   });
 })();
 
