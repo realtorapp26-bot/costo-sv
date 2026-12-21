@@ -313,18 +313,19 @@
         /* Plano de la lotificacion (seccion gl-plano) -- paleta y tipografias ya adaptadas a la identidad del sitio (navy/dorado, Playfair Display/Outfit) a partir de un prototipo armado con Walter. */
         /* Layout: plan-first. Map leads (left/top), property panel beside it (right/below). Cadastral vernacular: polígonos, lotes, m². */
         .gl-plano{
-          /* Plano nocturno: tierra verde-noche, agua turquesa, oro Golden Lake */
-          --bg:#0A0F1C; --surface:#131A2C; --surface-2:#1C2438; --ink:#FFFFFF; --muted:rgba(255,255,255,.62); --line:rgba(255,255,255,.12);
+          /* Sección clara, del mismo fondo que el resto de la página (dic 2026:
+             Walter pidió quitar el salto de blanco a negro). */
+          --bg:#F8FAFC; --surface:#FFFFFF; --surface-2:#F1F0EB; --ink:#1E2530; --muted:#6B6A64; --line:#E2DED3;
           --lot:#16203A; --lot-hi:#202C4A; --road:#3C4A66; --road-edge:#0A0F1C; --stripe:rgba(212,175,55,.5);
           --water:#1F6B78; --water-deep:#3FA7B8; --green:#16301F; --tree:#2B5A35; --tree-hi:#3C7645;
-          --gold:#D4AF37; --gold-soft:rgba(212,175,55,.15); --pin-ink:#0A0F1C; --ok:#22C55E; --warn:#EAB676;
+          --gold:#9C7A2E; --gold-soft:rgba(156,122,46,.12); --pin-ink:#FFFFFF; --ok:#22C55E; --warn:#EAB676;
           --display:"Playfair Display", Georgia, serif;
           --body:"Outfit", system-ui, sans-serif;
           --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
-          color-scheme:dark;
+          color-scheme:light;
         }
         .gl-plano *{box-sizing:border-box}
-        .gl-plano{background:var(--bg) radial-gradient(1200px 500px at 15% -10%, #1C3A2F 0%, transparent 60%);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+        .gl-plano{background:var(--bg);color:var(--ink);border-top:1px solid var(--line);font-family:var(--body);font-size:15px;line-height:1.5}
         .wrap{max-width:1240px;margin:0 auto;padding-inline:20px;padding-block:28px 40px;display:flex;flex-direction:column;gap:22px}
         .gl-plano header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
         .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -406,7 +407,7 @@
         #gl-plano-map .block:hover{fill:rgba(30,37,48,.05)}
         #gl-plano-map .block.sel{fill:rgba(30,37,48,.06);stroke:#1E2530;stroke-width:1.2}
         /* La tarjeta del plano va clara, como un plano impreso. */
-        .gl-plano .mapcard{background:#FBFAF7;border-color:#D6D2C6;color:#1E2530;box-shadow:0 20px 50px -30px rgba(0,0,0,.6)}
+        .gl-plano .mapcard{background:#FBFAF7;border-color:#D6D2C6;color:#1E2530;box-shadow:0 12px 30px -20px rgba(30,37,48,.35)}
         .gl-plano .maptools,.gl-plano .finder{border-bottom:1px solid #E4E0D6;color:#5C5A54}
         .gl-plano .legend{color:#5C5A54}
         .gl-plano .planonota{color:#8E8B82;border-left-color:#E4E0D6;opacity:1}
@@ -520,7 +521,7 @@
         .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
         .brand::before{content:"";width:28px;height:1px;background:var(--gold)}
         .gl-plano .gl-plano-titulo{font-size:clamp(40px,7vw,76px)!important;letter-spacing:-.02em}
-        .mapcard{box-shadow:0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(217,174,85,.08)}
+        .mapcard{box-shadow:0 12px 30px -20px rgba(30,37,48,.35)}
         .mapscroll{background:radial-gradient(900px 500px at 50% 40%, #12302A 0%, var(--surface) 70%)}
         .lothatch{display:none}
         .centerline{fill:none;stroke:var(--stripe);stroke-width:2;stroke-dasharray:18 16;opacity:.45}
@@ -531,7 +532,7 @@
         .tag rect{fill:var(--surface);stroke:var(--gold);stroke-width:2}
         .tag text{font-family:var(--display);font-weight:700;font-size:18px;fill:var(--ink)}
         .ripple{fill:none;stroke:var(--water-deep);stroke-width:1.5;opacity:.5}
-        .tip{position:fixed;z-index:9;pointer-events:none;background:var(--surface-2);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap}
+        .tip{position:fixed;z-index:9;pointer-events:none;background:var(--surface-2);color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 8px 24px rgba(30,37,48,.18);white-space:nowrap}
         .tip b{color:var(--gold);font-family:var(--display)}
         @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
         @media (prefers-reduced-motion:no-preference){
