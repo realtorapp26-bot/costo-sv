@@ -69,12 +69,12 @@ function renderPins(){
     const tag=p.tag===null?"":(p.tag||p.price);
     let globo="";
     if(tag){
-      const w=tag.length*11+22;
+      const w=Math.round(tag.length*7.6+22);
       // El globo va a la izquierda cuando a la derecha hay etiquetas del plano.
-      const tx=p.tagLeft?-24-w:24;
-      globo=`<g class="tag" transform="translate(${tx} -46)"><rect width="${w}" height="32" rx="16"/><text x="${w/2}" y="22" text-anchor="middle">${tag}</text></g>`;
+      const tx=p.tagLeft?-16-w:16;
+      globo=`<g class="tag" transform="translate(${tx} -38)"><rect width="${w}" height="24" rx="3"/><text x="${w/2}" y="16.5" text-anchor="middle">${tag}</text></g>`;
     }
-    pin.innerHTML=`<circle class="halo" r="15"/>${globo}<circle class="dot" r="9.5"/><text y="4">${p.n}</text>`;
+    pin.innerHTML=`<circle class="halo" r="15"/>${globo}<circle class="dot" r="7"/><text y="3">${p.n}</text>`;
     pin.addEventListener("click",e=>{e.stopPropagation();showProp(p.id)});
     pin.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showProp(p.id)}});
     g.appendChild(pin);
