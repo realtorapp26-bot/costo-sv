@@ -15,7 +15,7 @@
   var D = window.GL_DOSSIER_DATA;
   if (!D) return;
 
-  var PDF_URL = '/assets/golden-lake/dossier-golden-lake.pdf';
+  var PDF_URL = '/assets/golden-lake/dossier-golden-lake.pdf?v=400k';
   var NAVY = '#0a0f1c';
   var GOLD = '#d4af37';
 
