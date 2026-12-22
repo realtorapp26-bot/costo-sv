@@ -42,7 +42,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://guerrero-properties.com/#website","url":"https://guerrero-properties.com/","name":"Walter Guerrero · RE/MAX Elite","inLanguage":"es","publisher":{"@id":"https://guerrero-properties.com/#agent"}},{"@type":"RealEstateAgent","@id":"https://guerrero-properties.com/#agent","name":"Walter Guerrero — RE/MAX Elite","url":"https://guerrero-properties.com/","image":"https://guerrero-properties.com/assets/walter-guerrero-retocada.png","telephone":"+503 7038-1376","email":"walter.guerrero@remax.com.sv","parentOrganization":{"@type":"RealEstateAgent","name":"RE/MAX Elite"},"memberOf":{"@type":"RealEstateAgent","name":"RE/MAX Elite"},"areaServed":[{"@type":"Place","name":"El Salvador"},{"@type":"Place","name":"San Salvador"},{"@type":"Place","name":"La Libertad"},{"@type":"Place","name":"Sonsonate"},{"@type":"Place","name":"La Paz"},{"@type":"Place","name":"Costa del Sol"},{"@type":"Place","name":"Golden Lake"},{"@type":"Place","name":"Ruta de las Flores"},{"@type":"Place","name":"Chalatenango"},{"@type":"Place","name":"Ahuachapán"},{"@type":"Place","name":"Santa Ana"}],"openingHours":["Mo-Fr 08:00-17:00","Sa 08:00-12:00"],"sameAs":["https://www.youtube.com/@WalterGuerreroSV","https://www.instagram.com/walter.guerrero_remax/","https://www.facebook.com/profile.php?id=61556364535348","https://www.tiktok.com/@walter.realtor2"],"employee":{"@type":"Person","name":"Walter Guerrero","jobTitle":"Agente Inmobiliario","worksFor":"RE/MAX Elite"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://guerrero-properties.com/"},{"@type":"ListItem","position":2,"name":"Golden Lake","item":"https://guerrero-properties.com/golden-lake.html"}]}]}</script>
     <!-- SEO-META:END -->
     <!-- FAQPage: mano, no tocar con build-seo.mjs -- refleja exactamente las preguntas visibles en la sección FAQ de esta página. -->
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿La casa ya está construida?","acceptedAnswer":{"@type":"Answer","text":"Todavía no. La casa que ves en el video es la casa modelo y ya está vendida. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada)."}},{"@type":"Question","name":"¿Golden Lake está frente al mar?","acceptedAnswer":{"@type":"Answer","text":"No. Golden Lake está tierra adentro, junto al estero de Jaltepeque en Costa del Sol, sobre el Bulevar Costa del Sol en el tramo hacia el Hotel Tesoro Beach."}},{"@type":"Question","name":"¿Hay financiamiento?","acceptedAnswer":{"@type":"Answer","text":"Podés aplicar a un préstamo bancario si sos sujeto de crédito, igual que en cualquier otra compra de bienes raíces en El Salvador — el financiamiento se gestiona directamente con el banco de tu preferencia."}},{"@type":"Question","name":"¿Cuánto es el mantenimiento mensual de la comunidad?","acceptedAnswer":{"@type":"Answer","text":"La cuota de mantenimiento de la comunidad cerrada es de $60 al mes."}},{"@type":"Question","name":"¿Quién construye Golden Lake?","acceptedAnswer":{"@type":"Answer","text":"Golden Lake es desarrollado por Multiinversiones Intersol, S.A. de C.V."}},{"@type":"Question","name":"¿Cómo es el proceso de compra?","acceptedAnswer":{"@type":"Answer","text":"Cada compra se atiende de forma personal. En una asesoría privada, Walter te explica cada etapa y responde tus consultas."}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿La casa ya está construida?","acceptedAnswer":{"@type":"Answer","text":"Todavía no. La casa que ves en los videos del proyecto es la casa modelo y ya está vendida. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada)."}},{"@type":"Question","name":"¿Golden Lake está frente al mar?","acceptedAnswer":{"@type":"Answer","text":"No. Golden Lake está tierra adentro, junto al estero de Jaltepeque en Costa del Sol, sobre el Bulevar Costa del Sol en el tramo hacia el Hotel Tesoro Beach."}},{"@type":"Question","name":"¿Hay financiamiento?","acceptedAnswer":{"@type":"Answer","text":"Podés aplicar a un préstamo bancario si sos sujeto de crédito, igual que en cualquier otra compra de bienes raíces en El Salvador — el financiamiento se gestiona directamente con el banco de tu preferencia."}},{"@type":"Question","name":"¿Cuánto es el mantenimiento mensual de la comunidad?","acceptedAnswer":{"@type":"Answer","text":"La cuota de mantenimiento de la comunidad cerrada es de $60 al mes."}},{"@type":"Question","name":"¿Quién construye Golden Lake?","acceptedAnswer":{"@type":"Answer","text":"Golden Lake es desarrollado por Multiinversiones Intersol, S.A. de C.V."}},{"@type":"Question","name":"¿Cómo es el proceso de compra?","acceptedAnswer":{"@type":"Answer","text":"Cada compra se atiende de forma personal. En una asesoría privada, Walter te explica cada etapa y responde tus consultas."}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -114,6 +114,7 @@
         .gl-btn-linea { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-top: 22px; }
         .gl-btn-linea:hover { background: var(--primary); color: #fff; }
         .gl-corto { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 72px; align-items: center; max-width: 1080px; }
+        .gl-corto-solo { grid-template-columns: 1fr; max-width: 760px; }
         .gl-corto-video { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius-lg); overflow: hidden; background: var(--primary); box-shadow: var(--shadow-lg); }
         .gl-corto-video iframe, .gl-corto-video .yt-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .gl-lista { display: grid; gap: 16px; margin-bottom: 30px; }
@@ -727,26 +728,21 @@
                 </div>
                 <div class="hero-buttons gl-hero-cta">
                     <a data-whatsapp data-wa="Hola Walter, vi la casa nueva de Golden Lake a $400,000 y quiero más información." href="#" class="btn btn-gold"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
-                    <a href="#gl-video-nuevo" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.55);">Ver el video</a>
+                    <a href="#gl-modelo-seccion" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.55);">Ver la casa</a>
                 </div>
                 <p class="gl-hero-nota">Imagen ilustrativa (render)</p>
             </div>
         </div>
     </section>
 
-    <!-- Video nuevo (vertical, dic 2026) -->
+    <!-- Intro. El video vertical (dic 2026) se quitó el 22 dic 2026: hablaba de
+         la preventa (amueblada, Tesoro Beach, 300 m²). Volver a ponerlo cuando
+         esté reeditado; el reproductor sigue en cargarYtGL. -->
     <section class="section" id="gl-video-nuevo">
-        <div class="container gl-corto">
-            <div class="gl-corto-video">
-                <button type="button" class="yt-facade" data-yt="78iZYk01ck4" onclick="cargarYtGL(this)"
-                        style="background-image:url('assets/golden-lake/video-portada.webp')"
-                        aria-label="Reproducir el video de Golden Lake">
-                    <span class="yt-play"><i class="fas fa-play"></i></span>
-                </button>
-            </div>
+        <div class="container gl-corto gl-corto-solo">
             <div class="gl-corto-texto">
-                <h2 class="section-title gl-izq">Conocé Golden Lake en video</h2>
-                <p class="gl-parrafo">Una casa de descanso para tu familia, dentro de una comunidad privada entre el estero de Jaltepeque y la playa de Costa del Sol. La casa del video es la modelo, ya vendida; la tuya se construye después de reservar.</p>
+                <h2 class="section-title gl-izq">Conocé Golden Lake</h2>
+                <p class="gl-parrafo">Una casa de descanso para tu familia, dentro de una comunidad privada entre el estero de Jaltepeque y la playa de Costa del Sol. Tu casa se construye después de reservar.</p>
                 <ul class="gl-lista">
                     <li><i class="fas fa-house"></i><span><b>Casa nueva de 350 m².</b> Cinco habitaciones, piscina privada y cuatro terrazas, en dos niveles.</span></li>
                     <li><i class="fas fa-lock"></i><span><b>Comunidad cerrada.</b> Acceso controlado y seguridad las 24 horas.</span></li>
@@ -1044,7 +1040,7 @@
                         <span>¿La casa ya está construida?</span>
                         <i class="fas fa-chevron-down"></i>
                     </button>
-                    <div class="gl-faq-respuesta"><div>Todavía no. La casa que ves en el video es la casa modelo y ya está vendida. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada).</div></div>
+                    <div class="gl-faq-respuesta"><div>Todavía no. La casa que ves en los videos del proyecto es la casa modelo y ya está vendida. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada).</div></div>
                 </div>
                 <div class="gl-faq-item">
                     <button type="button" class="gl-faq-pregunta" onclick="this.closest('.gl-faq-item').classList.toggle('abierto')">
