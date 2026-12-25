@@ -103,3 +103,11 @@ section[id] { scroll-margin-top: 90px; }
 .no-i { border-top: 1px solid var(--border); padding: 24px 0; display: grid; grid-template-columns: 190px 1fr; column-gap: 28px; } .no-i > * { grid-column: 2; max-width: 68ch; } .no-i time { grid-column: 1; grid-row: 1; color: #475569; } .no-i h3 { font: 600 1.2rem/1.3 'Outfit', sans-serif; color: var(--primary); margin: 0 0 8px; } .no-i p { color: #334155; margin: 0 0 8px; } .no-l { margin-top: 18px; }
 @media (max-width: 760px) { .gu-cab { padding-top: 34px; } .no-g, .no-i { grid-template-columns: 1fr; } .no-i > * , .no-i time { grid-column: 1; grid-row: auto; } .no-i time { margin-bottom: 6px; } .no-g img { max-height: 220px; } }
 .no-en { padding: 0; margin: 12px 0 0; list-style: none; } .no-en a { display: inline-block; padding: 8px 0; color: #b91c1c; text-decoration: underline; }
+
+/* Saludo de Navidad de la portada (se oculta solo el 1 de enero de 2027) */
+.navidad { background: #0d2145; color: #f5efe0; border-bottom: 1px solid rgba(246,217,139,.35); }
+.navidad[hidden] { display: none; }
+.navidad .container { display: flex; align-items: center; justify-content: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+.navidad svg { width: 38px; height: 38px; flex: none; fill: #f6d98b; }
+.navidad p { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; font-size: 1rem; line-height: 1.45; }
+.navidad strong { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; font-size: 1.6rem; line-height: 1.2; color: #f6d98b; }

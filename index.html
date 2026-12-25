@@ -46,7 +46,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="buscador.css?v=3">
+    <link rel="stylesheet" href="buscador.css?v=5">
 </head>
 <body class="pg-inicio">
     <!-- Navbar -->
@@ -72,6 +72,14 @@
     </header>
 
     <main>
+    <!-- Saludo de Navidad: solo aparece hasta el 31 de diciembre de 2026 (hora de El Salvador). -->
+    <aside class="navidad" id="navidad" aria-label="Saludo de Navidad" hidden>
+        <div class="container">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l1.5 3.2 3.5.4-2.6 2.4.7 3.4L12 8.700l-3.100 1.700.7-3.400L7 4.600l3.500-.4z"/><path d="M12 10l5.500 6h-2.300l3.300 4.500h-13L8.800 16H6.500z"/><path d="M11 20.500h2V23h-2z"/></svg>
+            <p><strong>Feliz Navidad</strong> <span>Que en su mesa no falten la salud, la paz y la buena compañía. Un abrazo, Walter Guerrero.</span></p>
+        </div>
+    </aside>
+    <script>if (Date.now() < Date.parse('2027-01-01T00:00:00-06:00')) document.getElementById('navidad').hidden = false;</script>
     <section class="ph">
         <img class="ph-foto" src="assets/golden-lake/tesoro-beach.webp" srcset="assets/golden-lake/tesoro-beach-800.webp 800w, assets/golden-lake/tesoro-beach.webp 1600w" sizes="100vw" alt="" fetchpriority="high" decoding="async">
         <div class="container ph-caja">
