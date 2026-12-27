@@ -42,7 +42,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://guerrero-properties.com/#website","url":"https://guerrero-properties.com/","name":"Walter Guerrero · RE/MAX Elite","inLanguage":"es","publisher":{"@id":"https://guerrero-properties.com/#agent"}},{"@type":"RealEstateAgent","@id":"https://guerrero-properties.com/#agent","name":"Walter Guerrero — RE/MAX Elite","url":"https://guerrero-properties.com/","image":"https://guerrero-properties.com/assets/walter-guerrero-retocada.png","telephone":"+503 7038-1376","email":"walter.guerrero@remax.com.sv","parentOrganization":{"@type":"RealEstateAgent","name":"RE/MAX Elite"},"memberOf":{"@type":"RealEstateAgent","name":"RE/MAX Elite"},"areaServed":[{"@type":"Place","name":"El Salvador"},{"@type":"Place","name":"San Salvador"},{"@type":"Place","name":"La Libertad"},{"@type":"Place","name":"Sonsonate"},{"@type":"Place","name":"La Paz"},{"@type":"Place","name":"Costa del Sol"},{"@type":"Place","name":"Golden Lake"},{"@type":"Place","name":"Ruta de las Flores"},{"@type":"Place","name":"Chalatenango"},{"@type":"Place","name":"Ahuachapán"},{"@type":"Place","name":"Santa Ana"}],"openingHours":["Mo-Fr 08:00-17:00","Sa 08:00-12:00"],"sameAs":["https://www.youtube.com/@WalterGuerreroSV","https://www.instagram.com/walter.guerrero_remax/","https://www.facebook.com/profile.php?id=61556364535348","https://www.tiktok.com/@walter.realtor2"],"employee":{"@type":"Person","name":"Walter Guerrero","jobTitle":"Agente Inmobiliario","worksFor":"RE/MAX Elite"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://guerrero-properties.com/"},{"@type":"ListItem","position":2,"name":"Golden Lake","item":"https://guerrero-properties.com/golden-lake.html"}]}]}</script>
     <!-- SEO-META:END -->
     <!-- FAQPage: mano, no tocar con build-seo.mjs -- refleja exactamente las preguntas visibles en la sección FAQ de esta página. -->
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿La casa ya está construida?","acceptedAnswer":{"@type":"Answer","text":"Todavía no. La casa que ves en los videos del proyecto es la casa modelo y ya está vendida. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada)."}},{"@type":"Question","name":"¿Golden Lake está frente al mar?","acceptedAnswer":{"@type":"Answer","text":"No. Golden Lake está tierra adentro, junto al estero de Jaltepeque en Costa del Sol, sobre el Bulevar Costa del Sol en el tramo hacia el Hotel Tesoro Beach."}},{"@type":"Question","name":"¿Hay financiamiento?","acceptedAnswer":{"@type":"Answer","text":"Podés aplicar a un préstamo bancario si sos sujeto de crédito, igual que en cualquier otra compra de bienes raíces en El Salvador — el financiamiento se gestiona directamente con el banco de tu preferencia."}},{"@type":"Question","name":"¿Cuánto es el mantenimiento mensual de la comunidad?","acceptedAnswer":{"@type":"Answer","text":"La cuota de mantenimiento de la comunidad cerrada es de $60 al mes."}},{"@type":"Question","name":"¿Quién construye Golden Lake?","acceptedAnswer":{"@type":"Answer","text":"Golden Lake es desarrollado por Multiinversiones Intersol, S.A. de C.V."}},{"@type":"Question","name":"¿Cómo es el proceso de compra?","acceptedAnswer":{"@type":"Answer","text":"Cada compra se atiende de forma personal. En una asesoría privada, Walter te explica cada etapa y responde tus consultas."}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿La casa ya está construida?","acceptedAnswer":{"@type":"Answer","text":"Todavía no. La casa que ves en los videos del proyecto es la casa modelo y ya está vendida y entregada. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada)."}},{"@type":"Question","name":"¿Golden Lake está frente al mar?","acceptedAnswer":{"@type":"Answer","text":"No. Golden Lake está tierra adentro, junto al estero de Jaltepeque en Costa del Sol, sobre el Bulevar Costa del Sol en el tramo hacia el Hotel Tesoro Beach."}},{"@type":"Question","name":"¿Hay financiamiento?","acceptedAnswer":{"@type":"Answer","text":"Podés aplicar a un préstamo bancario si sos sujeto de crédito, igual que en cualquier otra compra de bienes raíces en El Salvador — el financiamiento se gestiona directamente con el banco de tu preferencia."}},{"@type":"Question","name":"¿Cuánto es el mantenimiento mensual de la comunidad?","acceptedAnswer":{"@type":"Answer","text":"La cuota de mantenimiento de la comunidad cerrada es de $60 al mes."}},{"@type":"Question","name":"¿Quién construye Golden Lake?","acceptedAnswer":{"@type":"Answer","text":"Golden Lake es desarrollado por Multiinversiones Intersol, S.A. de C.V."}},{"@type":"Question","name":"¿Cómo es el proceso de compra?","acceptedAnswer":{"@type":"Answer","text":"Cada compra se atiende de forma personal. En una asesoría privada, Walter te explica cada etapa y responde tus consultas."}}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -117,6 +117,28 @@
         .gl-corto-solo { grid-template-columns: 1fr; max-width: 760px; }
         .gl-corto-video { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius-lg); overflow: hidden; background: var(--primary); box-shadow: var(--shadow-lg); }
         .gl-corto-video iframe, .gl-corto-video video, .gl-corto-video .yt-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        /* Casa entregada: corte de listón + comparador render / casa real */
+        .gl-entrega { background: var(--primary); }
+        .gl-entrega-cab { max-width: 700px; margin: 0 auto 48px; text-align: center; }
+        .gl-entrega-cab .section-title { color: #fff; text-wrap: balance; }
+        .gl-entrega-cab p { color: #cbd5e1; font-size: 1.1rem; line-height: 1.7; margin: 0; }
+        .gl-entrega-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 64px; justify-content: center; }
+        .gl-entrega h3 { color: #fff; font-size: 1.25rem; margin: 0 0 16px; text-align: center; }
+        .gl-entrega .gl-corto-video { width: 100%; }
+        .gl-comp { --p: 50%; position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius-lg); overflow: hidden; background: var(--primary-light); touch-action: pan-y; }
+        .gl-comp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .gl-comp .gl-comp-render { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+        .gl-comp-linea { position: absolute; top: 0; bottom: 0; left: var(--p); width: 3px; margin-left: -1.5px; background: var(--gold); pointer-events: none; }
+        .gl-comp-linea i { position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: var(--gold); color: var(--primary); display: grid; place-items: center; font-size: 1.05rem; }
+        .gl-comp span { position: absolute; bottom: 16px; padding: 6px 12px; border-radius: var(--radius-sm); background: rgba(10,15,28,.78); color: #fff; font-size: .9rem; pointer-events: none; }
+        .gl-comp .gl-et-render { left: 16px; } .gl-comp .gl-et-real { right: 16px; }
+        .gl-comp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+        .gl-comp:focus-within { outline: 3px solid var(--gold); outline-offset: 3px; }
+        .gl-comp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+        .gl-comp-tabs button { min-height: 44px; border: 1px solid rgba(255,255,255,.35); border-radius: var(--radius-sm); background: transparent; color: #fff; font: inherit; cursor: pointer; }
+        .gl-comp-tabs button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--primary); font-weight: 600; }
+        .gl-entrega-cta { text-align: center; margin-top: 48px; }
+        @media (max-width: 760px) { .gl-entrega-grid { grid-template-columns: minmax(0, 340px); gap: 48px; } .gl-entrega-cta .btn { width: 100%; } }
         .gl-lista { display: grid; gap: 16px; margin-bottom: 30px; }
         .gl-lista li { display: flex; gap: 14px; align-items: flex-start; line-height: 1.55; color: var(--text-main); }
         .gl-lista i { color: #8a6a12; width: 22px; text-align: center; margin-top: 5px; flex: none; }
@@ -744,7 +766,7 @@
             </div>
             <div class="gl-corto-texto">
                 <h2 class="section-title gl-izq">Del render a la realidad</h2>
-                <p class="gl-parrafo"><b>Avances del 26 de diciembre de 2026.</b> Así va la casa modelo de Golden Lake, dentro de una comunidad privada entre el estero de Jaltepeque y la playa de Costa del Sol. La casa del video ya está vendida; la tuya se construye después de reservar.</p>
+                <p class="gl-parrafo"><b>Avances del 26 de diciembre de 2026.</b> Así va la casa modelo de Golden Lake, dentro de una comunidad privada entre el estero de Jaltepeque y la playa de Costa del Sol. La casa del video ya está vendida y entregada; la tuya se construye después de reservar.</p>
                 <ul class="gl-lista">
                     <li><i class="fas fa-house"></i><span><b>Casa nueva de 350 m².</b> Cinco habitaciones, piscina privada y cuatro terrazas, en dos niveles.</span></li>
                     <li><i class="fas fa-lock"></i><span><b>Comunidad cerrada.</b> Acceso controlado y seguridad las 24 horas.</span></li>
@@ -753,6 +775,60 @@
                 <button type="button" class="btn btn-primary" onclick="window.abrirDossierGL && window.abrirDossierGL()"><i class="fas fa-file-arrow-down"></i> Descargar el dossier (PDF)</button>
             </div>
         </div>
+    </section>
+
+    <!-- Casa entregada: corte de listón de la casa modelo y comparador interactivo. -->
+    <section class="section gl-entrega" id="gl-entregada">
+        <div class="container">
+            <div class="gl-entrega-cab">
+                <h2 class="section-title">Casa modelo entregada</h2>
+                <p>Pasó del diseño a la obra, y de la obra a sus dueños. Así cortaron el listón de su casa en Golden Lake.</p>
+            </div>
+            <div class="gl-entrega-grid">
+                <div>
+                    <h3>El día de la entrega</h3>
+                    <div class="gl-corto-video">
+                        <video id="gl-entrega-video" src="assets/golden-lake/casa-entregada.mp4" poster="assets/golden-lake/casa-entregada-portada.webp" controls playsinline preload="none" aria-label="Video del corte de listón en la entrega de la casa modelo de Golden Lake"></video>
+                    </div>
+                </div>
+                <div>
+                    <h3>Deslizá y compará</h3>
+                    <div class="gl-comp" id="gl-comp">
+                        <img class="gl-comp-real" src="assets/golden-lake/comparar-piscina-real.webp" alt="Foto de la casa real: piscina" loading="lazy" width="720" height="1280">
+                        <img class="gl-comp-render" src="assets/golden-lake/comparar-piscina-render.webp" alt="Render del diseño: piscina" loading="lazy" width="720" height="1280">
+                        <span class="gl-et-render">Render</span><span class="gl-et-real">Casa real</span>
+                        <div class="gl-comp-linea" aria-hidden="true"><i class="fas fa-arrows-left-right"></i></div>
+                        <input type="range" min="0" max="100" value="50" aria-label="Comparar el render con la casa real">
+                    </div>
+                    <div class="gl-comp-tabs" role="group" aria-label="Elegir ambiente">
+                        <button type="button" data-amb="piscina" aria-pressed="true">Piscina</button>
+                        <button type="button" data-amb="sala" aria-pressed="false">Sala</button>
+                        <button type="button" data-amb="cocina" aria-pressed="false">Cocina</button>
+                    </div>
+                </div>
+            </div>
+            <div class="gl-entrega-cta">
+                <a data-whatsapp data-wa="Hola Walter, vi la entrega de la casa modelo de Golden Lake y quiero saber cómo reservar la mía." href="#" class="btn btn-gold"><i class="fab fa-whatsapp"></i> Quiero reservar la mía</a>
+            </div>
+        </div>
+        <script>
+        (function () {
+            var c = document.getElementById('gl-comp'), r = c.querySelector('input'), bs = document.querySelectorAll('.gl-comp-tabs button');
+            function mover() { c.style.setProperty('--p', r.value + '%'); }
+            r.addEventListener('input', mover); mover();
+            bs.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var a = b.dataset.amb;
+                    bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+                    c.querySelector('.gl-comp-real').src = 'assets/golden-lake/comparar-' + a + '-real.webp';
+                    c.querySelector('.gl-comp-render').src = 'assets/golden-lake/comparar-' + a + '-render.webp';
+                    c.querySelector('.gl-comp-real').alt = 'Foto de la casa real: ' + a;
+                    c.querySelector('.gl-comp-render').alt = 'Render del diseño: ' + a;
+                    r.value = 50; mover();
+                });
+            });
+        })();
+        </script>
     </section>
 
     <!-- La casa -->
@@ -1042,7 +1118,7 @@
                         <span>¿La casa ya está construida?</span>
                         <i class="fas fa-chevron-down"></i>
                     </button>
-                    <div class="gl-faq-respuesta"><div>Todavía no. La casa que ves en los videos del proyecto es la casa modelo y ya está vendida. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada).</div></div>
+                    <div class="gl-faq-respuesta"><div>Todavía no. La casa que ves en los videos del proyecto es la casa modelo y ya está vendida y entregada. Las casas nuevas se construyen después de la reserva; las próximas se entregan en diciembre de 2027 (fecha estimada).</div></div>
                 </div>
                 <div class="gl-faq-item">
                     <button type="button" class="gl-faq-pregunta" onclick="this.closest('.gl-faq-item').classList.toggle('abierto')">
