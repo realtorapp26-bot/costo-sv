@@ -820,7 +820,7 @@
                 b.addEventListener('click', function () {
                     var a = b.dataset.amb;
                     bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-                    c.querySelector('.gl-comp-real').src = 'assets/golden-lake/comparar-' + a + '-real.webp';
+                    c.querySelector('.gl-comp-real').src = 'assets/golden-lake/comparar-' + a + '-real.webp?v=2';
                     c.querySelector('.gl-comp-render').src = 'assets/golden-lake/comparar-' + a + '-render.webp';
                     c.querySelector('.gl-comp-real').alt = 'Foto de la casa real: ' + a;
                     c.querySelector('.gl-comp-render').alt = 'Render del diseño: ' + a;
