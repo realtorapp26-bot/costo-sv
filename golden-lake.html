@@ -116,7 +116,7 @@
         .gl-corto { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 72px; align-items: center; max-width: 1080px; }
         .gl-corto-solo { grid-template-columns: 1fr; max-width: 760px; }
         .gl-corto-video { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius-lg); overflow: hidden; background: var(--primary); box-shadow: var(--shadow-lg); }
-        .gl-corto-video iframe, .gl-corto-video .yt-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .gl-corto-video iframe, .gl-corto-video video, .gl-corto-video .yt-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .gl-lista { display: grid; gap: 16px; margin-bottom: 30px; }
         .gl-lista li { display: flex; gap: 14px; align-items: flex-start; line-height: 1.55; color: var(--text-main); }
         .gl-lista i { color: #8a6a12; width: 22px; text-align: center; margin-top: 5px; flex: none; }
@@ -728,21 +728,23 @@
                 </div>
                 <div class="hero-buttons gl-hero-cta">
                     <a data-whatsapp data-wa="Hola Walter, vi la casa nueva de Golden Lake a $400,000 y quiero más información." href="#" class="btn btn-gold"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
-                    <a href="#gl-modelo-seccion" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.55);">Ver la casa</a>
+                    <a href="#gl-video-nuevo" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.55);">Ver el video</a>
                 </div>
                 <p class="gl-hero-nota">Imagen ilustrativa (render)</p>
             </div>
         </div>
     </section>
 
-    <!-- Intro. El video vertical (dic 2026) se quitó el 22 dic 2026: hablaba de
-         la preventa (amueblada, Tesoro Beach, 300 m²). Volver a ponerlo cuando
-         esté reeditado; el reproductor sigue en cargarYtGL. -->
+    <!-- Video vertical de avances de la casa modelo (27 dic 2026): renders que se
+         transforman en la casa real. Sin precio. Archivo propio, no YouTube. -->
     <section class="section" id="gl-video-nuevo">
-        <div class="container gl-corto gl-corto-solo">
+        <div class="container gl-corto">
+            <div class="gl-corto-video">
+                <video src="assets/golden-lake/casa-modelo.mp4" poster="assets/golden-lake/casa-modelo-portada.webp" controls playsinline preload="none" aria-label="Video de avances de la casa modelo de Golden Lake"></video>
+            </div>
             <div class="gl-corto-texto">
-                <h2 class="section-title gl-izq">Conocé Golden Lake</h2>
-                <p class="gl-parrafo">Una casa de descanso para tu familia, dentro de una comunidad privada entre el estero de Jaltepeque y la playa de Costa del Sol. Tu casa se construye después de reservar.</p>
+                <h2 class="section-title gl-izq">Del render a la realidad</h2>
+                <p class="gl-parrafo">Así avanza la casa modelo de Golden Lake, dentro de una comunidad privada entre el estero de Jaltepeque y la playa de Costa del Sol. La casa del video ya está vendida; la tuya se construye después de reservar.</p>
                 <ul class="gl-lista">
                     <li><i class="fas fa-house"></i><span><b>Casa nueva de 350 m².</b> Cinco habitaciones, piscina privada y cuatro terrazas, en dos niveles.</span></li>
                     <li><i class="fas fa-lock"></i><span><b>Comunidad cerrada.</b> Acceso controlado y seguridad las 24 horas.</span></li>
