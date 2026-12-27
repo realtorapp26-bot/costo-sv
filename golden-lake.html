@@ -794,8 +794,8 @@
                 <div>
                     <h3>Deslizá y compará</h3>
                     <div class="gl-comp" id="gl-comp">
-                        <img class="gl-comp-real" src="assets/golden-lake/comparar-piscina-real.webp" alt="Foto de la casa real: piscina" loading="lazy" width="720" height="1280">
-                        <img class="gl-comp-render" src="assets/golden-lake/comparar-piscina-render.webp" alt="Render del diseño: piscina" loading="lazy" width="720" height="1280">
+                        <img class="gl-comp-real" src="assets/golden-lake/comparar-piscina-real.webp?v=3" alt="Foto de la casa real: piscina" loading="lazy" width="720" height="1280">
+                        <img class="gl-comp-render" src="assets/golden-lake/comparar-piscina-render.webp?v=3" alt="Render del diseño: piscina" loading="lazy" width="720" height="1280">
                         <span class="gl-et-render">Render</span><span class="gl-et-real">Casa real</span>
                         <div class="gl-comp-linea" aria-hidden="true"><i class="fas fa-arrows-left-right"></i></div>
                         <input type="range" min="0" max="100" value="50" aria-label="Comparar el render con la casa real">
@@ -820,8 +820,8 @@
                 b.addEventListener('click', function () {
                     var a = b.dataset.amb;
                     bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-                    c.querySelector('.gl-comp-real').src = 'assets/golden-lake/comparar-' + a + '-real.webp?v=2';
-                    c.querySelector('.gl-comp-render').src = 'assets/golden-lake/comparar-' + a + '-render.webp';
+                    c.querySelector('.gl-comp-real').src = 'assets/golden-lake/comparar-' + a + '-real.webp?v=3';
+                    c.querySelector('.gl-comp-render').src = 'assets/golden-lake/comparar-' + a + '-render.webp?v=3';
                     c.querySelector('.gl-comp-real').alt = 'Foto de la casa real: ' + a;
                     c.querySelector('.gl-comp-render').alt = 'Render del diseño: ' + a;
                     r.value = 50; mover();
