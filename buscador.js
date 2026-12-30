@@ -53,19 +53,19 @@
   ];
 
   var TIPOS = {
-    casa:        { n: 'Casas', w: ['casa', 'casas', 'residencia', 'vivienda', 'house', 'houses', 'home'] },
-    apartamento: { n: 'Apartamentos', w: ['apartamento', 'apartamentos', 'apto', 'aptos', 'departamento', 'condominio', 'condo', 'apartment', 'apartments'] },
-    terreno:     { n: 'Terrenos', w: ['terreno', 'terrenos', 'lote', 'lotes', 'parcela', 'land', 'lot', 'lots'] },
+    casa:        { n: 'Casas', w: ['casa', 'casas', 'residencia', 'vivienda', 'house', 'houses', 'home', 'maison', 'maisons', 'villa'] },
+    apartamento: { n: 'Apartamentos', w: ['apartamento', 'apartamentos', 'apto', 'aptos', 'departamento', 'condominio', 'condo', 'apartment', 'apartments', 'appartement', 'appartements'] },
+    terreno:     { n: 'Terrenos', w: ['terreno', 'terrenos', 'lote', 'lotes', 'parcela', 'land', 'lot', 'lots', 'terrain', 'terrains'] },
     casaplaya:   { n: 'Casas y ranchos de playa', w: ['rancho', 'ranchos'] },
-    playa:       { n: 'Propiedades de playa', w: ['playa', 'mar', 'beach'] },
+    playa:       { n: 'Propiedades de playa', w: ['playa', 'mar', 'beach', 'plage', 'mer'] },
     campo:       { n: 'Fincas y campo', w: ['finca', 'fincas', 'cabana', 'cabanas', 'quinta', 'quintas', 'campo', 'montana', 'farm', 'cabin'] },
     comercial:   { n: 'Comerciales', w: ['local', 'locales', 'comercial', 'oficina', 'oficinas', 'edificio', 'negocio', 'bodega', 'hotel', 'commercial', 'office'] },
   };
   var OPS = {
-    alquiler: ['alquiler', 'alquilar', 'alquilo', 'renta', 'rentar', 'rent', 'rental'],
-    venta: ['venta', 'vender', 'comprar', 'compra', 'compro', 'sale', 'buy'],
+    alquiler: ['alquiler', 'alquilar', 'alquilo', 'renta', 'rentar', 'rent', 'rental', 'louer', 'location'],
+    venta: ['venta', 'vender', 'comprar', 'compra', 'compro', 'sale', 'buy', 'acheter', 'vente', 'vendre'],
   };
-  var VACIAS = ['en', 'de', 'del', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'un', 'una', 'y', 'a', 'que', 'busco', 'quiero', 'cerca', 'the', 'in', 'for', 'with', 'of', 'el salvador', 'colonia', 'col', 'zona', 'frente', 'al'];
+  var VACIAS = ['en', 'de', 'del', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'un', 'una', 'y', 'a', 'que', 'busco', 'quiero', 'cerca', 'the', 'in', 'for', 'with', 'of', 'el salvador', 'colonia', 'col', 'zona', 'frente', 'al', 'dans', 'avec', 'pour', 'une', 'des', 'du', 'le', 'les', 'au', 'je', 'cherche'];
 
   var precioNum = function (p) {
     var m = String(p == null ? '' : p).replace(/,/g, '').match(/\d+(\.\d+)?/);
@@ -139,11 +139,11 @@
   function entender(q) {
     var f = { op: '', tipo: '', zona: '', min: 0, max: 0, hab: 0, resto: [] };
     var s = ' ' + norm(q) + ' ';
-    s = s.replace(/(\d+)\s*\+?\s*(habitacion(es)?|hab|habs|cuartos?|dormitorios?|recamaras?|bedrooms?|beds?)\b/g, function (_, n) { f.hab = +n; return ' '; });
-    s = s.replace(/(menos de|hasta|maximo|max|bajo|under|desde|mas de|minimo|over)?\s*\$?\s*(\d[\d.,]*)\s*(mil|k|millon(?:es)?|m)?(?=\s)/g, function (todo, pre, num, suf) {
+    s = s.replace(/(\d+)\s*\+?\s*(habitacion(es)?|hab|habs|cuartos?|dormitorios?|recamaras?|bedrooms?|beds?|chambres?)\b/g, function (_, n) { f.hab = +n; return ' '; });
+    s = s.replace(/(menos de|hasta|maximo|max|bajo|under|moins de|jusqu.a|desde|mas de|minimo|over)?\s*\$?\s*(\d[\d.,]*)\s*(mille|mil|k|millions?|millon(?:es)?|m)?(?=\s)/g, function (todo, pre, num, suf) {
       var limpio = num.replace(/[.,]+$/, '');
       var n = suf ? parseFloat(limpio.replace(',', '.')) : parseFloat(limpio.replace(/[.,](?=\d{3}\b)/g, ''));
-      if (suf) n *= (suf === 'mil' || suf === 'k') ? 1000 : 1000000;
+      if (suf) n *= (suf === 'mil' || suf === 'mille' || suf === 'k') ? 1000 : 1000000;
       if (!n || (!suf && n < 300)) return todo;
       if (/desde|mas de|minimo|over/.test(pre || '')) f.min = n; else f.max = n;
       return ' ';

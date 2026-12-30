@@ -31,6 +31,8 @@
     '.idm-e{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:1200;padding:10px 18px;border-radius:999px;background:#0a0f1c;color:#fff;font-size:.92rem;box-shadow:0 10px 26px rgba(10,15,28,.3)}' +
     '@media(max-width:900px){.idm{position:absolute;left:16px;margin:0}.idm-m{left:0;right:auto}}' +
     '@media(max-width:360px){.idm-b svg{display:none}}' +
+    '@media(min-width:901px){.nav-links a,.logo span{white-space:nowrap}}' +
+    '@media(min-width:1241px) and (max-width:1440px){.nav-links{gap:1.25rem}.nav-links a{font-size:.92rem}.nav-links .btn{padding:10px 16px}}' +
     '@media(min-width:901px) and (max-width:1240px){.idm{margin-left:10px}.idm-b{padding:0 9px}}';
   document.head.appendChild(estilo);
 
@@ -71,9 +73,14 @@
   // "Casas en venta en Surf City, 3 o más habitaciones hasta $200,000": lo arma
   // buscador.js con los filtros elegidos, así que se traduce por partes.
   function tituloBusqueda(t) {
+    var fr = idioma === 'fr';
+    var b = t.match(/^(\d+) y (\d+) medios? [Bb]años$/);
+    if (b) return b[1] + (fr ? ' sdb + ' + b[2] + ' WC' : ' baths + ' + b[2] + ' half');
+    b = t.match(/^Mostrando (\d+)–(\d+) de (\d+) propiedades$/);
+    if (b) return b[1] + '–' + b[2] + (fr ? ' sur ' + b[3] + ' propriétés' : ' of ' + b[3] + ' properties');
+    if (/^No tenemos hoy /.test(t)) return fr ? 'Aucun résultat aujourd’hui pour cette recherche.' : 'No matches for this search today.';
     var m = t.match(/^(.{4,40}? en (?:venta|alquiler))(?: en ([^,“]{3,40}?))?(?:, (\d+) o más habitaciones)?(?: desde (\$[\d,]+))?(?: hasta (\$[\d,]+))?$/);
     if (!m || textos[m[1]] === undefined) return null;
-    var fr = idioma === 'fr';
     return textos[m[1]] + (m[2] ? ' – ' + m[2] : '') + (m[3] ? ', ' + m[3] + (fr ? ' chambres ou plus' : ' or more bedrooms') : '') +
       (m[4] ? (fr ? ' dès ' : ' from ') + m[4] : '') + (m[5] ? (fr ? ' jusqu’à ' : ' up to ') + m[5] : '');
   }
