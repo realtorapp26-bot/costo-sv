@@ -1,10 +1,10 @@
 // ============================================================
-//  Costo SV — Botón de idioma: español, inglés y francés
+//  Costo SV — Botón de idioma: español, inglés, francés y rumano
 //  Lo carga app.js. Las traducciones salen de /api/traducir (lib/traducir.js).
 //  Un anuncio puede abrir la página ya traducida: ?lang=fr o ?lang=en.
 // ============================================================
 (function () {
-  var NOMBRES = { es: 'Español', en: 'English', fr: 'Français' };
+  var NOMBRES = { es: 'Español', en: 'English', fr: 'Français', ro: 'Română' };
   var idioma = window.GP_IDIOMA || 'es';
   var base = document.documentElement.lang === 'en' ? 'en' : 'es'; // hay una página escrita en inglés
 
@@ -50,7 +50,7 @@
     var div = document.createElement('div');
     div.className = 'idm';
     div.setAttribute('translate', 'no');
-    div.innerHTML = '<button type="button" class="idm-b" aria-haspopup="true" aria-expanded="false" aria-label="Idioma / Language / Langue">' +
+    div.innerHTML = '<button type="button" class="idm-b" aria-haspopup="true" aria-expanded="false" aria-label="Idioma / Language / Langue / Limbă">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>' + idioma.toUpperCase() + '</button>' +
       '<ul class="idm-m" hidden>' + Object.keys(NOMBRES).map(function (k) {
         return '<li><button type="button" lang="' + k + '" data-l="' + k + '"' + (k === idioma ? ' aria-current="true"' : '') + '>' + NOMBRES[k] + '</button></li>';
@@ -74,16 +74,20 @@
   // "Casas en venta en Surf City, 3 o más habitaciones hasta $200,000": lo arma
   // buscador.js con los filtros elegidos, así que se traduce por partes.
   function tituloBusqueda(t) {
-    var fr = idioma === 'fr';
+    var P = { // piezas de la frase en cada idioma
+      fr: [' sdb + ', ' WC', ' sur ', ' propriétés', 'Aucun résultat aujourd’hui pour cette recherche.', ' chambres ou plus', ' dès ', ' jusqu’à '],
+      ro: [' băi + ', ' WC', ' din ', '', 'Niciun rezultat azi pentru această căutare.', ' sau mai multe dormitoare', ' de la ', ' până la '],
+      en: [' baths + ', ' half', ' of ', ' properties', 'No matches for this search today.', ' or more bedrooms', ' from ', ' up to '],
+    }[idioma];
     var b = t.match(/^(\d+) y (\d+) medios? [Bb]años$/);
-    if (b) return b[1] + (fr ? ' sdb + ' + b[2] + ' WC' : ' baths + ' + b[2] + ' half');
+    if (b) return b[1] + P[0] + b[2] + P[1];
     b = t.match(/^Mostrando (\d+)–(\d+) de (\d+) propiedades$/);
-    if (b) return b[1] + '–' + b[2] + (fr ? ' sur ' + b[3] + ' propriétés' : ' of ' + b[3] + ' properties');
-    if (/^No tenemos hoy /.test(t)) return fr ? 'Aucun résultat aujourd’hui pour cette recherche.' : 'No matches for this search today.';
+    if (b) return b[1] + '–' + b[2] + P[2] + b[3] + P[3];
+    if (/^No tenemos hoy /.test(t)) return P[4];
     var m = t.match(/^(.{4,40}? en (?:venta|alquiler))(?: en ([^,“]{3,40}?))?(?:, (\d+) o más habitaciones)?(?: desde (\$[\d,]+))?(?: hasta (\$[\d,]+))?$/);
     if (!m || textos[m[1]] === undefined) return null;
-    return textos[m[1]] + (m[2] ? ' – ' + m[2] : '') + (m[3] ? ', ' + m[3] + (fr ? ' chambres ou plus' : ' or more bedrooms') : '') +
-      (m[4] ? (fr ? ' dès ' : ' from ') + m[4] : '') + (m[5] ? (fr ? ' jusqu’à ' : ' up to ') + m[5] : '');
+    return textos[m[1]] + (m[2] ? ' – ' + m[2] : '') + (m[3] ? ', ' + m[3] + P[5] : '') +
+      (m[4] ? P[6] + m[4] : '') + (m[5] ? P[7] + m[5] : '');
   }
 
   function tieneRenglones(crudo) {
@@ -168,7 +172,7 @@
       aviso.className = 'idm-e';
       aviso.setAttribute('role', 'status');
       aviso.setAttribute('translate', 'no');
-      aviso.textContent = idioma === 'fr' ? 'Traduction en cours…' : 'Translating…';
+      aviso.textContent = { fr: 'Traduction en cours…', ro: 'Se traduce…' }[idioma] || 'Translating…';
       document.body.appendChild(aviso);
     }, 700);
     function pedir(quedan) {

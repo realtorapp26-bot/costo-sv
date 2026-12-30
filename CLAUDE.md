@@ -145,7 +145,7 @@ Subir archivos: el patrón de `storage.ts` (fuerza conversión HEIC + recorte a
 `storageContratos.ts` en el panel nuevo; `CostoSVAuth.subirArchivoPrivado` en
 el clásico) que no procesa el archivo y sube a un bucket privado.
 
-### Idiomas (español, inglés, francés)
+### Idiomas (español, inglés, francés, rumano)
 `app.js` carga `idioma.js` (el botón del menú). Las traducciones salen de
 `/api/traducir?l=fr&p=/pagina.html` (`lib/traducir.js`), que lee la página
 publicada, traduce con Claude solo los textos nuevos y los guarda en Supabase

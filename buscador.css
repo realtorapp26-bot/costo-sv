@@ -37,8 +37,9 @@ body.bq-abierta .floating-whatsapp { display: none; }
 .ph-ej button { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: 4px 14px; min-height: 36px; line-height: 1.3; cursor: pointer; margin-left: 6px; }
 .ph-ej button:hover { background: rgba(255,255,255,.15); }
 
-.pt { display: grid; grid-template-columns: repeat(6, 1fr); padding-top: 22px; padding-bottom: 6px; min-height: 110px; }
+.pt { display: grid; grid-template-columns: repeat(7, 1fr); padding-top: 22px; padding-bottom: 6px; min-height: 110px; }
 .pt a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 12px; text-decoration: none; color: var(--primary); font-weight: 500; text-align: center; line-height: 1.25; }
+.pt .pt-elite { background: var(--primary); color: #fff; } .pt .pt-elite:hover { background: #1e293b; } .pt .pt-elite i { color: #f6d98b; } .pt .pt-elite small { color: #cbd5e1; }
 .pt a:hover { background: #f1f5f9; } .pt i { font-size: 1.5rem; margin-bottom: 5px; color: var(--primary); } .pt small { color: #475569; font-weight: 400; font-size: .88rem; }
 
 .ps { padding-top: 46px; }
@@ -79,6 +80,7 @@ body.bq-abierta .floating-whatsapp { display: none; }
   .bq-campo { border: 1px solid #cbd5e1; border-radius: 10px; min-width: 0; padding: 7px 12px; } .bq-texto, .bq-ir { grid-column: 1 / -1; } .bq-ir { margin: 0; height: 52px; }
   .bq-lista { left: -11px; right: -11px; width: auto; top: calc(100% + 6px); max-height: 58vh; }
   .ph-ej { line-height: 1.5; } .ph-ej button { margin: 8px 6px 0 0; min-height: 40px; } 
+  .pt .pt-elite { grid-column: 1 / -1; margin-top: 8px; }
   .pt { grid-template-columns: repeat(3, 1fr); min-height: 220px; } .pt a { padding: 12px 4px; font-size: .95rem; }
   .ps { padding-top: 36px; } .pz { gap: 10px; } .pc { flex-basis: 74vw; max-width: 290px; } .pg, .pd { grid-template-columns: 1fr; } .pg > img { min-height: 200px; max-height: 240px; } .pw { align-items: flex-start; }
   .fbar { top: 70px; padding: 10px 0; } .fb-texto { flex: 1 1 0; } .fb-mas { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border: 1px solid #94a3b8; border-radius: 10px; background: #fff; font: 500 1rem 'Outfit', sans-serif; color: var(--primary); } .fbar select { display: none; flex: 1 1 45%; max-width: none; } .fbar.abierta select { display: block; }

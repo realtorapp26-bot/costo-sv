@@ -21,6 +21,11 @@ ok('casa de playa', 'Rancho de pl');
 ok('chalatenango', 'Terreno en M');
 ok('ahuachapan', '');                  // Miramundo está en Chalatenango
 ok('3 habitaciones escalón', 'Casa en Vent');
+ok('lujo', 'Rancho de pl');            // Colección Élite: en venta desde $950,000
+ok('casa de playa de lujo', 'Rancho de pl');
+ok('casa de lujo en escalon', '');
+ok('teren sub 300 mii', 'Terreno en V|Terreno en M'); // rumano
+ok('casă de vânzare până la 400 mii', 'Casa en Vent');
 const f = { op: 'venta', tipo: 'terreno', zona: 'Juayúa', min: 0, max: 100000, hab: 0, resto: [] };
 if (JSON.stringify(B.deUrl('?' + B.url(f).split('?')[1])) !== JSON.stringify(f)) { mal++; console.error('❌ la dirección no conserva los filtros'); }
 console.log(mal ? `${mal} prueba(s) fallaron` : '✅ Buscador público: todo bien');

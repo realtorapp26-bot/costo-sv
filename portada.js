@@ -7,7 +7,7 @@
 (function (raiz) {
   'use strict';
   var B = raiz.BuscadorGP, esc = B.esc;
-  var ICONO = { casa: 'fa-house', apartamento: 'fa-building', terreno: 'fa-mountain-sun', casaplaya: 'fa-umbrella-beach', campo: 'fa-tree', comercial: 'fa-store' };
+  var ICONO = { casa: 'fa-house', apartamento: 'fa-building', terreno: 'fa-mountain-sun', casaplaya: 'fa-umbrella-beach', campo: 'fa-tree', comercial: 'fa-store', elite: 'fa-gem' };
   var NOMBRE = { casaplaya: 'Casas de playa' };
   // Zonas de la cuadrícula: solo se muestran las que tienen propiedades hoy.
   var ZONAS = ['Costa del Sol', 'Ruta de las Flores', 'Surf City', 'Colonia Escalón', 'San Salvador', 'La Palma', 'Los Naranjos', 'Acajutla y Los Cóbanos'];
@@ -25,7 +25,7 @@
     var ix = propiedades.map(B.indexar), F = function (f) { return B.filtrar(ix, f); }, usadas = {}, h = {};
     h.tipos = Object.keys(ICONO).map(function (k) {
       var n = F({ tipo: k }).length;
-      return n ? '<a href="' + esc(B.url({ tipo: k })) + '"><i class="fas ' + ICONO[k] + '" aria-hidden="true"></i><span>' + (NOMBRE[k] || B.TIPOS[k].n) + '</span><small>' + n + '</small></a>' : '';
+      return n ? '<a' + (k === 'elite' ? ' class="pt-elite"' : '') + ' href="' + esc(B.url({ tipo: k })) + '"><i class="fas ' + ICONO[k] + '" aria-hidden="true"></i><span>' + (NOMBRE[k] || B.TIPOS[k].n) + '</span><small>' + n + '</small></a>' : '';
     }).join('');
     h.zonas = ZONAS.map(function (z) {
       var l = F({ zona: z }); if (!l.length) return '';

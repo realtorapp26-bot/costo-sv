@@ -53,19 +53,22 @@
   ];
 
   var TIPOS = {
-    casa:        { n: 'Casas', w: ['casa', 'casas', 'residencia', 'vivienda', 'house', 'houses', 'home', 'maison', 'maisons', 'villa'] },
-    apartamento: { n: 'Apartamentos', w: ['apartamento', 'apartamentos', 'apto', 'aptos', 'departamento', 'condominio', 'condo', 'apartment', 'apartments', 'appartement', 'appartements'] },
-    terreno:     { n: 'Terrenos', w: ['terreno', 'terrenos', 'lote', 'lotes', 'parcela', 'land', 'lot', 'lots', 'terrain', 'terrains'] },
+    casa:        { n: 'Casas', w: ['casa', 'casas', 'residencia', 'vivienda', 'house', 'houses', 'home', 'maison', 'maisons', 'villa', 'case', 'vila', 'vile'] },
+    apartamento: { n: 'Apartamentos', w: ['apartamento', 'apartamentos', 'apto', 'aptos', 'departamento', 'condominio', 'condo', 'apartment', 'apartments', 'appartement', 'appartements', 'apartament', 'apartamente'] },
+    terreno:     { n: 'Terrenos', w: ['terreno', 'terrenos', 'lote', 'lotes', 'parcela', 'land', 'lot', 'lots', 'terrain', 'terrains', 'teren', 'terenuri'] },
     casaplaya:   { n: 'Casas y ranchos de playa', w: ['rancho', 'ranchos'] },
-    playa:       { n: 'Propiedades de playa', w: ['playa', 'mar', 'beach', 'plage', 'mer'] },
-    campo:       { n: 'Fincas y campo', w: ['finca', 'fincas', 'cabana', 'cabanas', 'quinta', 'quintas', 'campo', 'montana', 'farm', 'cabin'] },
-    comercial:   { n: 'Comerciales', w: ['local', 'locales', 'comercial', 'oficina', 'oficinas', 'edificio', 'negocio', 'bodega', 'hotel', 'commercial', 'office'] },
+    playa:       { n: 'Propiedades de playa', w: ['playa', 'mar', 'beach', 'plage', 'mer', 'plaja', 'mare'] },
+    campo:       { n: 'Fincas y campo', w: ['finca', 'fincas', 'cabana', 'cabanas', 'quinta', 'quintas', 'campo', 'montana', 'farm', 'cabin', 'ferma', 'munte'] },
+    comercial:   { n: 'Comerciales', w: ['local', 'locales', 'comercial', 'oficina', 'oficinas', 'edificio', 'negocio', 'bodega', 'hotel', 'commercial', 'office', 'birou', 'birouri', 'spatiu', 'depozit'] },
+    // Lo más exclusivo del catálogo: en venta, desde ELITE_DESDE.
+    elite:       { n: 'Colección Élite', w: ['elite', 'lujo', 'lujosa', 'lujoso', 'luxury', 'luxe', 'lux', 'premium', 'exclusiva', 'mansion'] },
   };
+  var ELITE_DESDE = 950000;
   var OPS = {
-    alquiler: ['alquiler', 'alquilar', 'alquilo', 'renta', 'rentar', 'rent', 'rental', 'louer', 'location'],
-    venta: ['venta', 'vender', 'comprar', 'compra', 'compro', 'sale', 'buy', 'acheter', 'vente', 'vendre'],
+    alquiler: ['alquiler', 'alquilar', 'alquilo', 'renta', 'rentar', 'rent', 'rental', 'louer', 'location', 'inchiriere', 'inchiriat', 'inchiriez', 'chirie'],
+    venta: ['venta', 'vender', 'comprar', 'compra', 'compro', 'sale', 'buy', 'acheter', 'vente', 'vendre', 'vanzare', 'cumpar', 'cumparare'],
   };
-  var VACIAS = ['en', 'de', 'del', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'un', 'una', 'y', 'a', 'que', 'busco', 'quiero', 'cerca', 'the', 'in', 'for', 'with', 'of', 'el salvador', 'colonia', 'col', 'zona', 'frente', 'al', 'dans', 'avec', 'pour', 'une', 'des', 'du', 'le', 'les', 'au', 'je', 'cherche'];
+  var VACIAS = ['en', 'de', 'del', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'un', 'una', 'y', 'a', 'que', 'busco', 'quiero', 'cerca', 'the', 'in', 'for', 'with', 'of', 'el salvador', 'colonia', 'col', 'zona', 'frente', 'al', 'dans', 'avec', 'pour', 'une', 'des', 'du', 'le', 'les', 'au', 'je', 'cherche', 'cu', 'si', 'pe', 'pentru', 'langa', 'caut', 'vreau'];
 
   var precioNum = function (p) {
     var m = String(p == null ? '' : p).replace(/,/g, '').match(/\d+(\.\d+)?/);
@@ -118,6 +121,7 @@
       return z.k.some(function (k) { return todo.indexOf(k) >= 0; });
     }).map(function (z) { return z.n; });
     if (tipos.indexOf('casa') >= 0 && tipos.indexOf('playa') >= 0) tipos.push('casaplaya');
+    if (op === 'venta' && precio >= ELITE_DESDE) tipos.push('elite');
     return { p: p, texto: todo, precio: precio, tipos: tipos, op: op, zonas: zonas, hab: parseInt(p.habitaciones, 10) || 0 };
   }
 
@@ -139,13 +143,13 @@
   function entender(q) {
     var f = { op: '', tipo: '', zona: '', min: 0, max: 0, hab: 0, resto: [] };
     var s = ' ' + norm(q) + ' ';
-    s = s.replace(/(\d+)\s*\+?\s*(habitacion(es)?|hab|habs|cuartos?|dormitorios?|recamaras?|bedrooms?|beds?|chambres?)\b/g, function (_, n) { f.hab = +n; return ' '; });
-    s = s.replace(/(menos de|hasta|maximo|max|bajo|under|moins de|jusqu.a|desde|mas de|minimo|over)?\s*\$?\s*(\d[\d.,]*)\s*(mille|mil|k|millions?|millon(?:es)?|m)?(?=\s)/g, function (todo, pre, num, suf) {
+    s = s.replace(/(\d+)\s*\+?\s*(habitacion(es)?|hab|habs|cuartos?|dormitorios?|recamaras?|bedrooms?|beds?|chambres?|camere|dormitoare)\b/g, function (_, n) { f.hab = +n; return ' '; });
+    s = s.replace(/(menos de|hasta|maximo|max|bajo|under|moins de|jusqu.a|pana la|sub|peste|desde|mas de|minimo|over)?\s*\$?\s*(\d[\d.,]*)\s*(mille|mil|mii|k|milioane|milion|millions?|millon(?:es)?|m)?(?=\s)/g, function (todo, pre, num, suf) {
       var limpio = num.replace(/[.,]+$/, '');
       var n = suf ? parseFloat(limpio.replace(',', '.')) : parseFloat(limpio.replace(/[.,](?=\d{3}\b)/g, ''));
-      if (suf) n *= (suf === 'mil' || suf === 'mille' || suf === 'k') ? 1000 : 1000000;
+      if (suf) n *= (suf === 'mil' || suf === 'mille' || suf === 'mii' || suf === 'k') ? 1000 : 1000000;
       if (!n || (!suf && n < 300)) return todo;
-      if (/desde|mas de|minimo|over/.test(pre || '')) f.min = n; else f.max = n;
+      if (/desde|mas de|minimo|over|peste/.test(pre || '')) f.min = n; else f.max = n;
       return ' ';
     });
     var pal = s.replace(/[.,$+]/g, ' ').split(/\s+/).filter(Boolean).map(corregir);
@@ -163,7 +167,10 @@
       var op = Object.keys(OPS).filter(function (k) { return OPS[k].indexOf(w) >= 0; })[0];
       if (op) { f.op = op; return; }
       var t = Object.keys(TIPOS).filter(function (k) { return TIPOS[k].w.indexOf(w) >= 0; })[0];
-      if (t) { tiposVistos += ' ' + t; if (!f.tipo) f.tipo = t; else if (f.tipo !== t) f.resto.push(w); return; }
+      if (t) {
+        // "casa de lujo": es una casa, desde el precio de la Colección Élite
+        if (f.tipo && f.tipo !== t && (t === 'elite' || f.tipo === 'elite')) { if (f.tipo === 'elite') f.tipo = t; if (!f.max || f.max > ELITE_DESDE) f.min = Math.max(f.min, ELITE_DESDE); if (t !== 'elite') tiposVistos += ' ' + t; return; }
+        tiposVistos += ' ' + t; if (!f.tipo) f.tipo = t; else if (f.tipo !== t) f.resto.push(w); return; }
       if (VACIAS.indexOf(w) < 0) f.resto.push(w);
     });
     // "casa de playa", "rancho de playa", "beach house"

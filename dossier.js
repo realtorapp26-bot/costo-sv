@@ -290,7 +290,7 @@
       '<div style="flex:1 1 auto;min-height:0;overflow:hidden">' +
       // barra superior
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">' +
-        '<img src="/assets/logo-remax.png" style="height:32px;display:block" alt="RE/MAX">' +
+        '<img src="/assets/logo-remax-hd.webp" style="height:28px;display:block" alt="RE/MAX">' +
         '<span style="background:' + ROJO + ';color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:7px 15px;border-radius:20px">' + esc(badge) + '</span>' +
       '</div>' +
       // foto principal con precio

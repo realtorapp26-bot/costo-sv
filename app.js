@@ -53,18 +53,18 @@ window.imgOpt = function (url, w, q) {
 // Idioma elegido (ver idioma.js). Se lee acá, antes que nada, porque los
 // mensajes de WhatsApp también salen en ese idioma.
 window.GP_IDIOMA = (function () {
-  var validos = { es: 1, en: 1, fr: 1 };
+  var validos = { es: 1, en: 1, fr: 1, ro: 1 };
   var l = null;
   try { l = new URLSearchParams(location.search).get('lang'); } catch (e) { /* noop */ }
   if (validos[l]) { try { localStorage.setItem('gp_idioma', l); } catch (e) { /* noop */ } return l; }
   try { l = localStorage.getItem('gp_idioma'); } catch (e) { l = null; }
-  // La página escrita en inglés se queda en inglés, salvo que hayan elegido francés.
-  if (document.documentElement.lang === 'en') return l === 'fr' ? 'fr' : 'en';
+  // La página escrita en inglés se queda en inglés, salvo que hayan elegido francés o rumano.
+  if (document.documentElement.lang === 'en') return l === 'fr' || l === 'ro' ? l : 'en';
   return validos[l] ? l : 'es';
 })();
 (function () {
   var s = document.createElement('script');
-  s.src = '/idioma.js?v=5';
+  s.src = '/idioma.js?v=6';
   document.head.appendChild(s);
 })();
 
@@ -86,10 +86,13 @@ window.GP_IDIOMA = (function () {
   // reconozca, y también el link.
   function mensajeEnIdioma(mensaje) {
     const l = window.GP_IDIOMA;
-    if (l !== 'fr' && !(l === 'en' && !EN)) return mensaje;
+    if (l !== 'fr' && l !== 'ro' && !(l === 'en' && !EN)) return mensaje;
     const titulo = (mensaje.match(/"([^"]+)"/) || mensaje.match(/me interesa: ([^\n]+)/) || [])[1];
     const link = (mensaje.match(/https?:\/\/\S+/) || [''])[0];
-    const texto = l === 'fr'
+    const texto = l === 'ro'
+      ? (titulo ? `Bună ziua, Walter! Mă interesează "${titulo}" din El Salvador. Îmi puteți da mai multe detalii?`
+        : 'Bună ziua, Walter! Aș dori informații despre proprietăți în El Salvador.')
+      : l === 'fr'
       ? (titulo ? `Bonjour Walter, je suis intéressé(e) par "${titulo}" au Salvador. Pouvez-vous m'en dire plus ?`
         : "Bonjour Walter, je souhaite des renseignements sur l'immobilier au Salvador.")
       : (titulo ? `Hi Walter, I'm interested in "${titulo}" in El Salvador. Could you tell me more?`
