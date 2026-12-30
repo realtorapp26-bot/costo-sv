@@ -269,7 +269,7 @@ export function ImportarPropiedad({
               <ul className="max-h-72 space-y-1.5 overflow-y-auto rounded-lg bg-slate-50 p-2 text-xs">
                 {filas.map((f) => (
                   <li key={f.id} className="flex gap-2">
-                    <i className={`${ICONO[f.estado]} mt-0.5`} aria-hidden="true" />
+                    <i className={`${ICONO[f.estado]} mt-0.5 h-4 w-4 shrink-0 text-center leading-4`} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-slate-700">{f.titulo}</span>
                       <span className="block text-slate-500">{f.detalle}</span>
