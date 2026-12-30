@@ -138,10 +138,14 @@ export function usePropiedades() {
 export function useCreatePropiedad() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (v: PropiedadCampos) => {
+    mutationFn: async (v: PropiedadCampos): Promise<string> => {
       // El título se guarda siempre limpio (ver revisar-ficha.js): así no
       // vuelven los "LIBERATD", "Se Vende |" y mayúsculas sueltas.
-      const { error } = await supabase.from('propiedades').insert({ ...v, titulo: limpiarTitulo(v.titulo) });
+      const { data, error } = await supabase
+        .from('propiedades')
+        .insert({ ...v, titulo: limpiarTitulo(v.titulo) })
+        .select('id')
+        .single();
       // 23505 = unique_violation. El único índice único con el que se puede
       // chocar acá es propiedades_id_externo_publicada_idx, o sea: esta
       // propiedad de RE/MAX ya está publicada. Sin este mensaje el panel
@@ -153,6 +157,7 @@ export function useCreatePropiedad() {
         );
       }
       if (error) throw error;
+      return data.id as string;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['propiedades'] }),
   });

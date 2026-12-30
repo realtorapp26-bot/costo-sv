@@ -194,17 +194,42 @@ export interface PropiedadImportada {
   tipo_contrato: TipoContrato;
   tipo_propiedad_detalle: string | null;
   id_externo: string;
+  contacto?: ContactoRemax | null;
 }
 
+// Solo la lista de la selección: rápido y sin gastar IA.
 export async function traerSeleccion(url: string): Promise<PropiedadImportada[]> {
   const res = await fetch('/api/traer-seleccion', {
     method: 'POST',
     headers: await cabecerasConSesion(),
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ accion: 'lista', url }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'No se pudo traer la selección');
   return data.propiedades || [];
+}
+
+// La ficha completa de una: fotos, medidas, título, descripción y agente.
+// Reintenta sola, porque RE/MAX a veces corta cuando se le pide seguido.
+export async function traerDetalle(base: PropiedadImportada): Promise<PropiedadImportada> {
+  let ultimo = 'No se pudo traer la ficha';
+  for (let intento = 0; intento < 3; intento++) {
+    if (intento) await new Promise((s) => setTimeout(s, 3000 * intento));
+    try {
+      const res = await fetch('/api/traer-seleccion', {
+        method: 'POST',
+        headers: await cabecerasConSesion(),
+        body: JSON.stringify({ accion: 'detalle', propiedad: base }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return data.propiedad as PropiedadImportada;
+      ultimo = data.error || ultimo;
+      if (res.status === 400 || res.status === 401) break;
+    } catch (e) {
+      ultimo = (e as Error).message;
+    }
+  }
+  throw new Error(ultimo);
 }
 
 // ---------- Quién tiene la propiedad ----------

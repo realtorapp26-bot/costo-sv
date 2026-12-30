@@ -2094,10 +2094,26 @@
                         tipo_propiedad_detalle: p.tipo_propiedad_detalle,
                         id_externo: p.id_externo,
                     };
-                    const r = await fetch(`${SUPA_URL}/rest/v1/propiedades`, {
-                        method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify(body),
+                    btn.textContent = `Subiendo ${subidas + 1} de ${nuevas.length}...`;
+                    const r = await fetch(`${SUPA_URL}/rest/v1/propiedades?select=id`, {
+                        method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify(body),
                     });
-                    if (r.ok) subidas++;
+                    if (r.ok) {
+                        subidas++;
+                        // El agente viene con la propiedad: se guarda en la misma vuelta.
+                        const [creada] = await r.json().catch(() => []);
+                        if (creada && p.contacto) {
+                            await fetch(`${SUPA_URL}/rest/v1/propiedades_contacto?on_conflict=propiedad_id`, {
+                                method: 'POST',
+                                headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
+                                body: JSON.stringify({
+                                    propiedad_id: creada.id, oficina: p.contacto.oficina, agente: p.contacto.agente,
+                                    agente_telefono: p.contacto.telefono, agente_correo: p.contacto.correo,
+                                    traido_at: new Date().toISOString(), traido_error: null, updated_at: new Date().toISOString(),
+                                }),
+                            }).catch((e) => console.error('contacto:', e));
+                        }
+                    }
                 }
 
                 await cargarPropiedades();

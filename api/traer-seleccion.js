@@ -29,9 +29,10 @@ import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentab
 import { limpiarTitulo } from '../revisar-ficha.js';
 import {
   MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
-  datosDeInformation, generarCopyVenta, costoDeUso, textoDeRespuesta,
+  datosDeInformation, generarCopyVenta, generarTitulo, costoDeUso, textoDeRespuesta,
 } from '../lib/fichaRemax.js';
-import { traerContacto } from '../lib/contactoRemax.js';
+import { contactoDesdeHtml, traerContacto } from '../lib/contactoRemax.js';
+import { areaConUnidad } from '../lib/areaRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
@@ -173,13 +174,6 @@ function textoDesdeHtml(s) {
 //  regex: ese módulo también necesita este objeto para sacar el título.)
 const datosDesdeInformation = informationDesdeHtml;
 
-function areaConUnidad(valor, unidadEtiqueta) {
-  const n = parseFloat(valor);
-  if (!n) return null;
-  const unidad = /mt/i.test(unidadEtiqueta || '') ? 'm²' : (unidadEtiqueta || '').replace(/<[^>]+>/g, '');
-  return `${n} ${unidad}`.trim();
-}
-
 // La tarjeta de la selección solo trae título/precio/ubicación/cuartos y
 // UNA foto — la descripción completa, las fotos, la ubicación exacta y el
 // resto de las medidas viven en la página propia de cada propiedad (mismo
@@ -235,7 +229,16 @@ async function enriquecerConPaginaIndividual(propiedad) {
       // se tiraban. De 109 campos disponibles el importador usaba 6.
       ...datosDeInformation(info),
     };
-    const copy = await generarCopyVenta(enriquecida, info, process.env.ANTHROPIC_API_KEY);
+    // Quién la tiene viene en la misma página: se lee acá para no visitarla
+    // otra vez. Es un dato interno del panel, no se publica en la ficha.
+    enriquecida.contacto = contactoDesdeHtml(html);
+    const [copy, titulo] = await Promise.all([
+      generarCopyVenta(enriquecida, info, process.env.ANTHROPIC_API_KEY),
+      generarTitulo(enriquecida, info, process.env.ANTHROPIC_API_KEY),
+    ]);
+    if (titulo.uso) await registrarUsoIa(0, 0, titulo.uso);
+    if (titulo.texto) enriquecida.titulo = titulo.texto;
+    else console.error('traer-seleccion titulo:', propiedad.id_externo, titulo.error);
     if (copy.texto) {
       enriquecida.copy_venta = copy.texto;
       if (copy.uso) await registrarUsoIa(0, 0, copy.uso);
@@ -324,6 +327,27 @@ export default async function handler(req, res) {
   }
 
 
+  // ---------- Detalle de UNA propiedad de la selección ----------
+  // El panel pide primero la lista (`accion: 'lista'`) y después el detalle de
+  // cada una. Así se ve el avance de verdad, no se gasta IA en las repetidas y
+  // una selección grande no choca con el tiempo máximo de la función.
+  if (req.body && req.body.accion === 'detalle') {
+    const p = req.body.propiedad;
+    let link = null;
+    try { link = new URL(String((p && p.link_referencia) || '')); } catch (_) { /* se rechaza abajo */ }
+    if (!link || link.protocol !== 'https:' || !HOSTS_PERMITIDOS.some((re) => re.test(link.hostname))) {
+      res.status(400).json({ error: 'Ese link no es de un listado de RE/MAX.' });
+      return;
+    }
+    const propiedad = await enriquecerConPaginaIndividual(p);
+    if (!propiedad.descripcion_original || !(propiedad.fotos && propiedad.fotos.length)) {
+      res.status(502).json({ error: 'RE/MAX no devolvió la ficha completa.', reintentable: true });
+      return;
+    }
+    res.status(200).json({ propiedad });
+    return;
+  }
+
   const raw = (req.body && req.body.url) || '';
   const u = String(raw).trim();
 
@@ -366,6 +390,11 @@ export default async function handler(req, res) {
     const propiedadesBase = parsearSeleccion(html, url.hostname);
     if (!propiedadesBase.length) {
       res.status(502).json({ error: 'No se encontró ninguna propiedad en esa selección. Verificá el link.' });
+      return;
+    }
+
+    if (req.body.accion === 'lista') {
+      res.status(200).json({ propiedades: propiedadesBase });
       return;
     }
 
