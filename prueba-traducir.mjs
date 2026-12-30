@@ -12,6 +12,8 @@ for (const t of ['  Hola \n mundo ', '3 Hab', 'Hasta $200,000', '2 y 1 medio', '
 }
 ver('saca textos', textosDeHtml('<title>Casas</title><style>a{}</style><script>var x="No"</script><p>Hola&nbsp;<b>Walter</b> &aacute;rea</p><input placeholder="Tu nombre"><span translate="no">RUC</span><i>123</i>'),
   ['Tu nombre', 'Casas', 'Hola', 'Walter', 'área']);
+ver('descripcion por renglones', textosDeHtml('<p>Casa linda.\n\nDATOS CLAVE\n• Dos niveles\n• Con jardín</p><p>texto\n   cortado</p>'), ['Casa linda.', 'DATOS CLAVE', '• Dos niveles', '• Con jardín', 'texto cortado']);
+ver('misma regla en el navegador', nav.match(/function tieneRenglones[\s\S]*?return (.*?);/)[1], readFileSync(new URL('./lib/traducir.js', import.meta.url), 'utf8').match(/function tieneRenglones[\s\S]*?return (.*?);/)[1]);
 ver('numeros iguales', numerosIntactos('Precio: US$220,000.', 'Prix : US$220,000.'), true);
 ver('numero cambiado', numerosIntactos('Precio: US$220,000.', 'Prix : 220 000 $US.'), false);
 ver('paginas', ['/', '/comprar.html', '/propiedad/casa-1', '/panel.html', '/propiedad/../x', 'https://x.com', '/propiedad/A?b'].map(paginaValida), [true, true, true, false, false, false, false]);

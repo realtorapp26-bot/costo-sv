@@ -67,6 +67,7 @@
 
   // ---------- La traducción ----------
   var textos = {};
+  var originales = new WeakMap();
   var ATRIBUTOS = ['placeholder', 'aria-label', 'alt', 'title'];
   var SALTAR = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1 };
 
@@ -85,10 +86,20 @@
       (m[4] ? (fr ? ' dès ' : ' from ') + m[4] : '') + (m[5] ? (fr ? ' jusqu’à ' : ' up to ') + m[5] : '');
   }
 
+  function tieneRenglones(crudo) {
+    return /\S[ \t]*\n\s*•|\S[ \t]*\n[ \t]*\n\s*\S/.test(crudo);
+  }
+
   function traducir(crudo) {
+    if (tieneRenglones(crudo)) {
+      var hubo = false;
+      var r = crudo.split('\n').map(function (l) { var x = traducir(l); if (x !== null) hubo = true; return x === null ? l : x; }).join('\n');
+      return hubo ? r : null;
+    }
     var t = normalizar(crudo);
     if (!t) return null;
-    var v = textos[t];
+    var v = /^\d+ y \d+ medios? /.test(t) ? tituloBusqueda(t) : textos[t];
+    if (v === null) v = textos[t];
     if (v === undefined) {
       var p = plantilla(t);
       if (p !== t && textos[p] !== undefined) v = textos[p].replace('#', t.match(/\d[\d.,]*\d|\d/)[0]);
@@ -101,8 +112,12 @@
   function excluido(el) { return !el || SALTAR[el.nodeName] || el.closest('[translate="no"],svg'); }
   function nodoTexto(n) {
     if (excluido(n.parentElement)) return;
-    var v = traducir(n.nodeValue);
-    if (v !== null && v !== n.nodeValue) n.nodeValue = v;
+    // Se guarda el original: si después llega una traducción mejor (o la página
+    // se había traducido con la copia vieja) se rehace desde el español.
+    var g = originales.get(n);
+    var de = g && g.puesto === n.nodeValue ? g.original : n.nodeValue;
+    var v = traducir(de);
+    if (v !== null && v !== n.nodeValue) { originales.set(n, { original: de, puesto: v }); n.nodeValue = v; }
   }
   function atributos(el) {
     if (excluido(el) && el.nodeName !== 'TEXTAREA') return;
@@ -135,7 +150,7 @@
   function empezar() {
     ponerBoton();
     if (idioma === 'es' || idioma === base) return;
-    var clave = 'gp_t_' + idioma + paginaActual();
+    var clave = 'gp_t2_' + idioma + paginaActual();
     try { textos = JSON.parse(sessionStorage.getItem(clave)) || {}; } catch (e) { textos = {}; }
     if (Object.keys(textos).length) aplicar();
 
@@ -174,6 +189,8 @@
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var n; var faltan = {};
     while ((n = w.nextNode())) {
+      var o = originales.get(n);
+      if (o && o.puesto === n.nodeValue) continue;
       var t = normalizar(n.nodeValue);
       if (excluido(n.parentElement) || !/[A-Za-zÀ-ÿ]{2,}/.test(t)) continue;
       if (!hechos[t] && !hechos[plantilla(t)]) faltan[plantilla(t)] = 1;

@@ -64,7 +64,7 @@ window.GP_IDIOMA = (function () {
 })();
 (function () {
   var s = document.createElement('script');
-  s.src = '/idioma.js?v=2';
+  s.src = '/idioma.js?v=3';
   document.head.appendChild(s);
 })();
 
