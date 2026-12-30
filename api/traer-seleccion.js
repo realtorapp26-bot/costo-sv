@@ -33,6 +33,7 @@ import {
 } from '../lib/fichaRemax.js';
 import { contactoDesdeHtml, traerContacto } from '../lib/contactoRemax.js';
 import { areaConUnidad } from '../lib/areaRemax.js';
+import { fotosDePagina } from '../lib/fotosRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
@@ -148,11 +149,6 @@ function limpiarPrecio(precio) {
 }
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
-// Se busca dentro de src="..."/href="..." (no en texto libre) porque algunos
-// nombres de archivo de RE/MAX traen espacios sin codificar (ej. "Foto ataco
-// 1.jpg") -- un regex de texto libre corta la URL en el espacio y la pierde.
-// Entre comillas se puede permitir el espacio y luego codificarlo a mano.
-const REGEX_FOTOS = /(?:src|href)="(https?:\/\/[^"]+\.(?:jpg|jpeg|png|webp))"/gi;
 
 // Quita etiquetas HTML de los campos "publicremarks_*" (vienen con <p>/<br>
 // para formatear el texto en la página original) y las convierte en saltos
@@ -203,8 +199,7 @@ async function enriquecerConPaginaIndividual(propiedad) {
       descripcion = descM ? decodificarEntidades(descM[1]) : null;
     }
 
-    const fotos = [...new Set([...html.matchAll(REGEX_FOTOS)].map((m) => m[1].replace(/ /g, '%20')))]
-      .filter((u) => !/logo|favicon|icon|avatar|userfiles|profile/i.test(u));
+    const fotos = fotosDePagina(html);
 
     // El título de la tarjeta viene en inglés; el de la página individual,
     // en español. Si la página no lo trae (el agente lo dejó vacío) y el de

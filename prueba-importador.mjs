@@ -1,11 +1,15 @@
 // Pruebas de medidas y de las acciones del importador. Correr: node prueba-importador.mjs (sin red)
 import { areaConUnidad } from './lib/areaRemax.js';
+import { fotosDePagina } from './lib/fotosRemax.js';
 let fallos = 0;
 const ver = (n, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) fallos++; console.log(ok ? 'OK   ' : 'FALLA', n, ok ? '' : JSON.stringify(a)); };
 ver('coma de miles', areaConUnidad('1,098.25', 'Mt<sup>2</sup>'), '1,098.25 m²');
 ver('varas', areaConUnidad('148,000.00', 'Vr<sup>2</sup>'), '148,000 v²');
 ver('Sq. Vr.', areaConUnidad('817.20', 'Sq. Vr.'), '817.2 v²');
 ver('cero', areaConUnidad('0.00', 'Mt2'), null);
+const R = 'https://images.remax-ccamls.com/002522696027/original/';
+ver('fotos con marca de agua', fotosDePagina(`<img src="${R}IMG_1-logo_0782fbbfadfc4381ad998678e37f45cc336483d8.png"><img src="https://x.com/logo-remax.png"><a href="${R}Foto 2.jpg">`).length, 2);
+ver('foto repetida', fotosDePagina(`<img src="${R}IMG_8867-logo_b81b911c835946c0ae176df12021853cfc97d952.jpg"><img src="${R}IMG_8867-logo_d7e500a4207b4cdfaa0d1bae2021853cfc97d952.jpg">`).length, 1);
 ver('vacio', areaConUnidad(null, null), null);
 
 const info = { listingtitle_es: 'CASA EN VENTA EN PRUEBA', publicremarks_es: 'Casa amplia.', lotsizearea: '1,098.25', lotsizeUnit_es: 'Mt2', propertytype_es: 'Casa/Villa', Contracttype_es: 'Venta' };

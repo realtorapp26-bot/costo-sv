@@ -21,11 +21,14 @@ export async function cabecerasConSesion(): Promise<Record<string, string>> {
 // nombre de archivo -- no se puede excluir \s del patrón, solo saltos de
 // línea y las comillas/ángulos que sí delimitan el atributo HTML.
 const REGEX_FOTOS = /https?:\/\/[^\n\r"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\n\r"'<>]*)?/gi;
+// Las fotos con marca de agua se llaman "IMG_1-logo_….jpg": la carpeta con el
+// código de la propiedad manda sobre el nombre (ver lib/fotosRemax.js).
+const DE_LA_PROPIEDAD = /^https?:\/\/images\.remax-ccamls\.com\/\d{7,12}\//i;
 const EXCLUIR_FOTOS = /logo|favicon|icon|avatar|userfiles|\/photos\/[^/]*-min\.|agent|profile/i;
 
 export function extraerFotosDeTexto(texto: string): string[] {
   const encontradas = texto.match(REGEX_FOTOS) || [];
-  return [...new Set(encontradas)].filter((u) => !EXCLUIR_FOTOS.test(u));
+  return [...new Set(encontradas)].filter((u) => DE_LA_PROPIEDAD.test(u) || !EXCLUIR_FOTOS.test(u));
 }
 
 function enElSalvador(lat: number, lng: number) {
