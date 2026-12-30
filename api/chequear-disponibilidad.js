@@ -26,13 +26,16 @@
 // ============================================================
 
 import { enviarResumen } from '../lib/resumenDiario.js';
+import { informationDesdeHtml } from '../lib/tituloRemax.js';
+import { compararPrecio, precioDeInformation } from '../lib/precioRemax.js';
+import { avisarTelegram } from '../lib/telegram.js';
 
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SITE_URL = 'https://guerrero-properties.com';
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const HOST_CHEQUEABLE = /(^|\.)remax-ccamls\.com$/i;
 const TIMEOUT_MS = 8000;
-const CAMPOS = 'id,titulo,slug,link_referencia,fotos,captacion_propia';
+const CAMPOS = 'id,titulo,slug,link_referencia,fotos,captacion_propia,id_externo,precio,tipo_contrato,copy_venta,descripcion_original';
 
 // Días seguidos sin responder antes de ocultar la propiedad. Tres y no uno
 // porque el chequeo corre una vez al día: con uno, un corte de red o un rato
@@ -66,15 +69,20 @@ async function linkDeFichaVivo(url) {
   const corte = setTimeout(() => controlador.abort(), TIMEOUT_MS);
   try {
     const r = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: controlador.signal, redirect: 'manual' });
-    if (r.status === 200) return true;
+    if (r.status === 200) {
+      // La misma página trae el precio vigente. Si no se puede leer, la ficha
+      // sigue contando como viva: el precio nunca afecta la disponibilidad.
+      const html = await r.text().catch(() => '');
+      return { vivo: true, precioRemax: precioDeInformation(informationDesdeHtml(html)) };
+    }
     if (r.status >= 300 && r.status < 400) {
       const destino = (r.headers.get('location') || '').trim();
-      if (destino === '/' || destino === '') return false;
-      return null;
+      if (destino === '/' || destino === '') return { vivo: false };
+      return { vivo: null };
     }
-    return null;
+    return { vivo: null };
   } catch (e) {
-    return null;
+    return { vivo: null };
   } finally {
     clearTimeout(corte);
   }
@@ -83,14 +91,25 @@ async function linkDeFichaVivo(url) {
 async function chequearPropiedad(p) {
   let linkChequeable = false;
   let linkVivo = null;
+  let precioRemax = null;
   if (p.link_referencia) {
     try {
       const host = new URL(p.link_referencia).hostname;
       if (HOST_CHEQUEABLE.test(host)) {
         linkChequeable = true;
-        linkVivo = await linkDeFichaVivo(p.link_referencia);
+        const ficha = await linkDeFichaVivo(p.link_referencia);
+        linkVivo = ficha.vivo;
+        precioRemax = ficha.precioRemax || null;
       }
     } catch (e) { /* link mal formado -- se ignora, no es chequeable */ }
+  }
+
+  // Con link del sitio público (bloqueado para el servidor) la ficha se lee por
+  // su código en share.remax-ccamls.com. Solo para el precio: la disponibilidad
+  // de estas se sigue midiendo por la foto, como siempre.
+  if (!linkChequeable && p.link_referencia && /^\d{11,12}$/.test(p.id_externo || '')) {
+    const ficha = await linkDeFichaVivo(`https://share.remax-ccamls.com/show/3093/${p.id_externo.padStart(12, '0')}`);
+    precioRemax = ficha.precioRemax || null;
   }
 
   let fotoVivo = null;
@@ -107,7 +126,7 @@ async function chequearPropiedad(p) {
     motivo = 'La foto principal ya no carga';
   }
 
-  return { ...p, linkChequeable, linkVivo, fotoVivo, sospechosa, motivo };
+  return { ...p, precioRemax, linkChequeable, linkVivo, fotoVivo, sospechosa, motivo };
 }
 
 // Escribe en la propiedad. Si falla no se corta el chequeo de las demás: se
@@ -254,8 +273,41 @@ export default async function handler(req, res) {
       if (!tgRes.ok) console.error('chequear-disponibilidad telegram:', tgRes.status, await tgRes.text());
     }
 
+    // Precios iguales a RE/MAX (ver lib/precioRemax.js). Va en su propio try:
+    // si algo falla acá, el chequeo de disponibilidad ya quedó hecho.
+    const precios = { leidos: resultados.filter((p) => p.precioRemax).length, cambiados: [], porRevisar: [] };
+    try {
+      for (const p of resultados) {
+        const c = compararPrecio(p, p.precioRemax);
+        if (!c) continue;
+        const fila = { titulo: p.titulo, slug: p.slug || p.id, antes: c.antes, ahora: c.ahora };
+        if (c.accion === 'avisar') { precios.porRevisar.push({ ...fila, razon: c.razon }); continue; }
+        const ok = await guardar(serviceKey, p.id, { ...c.campos, updated_at: new Date().toISOString() });
+        if (ok) precios.cambiados.push(fila);
+        else precios.porRevisar.push({ ...fila, razon: 'no se pudo guardar' });
+      }
+      const linea = (f) => `• ${f.titulo}\n  ${f.antes} → ${f.ahora}${f.razon ? ` (${f.razon})` : ''}\n  ${SITE_URL}/propiedad/${encodeURIComponent(f.slug)}`;
+      const partes = [];
+      if (precios.cambiados.length) {
+        partes.push('💲 Precio actualizado en la web, igual que RE/MAX:\n\n' + precios.cambiados.map(linea).join('\n\n') +
+          '\n\nSi alguna está en un anuncio o en el catálogo de WhatsApp, cambiá el precio ahí también.');
+      }
+      // Los pendientes de revisar se repiten solo los lunes, para no mandar
+      // todos los días el mismo aviso de un precio que Walter dejó a propósito.
+      if (precios.porRevisar.length && new Date().getUTCDay() === 1) {
+        partes.push('👀 Precio distinto en RE/MAX, NO lo cambié (tu web → RE/MAX):\n\n' + precios.porRevisar.map(linea).join('\n\n'));
+      }
+      // Telegram corta en 4096 caracteres: cada bloque va en su mensaje.
+      for (const texto of partes) await avisarTelegram(texto.slice(0, 4000));
+    } catch (e) {
+      console.error('chequear-disponibilidad precios:', e);
+      precios.error = e.message;
+    }
+    console.log(`precios RE/MAX: ${precios.leidos} leidos de ${propiedades.length}, ${precios.cambiados.length} cambiados, ${precios.porRevisar.length} por revisar`);
+
     res.status(200).json({
       ok: true,
+      precios,
       total: propiedades.length,
       con_contador: conContador,
       ocultadas: ocultadas.map((p) => ({ titulo: p.titulo, slug: p.slug, motivo: p.motivo, dias: p.dias })),
