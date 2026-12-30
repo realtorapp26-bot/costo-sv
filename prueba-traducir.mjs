@@ -1,6 +1,7 @@
 // Pruebas de la traducción. Correr: node prueba-traducir.mjs (no usa red)
 import { readFileSync } from 'node:fs';
-import { normalizar, plantilla, textosDeHtml, numerosIntactos, paginaValida } from './lib/traducir.js';
+process.env.TRADUCIR_ESPERA_MS = '1';
+const { normalizar, plantilla, textosDeHtml, numerosIntactos, paginaValida } = await import('./lib/traducir.js');
 let fallos = 0;
 const ver = (n, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) fallos++; console.log(ok ? 'OK   ' : 'FALLA', n, ok ? '' : JSON.stringify(a)); };
 const nav = readFileSync(new URL('./idioma.js', import.meta.url), 'utf8');
@@ -20,11 +21,12 @@ ver('paginas', ['/', '/comprar.html', '/propiedad/casa-1', '/panel.html', '/prop
 
 // La función completa, con red simulada
 Object.assign(process.env, { ANTHROPIC_API_KEY: 'x', SUPABASE_SERVICE_ROLE_KEY: 'x' });
+let rechazos = 2;
 const guardado = {}; let ia = 0; let bucket = false;
 const J = (b, s = 200) => new Response(typeof b === 'string' ? b : JSON.stringify(b), { status: s });
 globalThis.fetch = async (u, o = {}) => {
   u = String(u);
-  if (u.includes('anthropic')) { ia++; const e = JSON.parse(JSON.parse(o.body).messages[0].content); return J({ content: [{ type: 'text', text: '```json\n' + JSON.stringify(Object.fromEntries(Object.entries(e).map(([k, v]) => [k, 'FR ' + v]))) + '\n```' }], usage: { input_tokens: 5, output_tokens: 5 } }); }
+  if (u.includes('anthropic')) { if (rechazos-- > 0) return J('ocupado', 429); ia++; const e = JSON.parse(JSON.parse(o.body).messages[0].content); return J({ content: [{ type: 'text', text: '```json\n' + JSON.stringify(Object.fromEntries(Object.entries(e).map(([k, v]) => [k, 'FR ' + v]))) + '\n```' }], usage: { input_tokens: 5, output_tokens: 5 } }); }
   if (u.endsWith('/storage/v1/bucket')) { bucket = true; return J({}); }
   if (u.includes('/storage/')) { const k = u.split('traducciones/')[1]; if (o.method === 'POST') { if (!bucket) return J('no', 404); guardado[k] = JSON.parse(o.body); return J({}); } return guardado[k] ? J(guardado[k]) : J('no', 404); }
   if (u.includes('guerrero-properties.com')) return u.includes('no-existe') ? J('x', 404) : J('<p>Hola vecino</p><p>Precio: $100,000</p>');

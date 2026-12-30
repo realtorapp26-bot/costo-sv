@@ -171,13 +171,18 @@
       aviso.textContent = idioma === 'fr' ? 'Traduction en cours…' : 'Translating…';
       document.body.appendChild(aviso);
     }, 700);
-    fetch('/api/traducir?l=' + idioma + '&p=' + encodeURIComponent(paginaActual()))
+    function pedir(quedan) {
+      return fetch('/api/traducir?l=' + idioma + '&p=' + encodeURIComponent(paginaActual()))
       .then(function (r) { if (!r.ok) throw new Error('traducir ' + r.status); return r.json(); })
       .then(function (d) {
         textos = d.textos || {};
         try { sessionStorage.setItem(clave, JSON.stringify(textos)); } catch (e) { /* lleno: se pide de nuevo */ }
         aplicar();
-      })
+        // Quedó a medias (mucha gente a la vez): se piden solo las que faltan.
+        if (d.completa === false && quedan) return new Promise(function (s) { setTimeout(s, 4000); }).then(function () { return pedir(quedan - 1); });
+      });
+    }
+    pedir(2)
       .catch(function (e) { console.error(e); })
       .then(function () { clearTimeout(reloj); if (aviso) aviso.remove(); });
   }
