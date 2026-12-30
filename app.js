@@ -50,6 +50,24 @@ window.imgOpt = function (url, w, q) {
   return '/_vercel/image?url=' + encodeURIComponent(url) + '&w=' + imgOptTamano(w) + '&q=' + (q || 75);
 };
 
+// Idioma elegido (ver idioma.js). Se lee acá, antes que nada, porque los
+// mensajes de WhatsApp también salen en ese idioma.
+window.GP_IDIOMA = (function () {
+  var validos = { es: 1, en: 1, fr: 1 };
+  var l = null;
+  try { l = new URLSearchParams(location.search).get('lang'); } catch (e) { /* noop */ }
+  if (validos[l]) { try { localStorage.setItem('gp_idioma', l); } catch (e) { /* noop */ } return l; }
+  try { l = localStorage.getItem('gp_idioma'); } catch (e) { l = null; }
+  // La página escrita en inglés se queda en inglés, salvo que hayan elegido francés.
+  if (document.documentElement.lang === 'en') return l === 'fr' ? 'fr' : 'en';
+  return validos[l] ? l : 'es';
+})();
+(function () {
+  var s = document.createElement('script');
+  s.src = '/idioma.js?v=1';
+  document.head.appendChild(s);
+})();
+
 (function () {
   const CFG = window.SITE_CONFIG || {};
   const WA_NUMBER = String(CFG.WHATSAPP_NUMBER || '').replace(/\D/g, '');
@@ -62,6 +80,22 @@ window.imgOpt = function (url, w, q) {
   const EN = document.documentElement.lang === 'en';
   const tx = (es, en) => (EN ? en : es);
   const esMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  // Mensaje de WhatsApp en el idioma del visitante. Walter lo recibe así y sabe
+  // en qué idioma contestar. El título de la propiedad queda igual, para que la
+  // reconozca, y también el link.
+  function mensajeEnIdioma(mensaje) {
+    const l = window.GP_IDIOMA;
+    if (l !== 'fr' && !(l === 'en' && !EN)) return mensaje;
+    const titulo = (mensaje.match(/"([^"]+)"/) || mensaje.match(/me interesa: ([^\n]+)/) || [])[1];
+    const link = (mensaje.match(/https?:\/\/\S+/) || [''])[0];
+    const texto = l === 'fr'
+      ? (titulo ? `Bonjour Walter, je suis intéressé(e) par "${titulo}" au Salvador. Pouvez-vous m'en dire plus ?`
+        : "Bonjour Walter, je souhaite des renseignements sur l'immobilier au Salvador.")
+      : (titulo ? `Hi Walter, I'm interested in "${titulo}" in El Salvador. Could you tell me more?`
+        : "Hi Walter, I'd like information about real estate in El Salvador.");
+    return link ? texto + ' ' + link : texto;
+  }
 
   function mapInteres(path) {
     if (path.includes('vender')) return 'vender';
@@ -408,7 +442,7 @@ window.imgOpt = function (url, w, q) {
     (root || document).querySelectorAll('a[data-whatsapp]').forEach((a) => {
       if (a.dataset.waListo) return; // no duplicar el listener de click
       a.dataset.waListo = '1';
-      const mensaje = a.getAttribute('data-wa') || waMessage || 'Hola Walter, me gustaría recibir asesoría inmobiliaria.';
+      const mensaje = mensajeEnIdioma(a.getAttribute('data-wa') || waMessage || 'Hola Walter, me gustaría recibir asesoría inmobiliaria.');
       a.href = waLink(mensaje); // respaldo por si el click no llega a dispararse por JS
       if (!esMobile) { a.target = '_blank'; a.rel = 'noopener'; }
       a.addEventListener('click', (e) => {

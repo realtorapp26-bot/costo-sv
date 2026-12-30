@@ -38,7 +38,7 @@ const EXCLUIR = new Set([
   // Tipos de revisar-ficha.js para el panel nuevo: no son parte del sitio.
   'revisar-ficha.d.ts',
   'prueba-leadmeta.mjs', 'prueba-fichas.mjs', 'prueba-buscador.mjs', 'prueba-contactos.mjs', 'prueba-respuesta-ia.mjs', 'prueba-emparejar.mjs',
-  'prueba-fichaseo.mjs', 'prueba-buscador-web.mjs', 'prueba-precios.mjs', 'prueba-importador.mjs',
+  'prueba-fichaseo.mjs', 'prueba-buscador-web.mjs', 'prueba-precios.mjs', 'prueba-importador.mjs', 'prueba-traducir.mjs',
 ]);
 
 function log(msg) {

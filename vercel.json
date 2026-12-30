@@ -142,6 +142,15 @@
       ]
     },
     {
+      "source": "/idioma.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/app.js",
       "headers": [
         {
