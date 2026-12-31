@@ -156,6 +156,11 @@ archivo. Para ver qué falta: abrir la página con `?lang=fr` y correr
 `gpSinTraducir()` en la consola. `normalizar`, `plantilla` y `tieneRenglones`
 están duplicadas en `idioma.js` y tienen que ser iguales (`prueba-traducir.mjs`).
 
+### Qué se muestra primero
+`interes()` en `buscador.js` ordena la lista y las filas de la portada: propias, playa, ciudad cara (450k+) o barata (hasta 150k); la
+ciudad de precio medio baja, y lo que queda a más de hora y media de San Salvador va al final salvo que pase del millón. Es la
+estrategia que pidió Walter el 30-dic-2026 según lo que vende. No esconde nada.
+
 ### Noticias
 `noticias.html` es la única fuente: cada nota es un `<article class="no-i" id="...">`, la más nueva arriba. La portada toma
 las 3 últimas al compilar (`build-listado.mjs`). `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea

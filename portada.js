@@ -22,7 +22,7 @@
   }
 
   function armar(propiedades, u) {
-    var ix = propiedades.map(B.indexar), F = function (f) { return B.filtrar(ix, f); }, usadas = {}, h = {};
+    var ix = propiedades.map(B.indexar), F = function (f) { return B.ordenar(B.filtrar(ix, f)); }, usadas = {}, h = {};
     h.tipos = Object.keys(ICONO).map(function (k) {
       var n = F({ tipo: k }).length;
       return n ? '<a' + (k === 'elite' ? ' class="pt-elite"' : '') + ' href="' + esc(B.url({ tipo: k })) + '"><i class="fas ' + ICONO[k] + '" aria-hidden="true"></i><span>' + (NOMBRE[k] || B.TIPOS[k].n) + '</span><small>' + n + '</small></a>' : '';
@@ -37,7 +37,7 @@
     }).join('');
     var fila = function (l, n) { return l.slice(0, n || 10).map(function (x) { return tarjeta(x, u); }).join(''); };
     h.nuevas = fila(ix.slice().sort(function (a, b) { return String(b.p.created_at).localeCompare(String(a.p.created_at)); }));
-    h.playa = fila(F({ tipo: 'casaplaya' })); h.casas = fila(F({ op: 'venta', tipo: 'casa', zona: 'San Salvador', min: 100000, max: 200000 })); h.premium = fila(F({ op: 'venta', tipo: 'casa', zona: 'Santa Elena, Escalón y San Benito', min: 200000, max: 600000 })); h.renta = fila(F({ op: 'alquiler', tipo: 'comercial', min: 2000 })); h.aptos = fila(F({ op: 'venta', tipo: 'apartamento' })); h.terrenos = fila(F({ op: 'venta', tipo: 'terreno' }));
+    h.playa = fila(F({ tipo: 'casaplaya' })); h.casas = fila(F({ op: 'venta', tipo: 'casa', zona: 'San Salvador', min: 100000, max: 200000 })); h.premium = fila(F({ op: 'venta', tipo: 'casa', zona: 'Santa Elena, Escalón y San Benito', min: 400000 })); h.renta = fila(F({ op: 'alquiler', tipo: 'comercial', min: 2000 })); h.aptos = fila(F({ op: 'venta', tipo: 'apartamento' })); h.terrenos = fila(F({ op: 'venta', tipo: 'terreno' }));
     h.enlaces = ['casa', 'terreno', 'apartamento', 'casaplaya'].map(function (k) {
       var l = F({ tipo: k, op: 'venta' });
       return '<div><h3>' + B.TIPOS[k].n + ' en venta</h3><ul>' + B.contarZonas(l).slice(0, 7).map(function (z) {

@@ -338,7 +338,7 @@
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=2"></script>
     <script src="app.js?v=4"></script>
-    <script src="buscador.js?v=8"></script>
+    <script src="buscador.js?v=9"></script>
     <script>
         (function () {
             const CFG = window.SITE_CONFIG || {};
@@ -505,7 +505,7 @@
                 const vacioMsg = document.getElementById('grid-vacio-msg');
                 let lista = B.filtrar(indice, filtros);
                 const por = { nuevas: (a, b) => String(b.p.created_at).localeCompare(String(a.p.created_at)), barato: (a, b) => a.precio - b.precio, caro: (a, b) => b.precio - a.precio }[orden];
-                if (por) lista = lista.slice().sort(por);
+                lista = por ? lista.slice().sort(por) : B.ordenar(lista);
                 filtradas = lista.map((x) => x.p);
                 pintarFiltros();
 

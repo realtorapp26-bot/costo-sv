@@ -205,7 +205,9 @@ export async function generarListados(destino) {
   const rutaProps = join(destino, 'propiedades.html');
   if (existsSync(rutaProps)) {
     let html = readFileSync(rutaProps, 'utf8');
-    const primeras = propiedades.slice(0, POR_PAGINA)
+    // Mismo orden que muestra el navegador (interes() en buscador.js).
+    const B = globalThis.BuscadorGP;
+    const primeras = B.ordenar(propiedades.map(B.indexar)).slice(0, POR_PAGINA).map((x) => propiedades.find((p) => p.id === x.p.id))
       .map((p, i) => tarjeta(p, i)).join('\n                ');
     let salida = entreMarcas(html, 'LISTADO', '\n                ' + primeras + '\n            ');
     if (!salida) throw new Error('propiedades.html: faltan los marcadores LISTADO');

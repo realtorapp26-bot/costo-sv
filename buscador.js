@@ -130,6 +130,35 @@
     return { p: p, texto: todo, precio: precio, tipos: tipos, op: op, zonas: zonas, hab: parseInt(p.habitaciones, 10) || 0 };
   }
 
+  // ---------- qué se muestra primero ----------
+  // Lo que Walter ve que se vende (30-dic-2026): playa; en la ciudad, lo caro o
+  // lo muy barato, no lo de precio medio; y lejos de San Salvador solo si pasa
+  // del millón. Ordena la lista, no esconde nada.
+  // Minutos aproximados en carro desde San Salvador; gana el primero que calza.
+  var MINUTOS = [
+    [190, /la union|maculis|conchagua/], [150, /san miguel(?! de)/], [130, /barra de santiago/], [120, /chalatenango|la palma|san ignacio|miramundo|las pilas/],
+    [110, /ahuachapan|apaneca|ataco/], [100, /juayua|nahuizalco|los naranjos|salcoatitan/], [95, /acajutla|cobanos|metalio|salinitas/], [80, /sonsonate|armenia/],
+    [75, /costa del sol|golden lake|la herradura|san marcelino|jaltepeque|santa ana|suchitoto|zacatecoluca|santiago nonualco/],
+    [60, /tamanique|el zonte|el tunco|sunzal|atami|palmarcito|toluca|taquillo|mizata/], [55, /san luis talpa|amatecampo|zunganera|pimental|las hojas|san juan talpa/],
+    [45, /san diego|san blas|conchalio|las flores|la libertad la libertad|puerto de la libertad/], [40, /zaragoza|villanueva|lourdes|colon|tepecoyo|huizucar/],
+  ];
+  function minutos(x) { for (var i = 0; i < MINUTOS.length; i++) if (MINUTOS[i][1].test(x.texto)) return MINUTOS[i][0]; return 25; }
+  function interes(x) {
+    var es = function (t) { return x.tipos.indexOf(t) >= 0; }, n = 0, min = minutos(x);
+    if (x.p.captacion_propia) n += 100;
+    if (es('playa')) n += es('terreno') ? 30 : 50;
+    else if (x.op === 'alquiler') n += es('comercial') && x.precio >= 2000 ? 25 : 10;
+    else if (es('elite')) n += 35;
+    else if (es('campo')) n += 15;
+    else if (es('casa') || es('apartamento')) n += x.precio >= 450000 ? 30 : (x.precio <= 150000 ? 25 : 5);
+    else n += 10;
+    if (min <= 60) n += 15; else if (min <= 80) n += 8; else if (min > 95 && x.precio < 1000000) n -= 25;
+    return n;
+  }
+  function ordenar(lista) {
+    return lista.map(function (x, i) { return { x: x, i: i, n: interes(x) }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (o) { return o.x; });
+  }
+
   var VOCAB = [];
   Object.keys(TIPOS).forEach(function (k) { VOCAB = VOCAB.concat(TIPOS[k].w); });
   Object.keys(OPS).forEach(function (k) { VOCAB = VOCAB.concat(OPS[k]); });
@@ -316,7 +345,7 @@
     }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).forEach(function (x) { agrega({ op: f.op, tipo: x.k, zona: zonaFoco, max: f.max, min: f.min, hab: f.hab }); });
     if (f.tipo && !f.zona && !porZona) contarZonas(filtrar(indice, junta(f))).slice(0, 4).forEach(function (z) { agrega({ op: f.op, tipo: f.tipo, zona: z.zona, max: f.max, min: f.min, hab: f.hab, resto: f.resto }); });
 
-    var props = filtrar(indice, full);
+    var props = ordenar(filtrar(indice, full));
     if (!props.length && busquedas[0]) props = filtrar(indice, busquedas[0].f);
     // Nada con esas palabras: se ofrece lo mismo sin la palabra que nadie usa.
     if (!busquedas.length && f.resto.length && (f.tipo || f.zona)) { agrega({ op: f.op, tipo: f.tipo, zona: f.zona, max: f.max, min: f.min, hab: f.hab }); if (busquedas[0]) props = filtrar(indice, busquedas[0].f); }
@@ -366,5 +395,5 @@
     return { cerrar: cerrar, pintar: pintar };
   }
 
-  raiz.BuscadorGP = { norm: norm, ficha: ficha, esc: esc, dinero: dinero, indexar: indexar, entender: entender, correccion: correccion, filtrar: filtrar, sugerir: sugerir, titulo: titulo, url: url, deUrl: deUrl, contarZonas: contarZonas, montar: montar, TIPOS: TIPOS, ZONAS: ZONAS };
+  raiz.BuscadorGP = { norm: norm, ficha: ficha, esc: esc, dinero: dinero, indexar: indexar, entender: entender, correccion: correccion, filtrar: filtrar, ordenar: ordenar, interes: interes, minutos: minutos, sugerir: sugerir, titulo: titulo, url: url, deUrl: deUrl, contarZonas: contarZonas, montar: montar, TIPOS: TIPOS, ZONAS: ZONAS };
 })(typeof window !== 'undefined' ? window : globalThis);
