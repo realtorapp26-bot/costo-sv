@@ -1204,3 +1204,5 @@ footer {
 @media (min-width: 901px) and (max-width: 1240px) { .nav-links { gap: 1.15rem; } .nav-links a { font-size: .88rem; white-space: nowrap; } .nav-links .btn { padding: 9px 14px; } }
 /* Con "Noticias" el menú no entra en pantallas medianas: ahí Costo de Vida queda en el pie. */
 @media (min-width: 901px) and (max-width: 1240px) { .nav-links a[data-menu=extra] { display: none; } }
+@media (min-width: 901px) { html:not([lang=es]):not([lang=en]) .nav-links a[data-menu=extra] { display: none; } }
+@media (min-width: 1441px) { .nav-links { gap: 1.6rem; } }

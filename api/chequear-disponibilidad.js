@@ -29,6 +29,7 @@ import { enviarResumen } from '../lib/resumenDiario.js';
 import { informationDesdeHtml } from '../lib/tituloRemax.js';
 import { compararPrecio, precioDeInformation } from '../lib/precioRemax.js';
 import { avisarTelegram } from '../lib/telegram.js';
+import { avisarNoticias } from '../lib/avisoNoticias.js';
 
 const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
 const SITE_URL = 'https://guerrero-properties.com';
@@ -173,6 +174,7 @@ export default async function handler(req, res) {
   // try: si el chequeo falla, el resumen se manda igual, y al revés.
   const resumenManana = await enviarResumen({ momento: 'manana' })
     .catch((e) => { console.error('chequear-disponibilidad resumen:', e); return { error: e.message }; });
+  await avisarNoticias().catch((e) => console.error('chequear-disponibilidad noticias:', e));
 
   try {
     // dias_sin_responder lo agrega la migración

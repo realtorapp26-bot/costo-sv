@@ -16,6 +16,8 @@ for (const [, atr, c] of notas) {
   const id = (atr.match(/id="([a-z0-9-]+)"/) || [])[1];
   const hasta = (atr.match(/data-hasta="([^"]*)"/) || [])[1];
   if (!id) e('falta id'); else if (ids.has(id)) e('id repetido'); else ids.add(id);
+  const pub = (atr.match(/data-pub="([^"]*)"/) || [])[1];
+  if (pub !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(pub) || pub > hoy)) e('data-pub mal escrito o futuro');
   if (hasta !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(hasta)) e('data-hasta mal escrito');
   if (h3.length < 20 || h3.length > 130) e('título de ' + h3.length + ' letras (20 a 130)');
   const t = c.match(/<time datetime="(\d{4})-(\d{2})-(\d{2})">([^<]+)<\/time>/);
@@ -38,5 +40,7 @@ for (const [, atr, c] of notas) {
   if (PROHIBIDO.test(c)) e('frase prohibida: ' + c.match(PROHIBIDO)[0]);
   if (/<(script|iframe|img|form|style)\b|\son\w+=/i.test(c)) e('código no permitido');
 }
+const { noticiasDelDia } = await import('./lib/avisoNoticias.js');
+if (noticiasDelDia('<article class="no-i" id="a" data-pub="2026-12-31"><h3>Hola</h3></article><article class="no-i" id="b"><h3>No</h3></article>', '2026-12-31').map((n) => n.id + n.titulo).join() !== 'aHola') errores.push('el aviso de Telegram no encuentra las notas del día');
 if (errores.length) { console.error('❌ Noticias:\n' + errores.join('\n')); process.exit(1); }
 console.log(`✅ Noticias: ${notas.length} revisadas, todo bien`);
