@@ -27,7 +27,7 @@ const PROPS = [
        construccion; el lote de cada comprador se confirma al reservar. */
     id:"casa4", n:1, name:"Casa nueva", sub:"Por construir · entrega diciembre 2027",
     ubicacion:"Se confirma al reservar",
-    price:"$350,000", priceRegular:"$400,000", tag:"$350,000", eyebrow:"Casa nueva", priceNote:"Promoción en plano, amueblada. Terminada cuesta $400,000 sin muebles. Reservas a partir de febrero de 2027.", poly:7, lote:"4", xy:[342,776],
+    price:"$400,000", tag:"$400,000", eyebrow:"Casa nueva", priceNote:"Precio de la casa terminada, sin muebles. Reservas a partir de febrero de 2027.", poly:7, lote:"4", xy:[342,776],
     kv:[["Estado","Por construir"],["Construcción","350 m² en 2 niveles"],["Terreno","≈ 320 m², varía según el lote"],["Entrega estimada","Diciembre de 2027"]]
   },
   {

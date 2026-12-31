@@ -748,11 +748,10 @@
                 <h1 class="hero-title">Casa nueva en Golden Lake</h1>
                 <p class="hero-subtitle gl-hero-sub">Cinco habitaciones y piscina privada en una comunidad cerrada. Por construir: las próximas casas se entregan en diciembre de 2027 (fecha estimada).</p>
                 <div class="gl-hero-oferta">
-                    <div><span>Promoción en plano, amueblada</span><strong>$350,000</strong></div>
-                    <div><span>Terminada, sin muebles</span><b>$400,000</b></div>
+                    <div><span>Precio de venta</span><strong>$400,000</strong></div>
                 </div>
                 <div class="hero-buttons gl-hero-cta">
-                    <a data-whatsapp data-wa="Hola Walter, vi la casa nueva de Golden Lake en promoción a $350,000 y quiero más información." href="#" class="btn btn-gold"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
+                    <a data-whatsapp data-wa="Hola Walter, vi la casa nueva de Golden Lake a $400,000 y quiero más información." href="#" class="btn btn-gold"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
                     <a href="#gl-video-nuevo" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.55);">Ver el video</a>
                 </div>
                 <p class="gl-hero-nota">Imagen ilustrativa (render)</p>
@@ -867,15 +866,15 @@
     <!-- Precio -->
     <section class="section" id="gl-precio">
         <div class="container gl-precio-caja">
-            <h2 class="section-title">Precio en promoción</h2>
-            <p class="section-subtitle">Casa nueva de 350 m² en dos niveles, por construir. En promoción se entrega amueblada; pedime el detalle de lo que incluye. La misma casa, comprada ya terminada, cuesta $400,000 y va sin muebles.</p>
+            <h2 class="section-title">Precio de venta</h2>
+            <p class="section-subtitle">Casa nueva de 350 m² en dos niveles, por construir. Se entrega sin muebles.</p>
             <div class="gl-prima">
-                <div><span>Precio en plano, amueblada</span><p>Reservas a partir de febrero de 2027</p></div>
-                <strong>$350,000</strong>
+                <div><span>Precio de la casa</span><p>Reservas a partir de febrero de 2027</p></div>
+                <strong>$400,000</strong>
             </div>
             <p class="gl-letra">Precio sujeto a disponibilidad. Los gastos legales de la compra van por cuenta del comprador. La cuota de mantenimiento es de $60 al mes.</p>
             <div class="gl-acciones">
-                <a data-whatsapp data-wa="Hola Walter, me interesa la casa nueva de Golden Lake en promoción ($350,000). ¿Me das más información?" href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
+                <a data-whatsapp data-wa="Hola Walter, me interesa la casa nueva de Golden Lake ($400,000). ¿Me das más información?" href="#" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
                 <button type="button" class="btn gl-btn-linea" onclick="window.abrirDossierGL && window.abrirDossierGL()"><i class="fas fa-file-arrow-down"></i> Descargar el dossier</button>
             </div>
         </div>
@@ -1514,7 +1513,7 @@
                 // Sol"): para un lector de pantalla era la misma foto repetida
                 // 23 veces. Numerarlas no inventá nada y las distingue.
                 cont.innerHTML = fotos.map((f, i) => `
-                    <a href="${f}" target="_blank" rel="noopener"><img src="${window.imgOpt(f, 400, 70)}" onerror="this.onerror=null;this.src='${f}'" alt="Golden Lake, Costa del Sol — foto ${i + 1} de ${fotos.length}" loading="lazy" decoding="async" onerror="this.closest('a').remove()"></a>
+                    <a href="${f}" target="_blank" rel="noopener"><img src="${window.imgOpt(f, 400, 70)}" onerror="if(!this.dataset.orig){this.dataset.orig=1;this.src='${f}';}else{this.onerror=null;this.closest('a').remove();}" alt="Golden Lake, Costa del Sol — foto ${i + 1} de ${fotos.length}" loading="lazy" decoding="async"></a>
                 `).join('');
                 // En PC se muestran 10 y el resto se abre con el botón; en
                 // celular la galería se desliza, así que van todas.
@@ -1659,7 +1658,7 @@
             cargarInventario();
         })();
     </script>
-    <script src="dossier-golden-lake.js?v=5"></script>
-    <script src="plano-golden-lake.js?v=13"></script>
+    <script src="dossier-golden-lake.js?v=6"></script>
+    <script src="plano-golden-lake.js?v=14"></script>
 </body>
 </html>
