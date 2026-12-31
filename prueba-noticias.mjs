@@ -1,6 +1,6 @@
 // Control de sensatez de noticias.html. Correr: node prueba-noticias.mjs (no usa red)
 // Lo usa la tarea diaria que publica sola: si algo de acá falla, NO se publica.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./noticias.html', import.meta.url), 'utf8');
 const errores = [];
 const hoy = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10); // hora de El Salvador
@@ -10,7 +10,11 @@ const PROHIBIDO = /ganancia (segura|garantizada)|sin riesgo|garantizad[oa]|urgen
 const notas = [...html.matchAll(/<article class="no-i"([^>]*)>([\s\S]*?)<\/article>/g)];
 if (!notas.length) errores.push('no hay noticias');
 const ids = new Set(); const links = new Set(); let anterior = '9999';
-for (const [, atr, c] of notas) {
+for (const [, atr, entero] of notas) {
+  // La foto va primero y sale del banco propio (assets/noticias): las de los periódicos tienen dueño.
+  const FOTO = /<figure><img src="(assets\/noticias\/[a-z0-9-]+\.webp)" alt="([^"]{10,120})" width="960" height="600" loading="lazy" decoding="async"><figcaption>Imagen ilustrativa<\/figcaption><\/figure>/;
+  const foto = entero.match(FOTO);
+  const c = entero.replace(FOTO, '');
   const h3 = (c.match(/<h3>([\s\S]*?)<\/h3>/) || [])[1] || '';
   const e = (m) => errores.push(`"${h3.slice(0, 50)}": ${m}`);
   const id = (atr.match(/id="([a-z0-9-]+)"/) || [])[1];
@@ -29,6 +33,9 @@ for (const [, atr, c] of notas) {
     anterior = f;
   }
   const ps = [...c.matchAll(/<p(?: class="[^"]*")?>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  if (!foto) e('falta la foto, o no tiene el formato exacto'); else if (!existsSync(new URL('./' + foto[1], import.meta.url))) e('no existe la foto ' + foto[1]);
+  const an = ps.find((p) => /^Análisis: ?\S/.test(p)) || '';
+  if (an.length < 120 || an.length > 600) e('el análisis tiene ' + an.length + ' letras (120 a 600)');
   if (!ps.some((p) => /^Para vos: ?\S/.test(p))) e('falta "Para vos:"');
   if (!ps[0] || ps[0].length < 80 || ps[0].length > 700) e('la nota tiene ' + (ps[0] || '').length + ' letras (80 a 700)');
   const l = (c.match(/<p class="no-f">[\s\S]*?href="([^"]+)"/) || [])[1];

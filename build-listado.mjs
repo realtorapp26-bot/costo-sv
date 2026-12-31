@@ -176,10 +176,10 @@ const ESTILO_INDICE = `<style>
 function ultimasNoticias(html, cuantas = 3) {
   const hoy = new Date().toISOString().slice(0, 10);
   return [...html.matchAll(/<article class="no-i" id="([^"]+)"([^>]*)>([\s\S]*?)<\/article>/g)]
-    .map(([, id, resto, c]) => ({ id, hasta: (resto.match(/data-hasta="([^"]+)"/) || [])[1], fecha: c.match(/datetime="([^"]+)"/)[1], tiempo: c.match(/<time[\s\S]*?<\/time>/)[0], titulo: c.match(/<h3>([\s\S]*?)<\/h3>/)[1], paraVos: (c.match(/<b>Para vos:<\/b>\s*([^.]*\.)/) || [])[1] || '' }))
+    .map(([, id, resto, c]) => ({ id, hasta: (resto.match(/data-hasta="([^"]+)"/) || [])[1], fecha: c.match(/datetime="([^"]+)"/)[1], foto: (c.match(/<img [^>]*src="(assets\/noticias\/[a-z0-9-]+\.webp)"/) || [])[1], tiempo: c.match(/<time[\s\S]*?<\/time>/)[0], titulo: c.match(/<h3>([\s\S]*?)<\/h3>/)[1], paraVos: (c.match(/<b>Para vos:<\/b>\s*([^.]*\.)/) || [])[1] || '' }))
     .filter((n) => !n.hasta || n.hasta >= hoy)
     .sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, cuantas)
-    .map((n) => `<a href="noticias.html#${n.id}"${n.hasta ? ` data-hasta="${n.hasta}"` : ''}>${n.tiempo}<strong>${n.titulo}</strong><span>${n.paraVos.replace(/^./, (x) => x.toUpperCase())}</span></a>`).join('');
+    .map((n) => `<a href="noticias.html#${n.id}"${n.hasta ? ` data-hasta="${n.hasta}"` : ''}>${n.foto ? `<img src="${n.foto}" alt="" width="960" height="600" loading="lazy" decoding="async">` : ''}${n.tiempo}<strong>${n.titulo}</strong><span>${n.paraVos.replace(/^./, (x) => x.toUpperCase())}</span></a>`).join('');
 }
 
 function entreMarcas(html, marca, contenido) {

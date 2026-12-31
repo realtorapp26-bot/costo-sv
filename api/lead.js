@@ -32,12 +32,32 @@ import { guardarContrato } from '../lib/guardarContrato.js';
 import { guardarCarta, TIPOS_CARTA } from '../lib/guardarCarta.js';
 import { obtenerContrato } from '../lib/obtenerContrato.js';
 import { obtenerBorradorOferta } from '../lib/obtenerBorradorOferta.js';
-import { frenar } from '../lib/limitarEnvios.js';
+import { frenar, ipDe, permitir } from '../lib/limitarEnvios.js';
+import { darMeGusta, leerMeGusta } from '../lib/meGusta.js';
 
 export default async function handler(req, res) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) {
     res.status(500).json({ error: 'Falta configurar SUPABASE_SERVICE_ROLE_KEY en Vercel' });
+    return;
+  }
+
+  // Corazones de las noticias (noticias.js). Van antes del freno de los
+  // formularios y con el suyo propio: que alguien dé muchos "me gusta" no
+  // puede impedir que entre un lead.
+  const esMeGusta = req.method === 'GET' ? req.query?.me_gusta : req.method === 'POST' && req.body?.me_gusta;
+  if (esMeGusta) {
+    try {
+      if (req.method === 'POST' && !permitir('mg:' + ipDe(req), 30)) {
+        res.status(429).json({ error: 'Muchos seguidos. Probá en unos minutos.' });
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).json(req.method === 'GET' ? await leerMeGusta(serviceKey) : await darMeGusta(req.body, serviceKey));
+    } catch (err) {
+      console.error('api/lead me_gusta:', err.message);
+      res.status(err.estado || 503).json({ error: 'No disponible' });
+    }
     return;
   }
 

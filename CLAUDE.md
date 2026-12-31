@@ -166,7 +166,9 @@ estrategia que pidió Walter el 30-dic-2026 según lo que vende. No esconde nada
 términos leer sus anuncios con robots: no automatizar esa lectura sin permiso escrito. Los lunes avisa `lib/avisoCaptacion.js`.
 
 ### Noticias
-`noticias.html` es la única fuente: cada nota es un `<article class="no-i" id="...">`, la más nueva arriba. La portada toma
+`noticias.html` es la única fuente: cada nota es un `<article class="no-i" id="...">`, la más nueva arriba. Cada una lleva foto de
+`assets/noticias/` (banco propio con fotos de sus propiedades; nunca fotos de periódicos), qué pasó, "Análisis:" y "Para vos:". El corazón lo
+pone `noticias.js` y cuenta en `noticias_me_gusta` vía `/api/lead` (`lib/meGusta.js`); si esa tabla no existe, el botón no sale. La portada toma
 las 3 últimas al compilar (`build-listado.mjs`). `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea
 programada publica cada mañana (Walter lo autorizó el 30-dic-2026); `node prueba-noticias.mjs` tiene que pasar antes de subir.
 
