@@ -158,7 +158,7 @@ están duplicadas en `idioma.js` y tienen que ser iguales (`prueba-traducir.mjs`
 
 ### Qué se muestra primero
 `interes()` en `buscador.js` ordena la lista y las filas de la portada: propias, playa, ciudad cara (450k+) o barata (hasta 150k); la
-ciudad de precio medio baja, y lo que queda a más de hora y media de San Salvador va al final salvo que pase del millón. Es la
+ciudad de precio medio baja, y lo que queda a más de hora y media de San Salvador va al final salvo que pase del millón o sea San Miguel o La Unión. Es la
 estrategia que pidió Walter el 30-dic-2026 según lo que vende. No esconde nada.
 
 ### Noticias

@@ -35,8 +35,8 @@ ok('casa de playa de lujo', 'Rancho de pl');
 ok('casa de lujo en escalon', '');
 ok('teren sub 300 mii', 'Terreno en V|Terreno en M'); // rumano
 ok('casă de vânzare până la 400 mii', 'Casa en Vent|Casa de play');
-const orden = B.ordenar([P('Casa en San Miguel', 'San Miguel, San Miguel', '$250,000', 'Casa/Villa'), P('Casa en Santa Tecla', 'Santa Tecla, La Libertad', '$260,000', 'Casa/Villa'), P('Residencia en Escalón', 'San Salvador, San Salvador', '$600,000', 'Casa/Villa'), P('Casa de playa en Amatecampo', 'San Luis Talpa, La Paz', '$370,000', 'Casa/Villa'), P('Hotel en Las Pilas', 'Chalatenango', '$6,000,000', 'Negocio')].map(B.indexar)).map((x) => x.p.titulo.split(' ').slice(-1)[0]).join();
-if (orden !== 'Amatecampo,Escalón,Pilas,Tecla,Miguel') { mal++; console.error('❌ orden por interés: ' + orden); }
+const orden = B.ordenar([P('Casa en Apaneca', 'Apaneca, Ahuachapán', '$250,000', 'Casa/Villa'), P('Casa en Santa Tecla', 'Santa Tecla, La Libertad', '$260,000', 'Casa/Villa'), P('Residencia en Escalón', 'San Salvador, San Salvador', '$600,000', 'Casa/Villa'), P('Casa de playa en Amatecampo', 'San Luis Talpa, La Paz', '$370,000', 'Casa/Villa'), P('Hotel en Las Pilas', 'Chalatenango', '$6,000,000', 'Negocio')].map(B.indexar)).map((x) => x.p.titulo.split(' ').slice(-1)[0]).join();
+if (orden !== 'Amatecampo,Escalón,Pilas,Tecla,Apaneca') { mal++; console.error('❌ orden por interés: ' + orden); }
 const f = { op: 'venta', tipo: 'terreno', zona: 'Juayúa', min: 0, max: 100000, hab: 0, resto: [] };
 if (JSON.stringify(B.deUrl('?' + B.url(f).split('?')[1])) !== JSON.stringify(f)) { mal++; console.error('❌ la dirección no conserva los filtros'); }
 console.log(mal ? `${mal} prueba(s) fallaron` : '✅ Buscador público: todo bien');

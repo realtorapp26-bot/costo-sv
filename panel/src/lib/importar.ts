@@ -198,6 +198,8 @@ export interface PropiedadImportada {
   tipo_propiedad_detalle: string | null;
   id_externo: string;
   contacto?: ContactoRemax | null;
+  /** La IA no escribió la descripción: se guarda oculta hasta tener texto. */
+  falloTexto?: string;
 }
 
 // Solo la lista de la selección: rápido y sin gastar IA.

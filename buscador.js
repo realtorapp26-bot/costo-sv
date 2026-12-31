@@ -143,6 +143,8 @@
     [45, /san diego|san blas|conchalio|las flores|la libertad la libertad|puerto de la libertad/], [40, /zaragoza|villanueva|lourdes|colon|tepecoyo|huizucar/],
   ];
   function minutos(x) { for (var i = 0; i < MINUTOS.length; i++) if (MINUTOS[i][1].test(x.texto)) return MINUTOS[i][0]; return 25; }
+  // San Miguel y La Unión quedan lejos, pero Walter los ve como polo de desarrollo.
+  var ORIENTE = /san miguel(?! de)|la union|conchagua/;
   function interes(x) {
     var es = function (t) { return x.tipos.indexOf(t) >= 0; }, n = 0, min = minutos(x);
     if (x.p.captacion_propia) n += 100;
@@ -152,7 +154,7 @@
     else if (es('campo')) n += 15;
     else if (es('casa') || es('apartamento')) n += x.precio >= 450000 ? 30 : (x.precio <= 150000 ? 25 : 5);
     else n += 10;
-    if (min <= 60) n += 15; else if (min <= 80) n += 8; else if (min > 95 && x.precio < 1000000) n -= 25;
+    if (min <= 60) n += 15; else if (min <= 80) n += 8; else if (min > 95 && x.precio < 1000000 && !ORIENTE.test(x.texto)) n -= 25;
     return n;
   }
   function ordenar(lista) {

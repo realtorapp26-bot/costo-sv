@@ -40,5 +40,5 @@ const alq = await pedir({ accion: 'detalle', propiedad: { ...l.b.propiedades[0],
 ver('alquiler de oficina', [alq.b.propiedad?.tipo_contrato, alq.b.propiedad?.habitaciones], ['alquiler', null]);
 globalThis.fetch = async (u, o) => (String(u).includes('anthropic') ? J('{"error":{"message":"Your credit balance is too low"}}', 400) : red(u, o));
 const sinCredito = await pedir({ accion: 'detalle', propiedad: l.b.propiedades[0] });
-ver('sin credito no se publica', [sinCredito.s, /crédito/.test(sinCredito.b.error)], [503, true]);
+ver('sin credito no se publica', [sinCredito.s, /crédito/.test(sinCredito.b.propiedad?.falloTexto), sinCredito.b.propiedad?.copy_venta], [200, true, null]);
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo OK'); process.exit(fallos ? 1 : 0);

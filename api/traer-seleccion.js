@@ -246,7 +246,7 @@ async function enriquecerConPaginaIndividual(propiedad) {
       console.error('traer-seleccion copy:', propiedad.id_externo, copy.error);
       enriquecida.copy_venta = null;
       enriquecida.falloTexto = /credit balance/i.test(copy.error || '')
-        ? 'Se acabó el crédito de la IA. Recargalo y volvé a subirla.' : 'No se pudo escribir la descripción.';
+        ? 'Se acabó el crédito de la IA. Quedó guardada y oculta, sin descripción.' : 'No se pudo escribir la descripción. Quedó guardada y oculta.';
     }
     return enriquecida;
   } catch (e) {
@@ -344,9 +344,8 @@ export default async function handler(req, res) {
       res.status(502).json({ error: 'RE/MAX no devolvió la ficha completa.', reintentable: true });
       return;
     }
-    // Sin descripción no se publica: mostraría el texto crudo de RE/MAX, a
-    // veces con el teléfono de otro agente.
-    if (propiedad.falloTexto) { res.status(503).json({ error: propiedad.falloTexto }); return; }
+    // Sin descripción (falloTexto) el panel la guarda OCULTA: publicada mostraría
+    // el texto crudo de RE/MAX, a veces con el teléfono de otro agente.
     res.status(200).json({ propiedad });
     return;
   }

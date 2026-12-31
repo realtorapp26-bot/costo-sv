@@ -105,6 +105,7 @@ export function ImportarPropiedad({
         setFilas((fs) => fs.map((f) => (f.id === id ? { ...f, ...cambio } : f)));
 
       let subidas = 0;
+      let ocultas = 0;
       let siguiente = 0;
       let hechas = 0;
       setTrayendoSeleccion(`0 de ${nuevas.length}`);
@@ -117,7 +118,7 @@ export function ImportarPropiedad({
             const p = await traerDetalle(base);
             const id = await crear.mutateAsync({
               orden: null,
-              publicada: true,
+              publicada: !p.falloTexto,
               captacion_propia: false,
               titulo: p.titulo,
               precio: p.precio || 'Precio a consultar',
@@ -145,7 +146,8 @@ export function ImportarPropiedad({
               id_externo: p.id_externo,
               fecha_publicacion: null,
             });
-            subidas++;
+            if (p.falloTexto) ocultas++;
+            else subidas++;
             // El agente se guarda en la misma vuelta. Si esto falla la propiedad
             // ya quedó publicada, y "Traer quién la tiene" la recoge después.
             let agente = 'agente pendiente';
@@ -167,7 +169,9 @@ export function ImportarPropiedad({
                 console.error('contacto:', p.id_externo, ex);
               }
             }
-            marcar(base.id_externo, { estado: 'lista', titulo: p.titulo, detalle: `${p.fotos?.length ?? 0} fotos · ${agente}` });
+            marcar(base.id_externo, p.falloTexto
+              ? { estado: 'error', titulo: p.titulo, detalle: p.falloTexto }
+              : { estado: 'lista', titulo: p.titulo, detalle: `${p.fotos?.length ?? 0} fotos · ${agente}` });
           } catch (ex) {
             console.error(`No se pudo subir "${base.titulo}":`, ex);
             marcar(base.id_externo, { estado: 'error', detalle: (ex as Error).message || 'No se pudo subir' });
@@ -179,11 +183,12 @@ export function ImportarPropiedad({
       // De a dos: más rápido que una por una, sin que RE/MAX empiece a cortar.
       await Promise.all([trabajar(), trabajar()]);
 
-      const fallidas = nuevas.length - subidas;
+      const fallidas = nuevas.length - subidas - ocultas;
       if (!fallidas) setLinkSeleccion('');
       setResumen(
         `Listo: ${subidas} subida${subidas === 1 ? '' : 's'}.` +
           (saltadas ? ` ${saltadas} ya estaba${saltadas === 1 ? '' : 'n'} en la web.` : '') +
+          (ocultas ? ` ${ocultas} guardada${ocultas === 1 ? '' : 's'} sin publicar: falta la descripción.` : '') +
           (fallidas ? ` ${fallidas} no se pudo subir: apretá "Subir selección" otra vez y sube solo las que faltan.` : ''),
       );
     } catch (ex) {
