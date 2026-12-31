@@ -70,7 +70,7 @@ const LUGARES = [
   ['las granadillas', 'Las Granadillas'], ['la rabida', 'La Rábida'], ['el sunzal', 'El Sunzal'],
   ['el cuco', 'El Cuco'], ['san jose', 'San José'], ['nuevo cuscatlan', 'Nuevo Cuscatlán'],
   ['santa tecla', 'Santa Tecla'], ['san salvador', 'San Salvador'], ['costa del sol', 'Costa del Sol'],
-  ['surf city', 'Surf City'], ['ruta de las flores', 'Ruta de las Flores'],
+  ['surf city', 'Surf City'], ['vía del mar', 'Vía del Mar'], ['via del mar', 'Vía del Mar'], ['ruta de las flores', 'Ruta de las Flores'],
   ['juayua', 'Juayúa'], ['escalon', 'Escalón'], ['cuscatlan', 'Cuscatlán'],
   ['ahuachapan', 'Ahuachapán'], ['apaneca', 'Apaneca'], ['ataco', 'Ataco'],
   ['sonsonate', 'Sonsonate'], ['chalatenango', 'Chalatenango'], ['usulutan', 'Usulután'],
