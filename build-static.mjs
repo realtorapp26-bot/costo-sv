@@ -39,7 +39,7 @@ const EXCLUIR = new Set([
   'revisar-ficha.d.ts',
   'prueba-leadmeta.mjs', 'prueba-fichas.mjs', 'prueba-buscador.mjs', 'prueba-contactos.mjs', 'prueba-respuesta-ia.mjs', 'prueba-emparejar.mjs',
   'prueba-fichaseo.mjs', 'prueba-buscador-web.mjs', 'prueba-precios.mjs', 'prueba-importador.mjs', 'prueba-traducir.mjs', 'prueba-noticias.mjs',
-  'prueba-saldo-ia.mjs', 'prueba-uso-ia.mjs', 'prueba-costo-vida.mjs', 'prueba-costo-vida.json',
+  'prueba-saldo-ia.mjs', 'prueba-gasto-vercel.mjs', 'prueba-uso-ia.mjs', 'prueba-costo-vida.mjs', 'prueba-costo-vida.json',
 ]);
 
 function log(msg) {

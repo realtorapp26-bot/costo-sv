@@ -5,6 +5,7 @@ import { useCartas, useContratos, useKyc, useLeads, usePropiedades } from '../li
 import { ESTADOS, ESTADO_LABEL } from '../lib/enums';
 import { esHoy, diasDesde } from '../lib/format';
 import { AvisoCreditoIa, CreditoIaCard } from '../components/CreditoIaCard';
+import { AvisoGastoVercel } from '../components/GastoVercel';
 import { Badge, Button, Card, StatCard } from '../components/ui';
 
 const SITE = 'https://guerrero-properties.com';
@@ -39,6 +40,7 @@ export function DashboardPage() {
       </div>
 
       <AvisoCreditoIa />
+      <AvisoGastoVercel />
 
       <div className="flex flex-wrap gap-2">
         <Link

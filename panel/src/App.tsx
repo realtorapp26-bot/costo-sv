@@ -5,6 +5,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { LoginPage } from './auth/LoginPage';
 import { Shell } from './components/Shell';
 import { DashboardPage } from './pages/DashboardPage';
+import { GastosPage } from './pages/GastosPage';
 import { LeadsPage } from './pages/LeadsPage';
 import { PropiedadesPage } from './pages/PropiedadesPage';
 import { KycPage } from './pages/KycPage';
@@ -42,6 +43,7 @@ export default function App() {
               <Route path="/contratos" element={<ContratosPage />} />
               <Route path="/cartas" element={<CartasPage />} />
               <Route path="/borradores" element={<BorradoresPage />} />
+              <Route path="/gastos" element={<GastosPage />} />
               <Route path="/comisiones" element={<PlaceholderPage titulo="Comisiones" />} />
               <Route path="/calculadoras" element={<PlaceholderPage titulo="Calculadoras" />} />
             </Route>

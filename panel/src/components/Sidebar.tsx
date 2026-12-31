@@ -33,6 +33,7 @@ const GROUPS: Group[] = [
       { label: 'KYC / Cumplimiento', icon: 'fas fa-shield-halved', to: '/kyc' },
       { label: 'Contratos', icon: 'fas fa-file-signature', to: '/contratos' },
       { label: 'Cartas', icon: 'fas fa-envelope-open-text', to: '/cartas' },
+      { label: 'Gastos', icon: 'fas fa-receipt', to: '/gastos' },
       { label: 'Comisiones', icon: 'fas fa-sack-dollar', soon: true },
     ],
   },

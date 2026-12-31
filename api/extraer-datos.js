@@ -14,6 +14,7 @@ import { tituloEsDesdeHtml, informationDesdeHtml } from '../lib/tituloRemax.js';
 import { limpiarTitulo } from '../revisar-ficha.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
 import { responderSaldo } from '../lib/saldoIA.js';
+import { responderGastoVercel } from '../lib/gastoVercel.js';
 import { anotarSiFaltaCredito, anotarUso } from '../lib/usoIA.js';
 import {
     MODELO_COPY,
@@ -29,6 +30,11 @@ export default async function handler(req, res) {
     // para no sumar otro archivo a api/ -- ver lib/saldoIA.js.
     if (req.method === 'GET' && req.query?.credito === '1') {
         if (await exigirSesion(req, res)) await responderSaldo(res);
+        return;
+    }
+    // Gasto de la cuenta de Vercel (GET ?vercel=1) -- ver lib/gastoVercel.js.
+    if (req.method === 'GET' && req.query?.vercel === '1') {
+        if (await exigirSesion(req, res)) await responderGastoVercel(res);
         return;
     }
 

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { limpiarTitulo } from './revisarFicha';
 import { cabecerasConSesion } from './importar';
-import type { CreditoIa, DetalleIa, CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
+import type { CreditoIa, DetalleIa, GastoVercel, CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
 
 const LEAD_COLS_BASE =
   'id,origen,interes,propiedad_referencia,estado,notas,created_at,contactos(nombre,telefono,correo)';
@@ -634,5 +634,22 @@ export function useAnotarRecargaIa() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['credito-ia'] }),
+  });
+}
+
+// Gasto de Vercel del ciclo actual. Vercel lo informa por día, así que basta
+// con consultarlo cada hora.
+export function useGastoVercel() {
+  return useQuery({
+    queryKey: ['gasto-vercel'],
+    queryFn: async (): Promise<GastoVercel> => {
+      const r = await fetch('/api/extraer-datos?vercel=1', { headers: await cabecerasConSesion(), cache: 'no-store' });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || typeof j?.factura !== 'number') throw new Error(j?.error || 'El servidor no respondió');
+      return j as GastoVercel;
+    },
+    staleTime: 60 * 60_000,
+    networkMode: 'always',
+    retry: false,
   });
 }

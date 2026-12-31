@@ -193,6 +193,11 @@ resta de las recargas lo que cobró Claude (`cost_report`, en centavos, con ANTH
 día UTC en curso: ese y el anterior se completan con `usage_report/messages` y los `PRECIOS`. Las recargas hasta el 31-dic-2026 están fijas en
 `RECARGAS_FIJAS`; las siguientes salen de "Anotar recarga" (`ia_credito`). `ia_saldo()` solo da el desglose por uso. Prueba: `prueba-saldo-ia.mjs`.
 
+### Gastos
+`/panel/gastos`: gasto de Vercel del ciclo (`GET /api/extraer-datos?vercel=1`, con sesión, `lib/gastoVercel.js`) y crédito de la IA. Usa
+GASTO_VERCEL_TOKEN (token del equipo, solo en el servidor y solo para leer `/v1/billing/charges`; vence y hay que renovarlo). Pro = $20 al mes
+con $20 de uso incluido: `EffectiveCost - BilledCost` es crédito usado; `BilledCost` es lo extra. Prueba: `prueba-gasto-vercel.mjs`.
+
 ## Probar antes de avisarle a Walter
 
 Puppeteer local contra `file://` (no hace falta levantar un servidor) + la

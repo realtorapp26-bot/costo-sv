@@ -352,3 +352,21 @@ export interface DetalleIa {
   por_uso: { para: string; costo: number }[];
   sin_credito: boolean; // Claude contestó que no hay crédito y nada funcionó después
 }
+
+// Gasto de Vercel en el ciclo actual (lib/gastoVercel.js, en el servidor).
+export interface GastoVercel {
+  plan: number;
+  credito_total: number;
+  credito_usado: number;
+  extra: number;
+  factura: number;
+  uso_proyectado: number | null;
+  factura_proyectada: number | null;
+  inicio: string;
+  fin: string;
+  datos_hasta: string;
+  proyectos: { nombre: string; costo: number }[];
+  servicios: { nombre: string; costo: number }[];
+  dias: { dia: string; costo: number }[];
+  actualizado: string;
+}
