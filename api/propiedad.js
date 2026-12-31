@@ -938,7 +938,7 @@ function render(p) {
          bajaban en todas. Con defer deja de competir por el ancho de banda
          mientras se pinta la página. -->
     <script src="/dossier.js?v=1" defer></script>
-    <script src="/favoritos.js?v=2" defer></script>
+    <script src="/favoritos.js?v=3" defer></script>
 </body>
 </html>`;
 }
