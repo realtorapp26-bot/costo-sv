@@ -153,7 +153,7 @@ Storage (depósito privado `traducciones`). No hay que hacer nada al cambiar un
 texto o subir una propiedad. Si un texto lo arma JavaScript, agregarlo a
 `lib/textosInterfaz.js`; para corregir una traducción, a `FIJAS` en ese mismo
 archivo. Para ver qué falta: abrir la página con `?lang=fr` y correr
-`gpSinTraducir()` en la consola. `normalizar`, `plantilla` y `tieneRenglones`
+`gpSinTraducir()` en la consola. Sin crédito de IA, las traducciones se escriben en `lib/traduccionesAMano.js`. `normalizar`, `plantilla` y `tieneRenglones`
 están duplicadas en `idioma.js` y tienen que ser iguales (`prueba-traducir.mjs`).
 
 ### Qué se muestra primero

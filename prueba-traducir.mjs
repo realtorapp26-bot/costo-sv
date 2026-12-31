@@ -42,4 +42,9 @@ ver('la segunda vez no gasta IA', ia, antes);
 await pedir({ l: 'fr', p: '/vender.html' });
 ver('otra pagina con los mismos textos de interfaz: un solo grupo', ia, antes + 1);
 ver('rechaza', [(await pedir({ l: 'de', p: '/' })).s, (await pedir({ l: 'fr', p: '/', x: '1' })).s, (await pedir({ l: 'fr', p: '/panel.html' })).s, (await pedir({ l: 'fr', p: '/propiedad/no-existe' })).s], [400, 400, 400, 404]);
+const { porRegla, numerosIntactos: num } = await import('./lib/traducir.js');
+ver('frases con forma fija', [porRegla('Casa en Colonia Escalón, San Salvador — foto #', 'fr'), porRegla('3 hab. · 2 baños', 'ro'), porRegla('San Blas, La Libertad', 'en'), porRegla('Seguridad, piscina y vista, La Libertad', 'en')],
+  ['Maison à Colonia Escalón, San Salvador — photo #', '3 dorm. · 2 băi', 'San Blas, La Libertad', null]);
+const { A_MANO } = await import('./lib/traduccionesAMano.js');
+ver('las escritas a mano no cambian números', Object.values(A_MANO).flatMap((m) => Object.entries(m).filter(([k, v]) => !num(k, v)).map(([k]) => k)), []);
 console.log(fallos ? `\n${fallos} FALLAS` : '\nTodo OK'); process.exit(fallos ? 1 : 0);
