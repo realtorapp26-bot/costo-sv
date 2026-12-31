@@ -172,6 +172,13 @@ pone `noticias.js` y cuenta en `noticias_me_gusta` vía `/api/lead` (`lib/meGust
 las 3 últimas al compilar (`build-listado.mjs`). `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea
 programada publica cada mañana (Walter lo autorizó el 30-dic-2026); `node prueba-noticias.mjs` tiene que pasar antes de subir.
 
+### Costo de Vida
+`costo-vida.html` + `costo-vida.js`: la persona pone ingreso, cuántos son, zona y comprar/alquilar; ve el gasto del mes sin vivienda, lo que
+le queda (máx. 30 % del ingreso), el precio de casa que alcanza (préstamo 25 años con la tasa promedio de vivienda del BCR + su prima, con
+el tope del 10 % de prima) y las propiedades publicadas que entran. Los datos oficiales (canasta ONEC, gasolina, tasa) viven en `DATOS` de
+`costo-vida.js` Y en la sección "Datos oficiales" del HTML: se cambian juntos; `node prueba-costo-vida.mjs` falla si no coinciden. Textos
+nuevos de esa página: traducirlos en `lib/traduccionesAMano.js`.
+
 ## Probar antes de avisarle a Walter
 
 Puppeteer local contra `file://` (no hace falta levantar un servidor) + la

@@ -169,6 +169,15 @@
       ]
     },
     {
+      "source": "/costo-vida.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/dossier.js",
       "headers": [
         {
