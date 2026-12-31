@@ -37,7 +37,6 @@ const PAGINAS_FIJAS = {
   'invertir.html': 0.8,
   'propiedades.html': 0.8,
   'golden-lake.html': 0.9,
-  'menajes.html': 0.7,
   'costo-vida.html': 0.9,
   'sobre-mi.html': 0.6,
   'contacto.html': 0.7,

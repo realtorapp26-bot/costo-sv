@@ -49,6 +49,11 @@
   ],
   "redirects": [
     {
+      "source": "/menajes.html",
+      "destination": "/comprar.html",
+      "permanent": true
+    },
+    {
       "source": "/franquicias.html",
       "destination": "https://franquicias-retailsolutions.vercel.app/",
       "permanent": true

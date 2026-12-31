@@ -61,7 +61,6 @@ const PAGES = {
   'beach-property-el-salvador.html': 'Beach property',
   'noticias.html': 'Noticias y guías',
   'que-casa-comprar-en-el-salvador.html': 'Qué casa comprar según tu presupuesto',
-  'menajes.html': 'Menajes',
   'costo-vida.html': 'Costo de Vida',
   'sobre-mi.html': 'Sobre mí',
   'contacto.html': 'Contacto',

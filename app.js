@@ -497,7 +497,6 @@ window.GP_IDIOMA = (function () {
     if (path.includes('vender')) waMessage = 'Hola Walter, estoy interesado en vender mi propiedad.';
     else if (path.includes('comprar')) waMessage = 'Hola Walter, estoy interesado en comprar una propiedad.';
     else if (path.includes('invertir')) waMessage = 'Hola Walter, soy inversionista y me interesan las oportunidades en El Salvador.';
-    else if (path.includes('menajes')) waMessage = 'Hola Walter, quiero información sobre menajes y mudanza a El Salvador.';
     else if (path.includes('costo-vida')) waMessage = 'Hola Walter, vi el comparador de costo de vida y quiero recibir asesoría.';
     else if (path.includes('propiedades')) waMessage = 'Hola Walter, quiero conocer más sobre las propiedades disponibles.';
 

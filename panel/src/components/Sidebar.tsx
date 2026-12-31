@@ -11,7 +11,6 @@ interface Item {
   // "Propiedades" y "Mis propiedades" comparten la misma ruta y se
   // diferencian solo por ?mias=1, así que hay que decir cuál es cuál.
   soloMias?: boolean;
-  soon?: boolean;
 }
 interface Group {
   title: string;
@@ -27,14 +26,11 @@ const GROUPS: Group[] = [
       // Mismo listado, con el filtro de captaciones propias ya aplicado.
       { label: 'Mis propiedades', icon: 'fas fa-star', to: '/propiedades?mias=1', soloMias: true },
       { label: 'Leads web', icon: 'fas fa-user-group', to: '/leads' },
-      { label: 'Búsquedas activas', icon: 'fas fa-magnifying-glass', soon: true },
-      { label: 'Publicidad inteligente', icon: 'fas fa-bullhorn', soon: true },
       { label: 'Captación', icon: 'fas fa-handshake', to: '/captacion' },
       { label: 'KYC / Cumplimiento', icon: 'fas fa-shield-halved', to: '/kyc' },
       { label: 'Contratos', icon: 'fas fa-file-signature', to: '/contratos' },
       { label: 'Cartas', icon: 'fas fa-envelope-open-text', to: '/cartas' },
       { label: 'Gastos', icon: 'fas fa-receipt', to: '/gastos' },
-      { label: 'Comisiones', icon: 'fas fa-sack-dollar', soon: true },
     ],
   },
   {
@@ -57,7 +53,6 @@ const GROUPS: Group[] = [
       },
       { label: 'Carta de respuesta', icon: 'fas fa-reply', href: `${SITE}/carta-respuesta.html` },
       { label: 'Borradores de oferta', icon: 'fas fa-layer-group', to: '/borradores' },
-      { label: 'Calculadoras', icon: 'fas fa-calculator', soon: true },
     ],
   },
 ];
@@ -127,16 +122,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   </a>
                 );
               }
-              return (
-                <div
-                  key={it.label}
-                  className={cx(linkBase, 'cursor-default text-slate-400')}
-                  title="Próximamente"
-                >
-                  <i className={cx(it.icon, 'w-4 text-center text-[0.8rem]')} />
-                  {it.label} <span className="ml-auto text-[0.65rem]">pronto</span>
-                </div>
-              );
+              return null;
             })}
           </div>
         ))}
