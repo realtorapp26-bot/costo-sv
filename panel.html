@@ -2226,16 +2226,13 @@
             const badge = document.getElementById('uso-ia-badge');
             try {
                 const headers = await CostoSVAuth.authHeaders();
-                const inicioMes = new Date();
-                inicioMes.setDate(1);
-                inicioMes.setHours(0, 0, 0, 0);
-                const res = await fetch(`${SUPA_URL}/rest/v1/uso_ia?select=costo_estimado&created_at=gte.${inicioMes.toISOString()}`, { headers });
+                const res = await fetch(`${SUPA_URL}/rest/v1/rpc/ia_saldo`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' });
                 if (!res.ok) throw new Error();
-                const filas = await res.json();
-                const total = filas.reduce((s, f) => s + Number(f.costo_estimado || 0), 0);
-                badge.textContent = `Uso de IA este mes: ${filas.length} generaciones · ~$${total.toFixed(3)}`;
+                const d = await res.json();
+                const dolares = (n) => '$' + Math.max(0, Number(n) || 0).toFixed(2);
+                badge.innerHTML = `<a href="/panel" style="color:inherit">Crédito de la IA: ${d.sin_credito ? 'agotado' : d.saldo === null ? 'anotá tu recarga' : '~' + dolares(d.saldo)} · gastado este mes ${dolares(d.gastado_mes)}</a>`;
             } catch (ex) {
-                badge.textContent = 'Uso de IA: sin datos';
+                badge.textContent = 'Crédito de la IA: sin datos';
             }
         }
 

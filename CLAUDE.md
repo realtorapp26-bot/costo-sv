@@ -186,6 +186,11 @@ Sin cuentas: la lista vive en `localStorage` (`gp_favoritos_v1`, máx. 40). El b
 lado y se manda la lista a Walter por WhatsApp. Sus textos y los mensajes van en los 4 idiomas DENTRO de `favoritos.js` (con
 `translate="no"`); el enlace lleva `data-wa-tal-cual` para que `app.js` no reescriba el mensaje. Los estilos también van en el archivo.
 
+### Crédito de la IA
+Toda llamada a Claude pasa su `usage` por `anotarUso()` de `lib/usoIA.js` (precios por modelo en `PRECIOS`; `prueba-uso-ia.mjs` falla si falta
+uno). El Dashboard del panel (`CreditoIaCard.tsx`) muestra el saldo en dólares con `ia_saldo()`: lo que Walter anota en `ia_credito` menos
+`uso_ia`. Es una cuenta nuestra: Anthropic no da el saldo por la API.
+
 ## Probar antes de avisarle a Walter
 
 Puppeteer local contra `file://` (no hace falta levantar un servidor) + la

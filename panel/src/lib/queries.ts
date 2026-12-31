@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { limpiarTitulo } from './revisarFicha';
-import type { CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
+import type { CreditoIa, CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
 
 const LEAD_COLS_BASE =
   'id,origen,interes,propiedad_referencia,estado,notas,created_at,contactos(nombre,telefono,correo)';
@@ -589,5 +589,31 @@ export function useBorrarCaptacion() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['captacion'] }),
+  });
+}
+
+// Crédito de la IA de la web. La cuenta la hace la base (`ia_saldo`): lo que
+// anotó Walter menos lo gastado, en dólares.
+export function useCreditoIa() {
+  return useQuery({
+    queryKey: ['credito-ia'],
+    queryFn: async (): Promise<CreditoIa> => {
+      const { data, error } = await supabase.rpc('ia_saldo');
+      if (error) throw error;
+      return data as CreditoIa;
+    },
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+export function useAnotarCreditoIa() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (fila: { tipo: 'recarga' | 'saldo'; monto: number }) => {
+      const { error } = await supabase.from('ia_credito').insert(fila);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['credito-ia'] }),
   });
 }

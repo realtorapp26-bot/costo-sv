@@ -4,6 +4,7 @@ import { nombreDe } from '../lib/usuarios';
 import { useCartas, useContratos, useKyc, useLeads, usePropiedades } from '../lib/queries';
 import { ESTADOS, ESTADO_LABEL } from '../lib/enums';
 import { esHoy, diasDesde } from '../lib/format';
+import { CreditoIaCard } from '../components/CreditoIaCard';
 import { Badge, Button, Card, StatCard } from '../components/ui';
 
 const SITE = 'https://guerrero-properties.com';
@@ -126,6 +127,8 @@ export function DashboardPage() {
           </Link>
         </div>
       </section>
+
+      <CreditoIaCard />
 
       <section>
         <div className="mb-3 flex items-center justify-between">

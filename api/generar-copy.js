@@ -2,8 +2,9 @@
 // La API key vive SOLO como variable de entorno en Vercel (ANTHROPIC_API_KEY),
 // nunca en el código ni en el navegador.
 import { exigirSesion } from '../lib/sesionPanel.js';
+import { anotarSiFaltaCredito, anotarUso } from '../lib/usoIA.js';
 import {
-    MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN, costoDeUso,
+    MODELO_COPY,
 } from '../lib/fichaRemax.js';
 import { estadoDelRelleno, rehacerUna } from '../lib/rellenarFichas.js';
 
@@ -13,23 +14,7 @@ export const config = { maxDuration: 60 };
 
 const MAX_DESCRIPCION = 8000; // caracteres de descripcion_original que se le mandan a Claude
 
-const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
-const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
-
-async function registrarUso(inputTokens, outputTokens, uso) {
-    const costo = uso
-        ? costoDeUso(uso)
-        : inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
-    try {
-        await fetch(`${SUPA_URL}/rest/v1/uso_ia`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, Prefer: 'return=minimal' },
-            body: JSON.stringify({ input_tokens: inputTokens, output_tokens: outputTokens, costo_estimado: costo }),
-        });
-    } catch (e) {
-        console.error('No se pudo registrar el uso de IA:', e);
-    }
-}
+const registrarUso = (uso) => anotarUso('descripciones', MODELO_COPY, uso);
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -81,7 +66,7 @@ export default async function handler(req, res) {
                 return;
             }
             const resultado = await rehacerUna(estado.pendientes[0], token, apiKey);
-            if (resultado.ok && resultado.uso) await registrarUso(0, 0, resultado.uso);
+            if (resultado.ok && resultado.uso) await registrarUso(resultado.uso);
             res.status(200).json({
                 terminado: false,
                 faltan: estado.pendientes.length - (resultado.ok ? 1 : 0),
@@ -174,6 +159,7 @@ export default async function handler(req, res) {
 
         if (!resp.ok) {
             const errBody = await resp.text();
+            await anotarSiFaltaCredito(errBody);
             res.status(502).json({ error: 'Error de la API de Claude: ' + errBody });
             return;
         }
@@ -187,7 +173,7 @@ export default async function handler(req, res) {
             .join('')
             .trim();
 
-        if (data.usage) await registrarUso(0, 0, data.usage);
+        if (data.usage) await registrarUso(data.usage);
 
         res.status(200).json({ copy });
     } catch (err) {

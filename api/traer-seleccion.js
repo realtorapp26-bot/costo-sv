@@ -28,34 +28,19 @@ import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentab
 // lugares): la misma regla que aplica el panel al guardar. Ver revisar-ficha.js.
 import { limpiarTitulo } from '../revisar-ficha.js';
 import {
-  MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
-  datosDeInformation, generarCopyVenta, generarTitulo, costoDeUso, textoDeRespuesta, esResidencial } from '../lib/fichaRemax.js';
+  MODELO_COPY,
+  datosDeInformation, generarCopyVenta, generarTitulo, textoDeRespuesta, esResidencial } from '../lib/fichaRemax.js';
 import { precioDeInformation } from '../lib/precioRemax.js';
 import { contactoDesdeHtml, traerContacto } from '../lib/contactoRemax.js';
 import { areaConUnidad } from '../lib/areaRemax.js';
 import { fotosDePagina } from '../lib/fotosRemax.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
+import { anotarUso } from '../lib/usoIA.js';
 
 const HOSTS_PERMITIDOS = [/(^|\.)remax-ccamls\.com$/i];
 const MAX_BYTES = 5 * 1024 * 1024;
 
-const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
-const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
-
-async function registrarUsoIa(inputTokens, outputTokens, uso) {
-  const costo = uso
-    ? costoDeUso(uso)
-    : inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
-  try {
-    await fetch(`${SUPA_URL}/rest/v1/uso_ia`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, Prefer: 'return=minimal' },
-      body: JSON.stringify({ input_tokens: inputTokens, output_tokens: outputTokens, costo_estimado: costo }),
-    });
-  } catch (e) {
-    console.error('traer-seleccion registrarUsoIa:', e);
-  }
-}
+const registrarUsoIa = (uso) => anotarUso('importar', MODELO_COPY, uso);
 
 // Último recurso para el título: cuando el agente dejó `listingtitle_es`
 // vacío y solo escribió el inglés, no hay nada que leer y hay que traducir.
@@ -91,7 +76,7 @@ async function traducirTitulo(tituloIngles, descripcionEs) {
       return null;
     }
     const data = await resp.json();
-    if (data.usage) await registrarUsoIa(0, 0, data.usage);
+    if (data.usage) await registrarUsoIa(data.usage);
     const t = presentable(textoDeRespuesta(data).replace(/^["']|["']$/g, ''));
     return t || null;
   } catch (e) {
@@ -237,12 +222,12 @@ async function enriquecerConPaginaIndividual(propiedad) {
       generarCopyVenta(enriquecida, info, process.env.ANTHROPIC_API_KEY),
       generarTitulo(enriquecida, info, process.env.ANTHROPIC_API_KEY),
     ]);
-    if (titulo.uso) await registrarUsoIa(0, 0, titulo.uso);
+    if (titulo.uso) await registrarUsoIa(titulo.uso);
     if (titulo.texto) enriquecida.titulo = titulo.texto;
     else console.error('traer-seleccion titulo:', propiedad.id_externo, titulo.error);
     if (copy.texto) {
       enriquecida.copy_venta = copy.texto;
-      if (copy.uso) await registrarUsoIa(0, 0, copy.uso);
+      if (copy.uso) await registrarUsoIa(copy.uso);
     } else {
       console.error('traer-seleccion copy:', propiedad.id_externo, copy.error);
       enriquecida.copy_venta = null;

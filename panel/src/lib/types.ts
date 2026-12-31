@@ -335,3 +335,14 @@ export interface CaptacionDueno extends CaptacionCampos {
   id: string;
   created_at: string;
 }
+
+// Lo que devuelve `ia_saldo()`. Todo en dólares.
+export interface CreditoIa {
+  saldo: number | null; // null: todavía no anotó ninguna recarga
+  cargado: number;
+  gastado: number; // desde el último saldo anotado
+  gastado_hoy: number;
+  gastado_mes: number;
+  por_uso: { para: string; costo: number }[];
+  sin_credito: boolean; // Claude contestó que no hay crédito y nada funcionó después
+}

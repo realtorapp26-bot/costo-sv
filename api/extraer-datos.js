@@ -13,28 +13,13 @@
 import { tituloEsDesdeHtml, informationDesdeHtml } from '../lib/tituloRemax.js';
 import { limpiarTitulo } from '../revisar-ficha.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
+import { anotarSiFaltaCredito, anotarUso } from '../lib/usoIA.js';
 import {
-    MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
-    datosDeInformation, generarCopyVenta, costoDeUso, textoDeRespuesta,
+    MODELO_COPY,
+    datosDeInformation, generarCopyVenta, textoDeRespuesta,
 } from '../lib/fichaRemax.js';
 
-const SUPA_URL = 'https://iseoyfiteeobzvtfjhoe.supabase.co';
-const SUPA_KEY = 'sb_publishable_EWNNEWfk4DjuIGwkrbtx4g_PFMtzhSv';
-
-async function registrarUso(inputTokens, outputTokens, uso) {
-    const costo = uso
-        ? costoDeUso(uso)
-        : inputTokens * PRECIO_INPUT_POR_TOKEN + outputTokens * PRECIO_OUTPUT_POR_TOKEN;
-    try {
-        await fetch(`${SUPA_URL}/rest/v1/uso_ia`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, Prefer: 'return=minimal' },
-            body: JSON.stringify({ input_tokens: inputTokens, output_tokens: outputTokens, costo_estimado: costo }),
-        });
-    } catch (e) {
-        console.error('No se pudo registrar el uso de IA:', e);
-    }
-}
+const registrarUso = (uso) => anotarUso('importar', MODELO_COPY, uso);
 
 const CATEGORIAS_VALIDAS = ['Vivienda Residencial', 'RE/MAX Exclusive (Lujo)', 'Comercial / Industrial', 'Proyectos y Desarrollos'];
 
@@ -96,6 +81,7 @@ export default async function handler(req, res) {
 
         if (!resp.ok) {
             const errBody = await resp.text();
+            await anotarSiFaltaCredito(errBody);
             res.status(502).json({ error: 'Error de la API de Claude: ' + errBody });
             return;
         }
@@ -127,7 +113,7 @@ export default async function handler(req, res) {
         }
 
         if (data.usage) {
-            await registrarUso(data.usage.input_tokens || 0, data.usage.output_tokens || 0, data.usage);
+            await registrarUso(data.usage);
         }
 
         // El título en español del propio listado le gana al del modelo: es el
@@ -157,7 +143,7 @@ export default async function handler(req, res) {
         );
         if (copy.texto) {
             extraido.copy_venta = copy.texto;
-            if (copy.uso) await registrarUso(0, 0, copy.uso);
+            if (copy.uso) await registrarUso(copy.uso);
         } else {
             // Sin texto de venta la ficha cae a `descripcion_original`, que es
             // la descripción completa del listado: queda larga, solo sin
