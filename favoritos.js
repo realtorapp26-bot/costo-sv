@@ -124,6 +124,15 @@
   function absoluta(href) { try { return new URL(href, location.origin).href; } catch (e) { return href; } }
   function numero(s) { var m = String(s || '').match(/\d+(?:[.,]\d+)?/); return m ? m[0].replace(',', '.') : ''; }
 
+  // La misma foto que ya muestra la tarjeta (la versión optimizada de Vercel):
+  // la original de RE/MAX a veces no carga fuera de la tarjeta, y pedir otro
+  // tamaño gastaría otra transformación del plan.
+  function fotoDe(img) {
+    if (!img) return '';
+    var s = img.currentSrc || img.src || '';
+    if (!s || /unsplash\.com/.test(s)) s = img.getAttribute('data-orig') || img.getAttribute('data-otra') || s;
+    return s;
+  }
   function datoDeTarjeta(card) {
     var a = card.querySelector('.prop-title a');
     var img = card.querySelector('.prop-img img');
@@ -134,7 +143,7 @@
       t: limpio(a && a.textContent),
       p: limpio((card.querySelector('.prop-price') || {}).textContent),
       u: absoluta(href),
-      f: img ? (img.getAttribute('data-orig') || img.currentSrc || img.src) : '',
+      f: fotoDe(img),
       z: limpio((card.querySelector('.prop-ubicacion') || {}).textContent),
       tp: limpio((card.querySelector('.prop-badge') || {}).textContent),
       h: numero(meta('fa-bed')), b: numero(meta('fa-bath')), a: meta('fa-vector-square'),
@@ -146,7 +155,7 @@
     var d = limpio((pc.querySelector('.pc-d') || {}).textContent).split(' · ');
     var dato = {
       id: slugDe(href) || href, t: limpio((pc.querySelector('.pc-t') || {}).textContent), p: limpio((pc.querySelector('.pc-precio') || {}).textContent),
-      u: absoluta(href), f: img ? (img.getAttribute('data-otra') || img.currentSrc || img.src) : '', z: limpio((pc.querySelector('.pc-u') || {}).textContent), tp: '', h: '', b: '', a: '',
+      u: absoluta(href), f: fotoDe(img), z: limpio((pc.querySelector('.pc-u') || {}).textContent), tp: '', h: '', b: '', a: '',
     };
     // "3 hab. · 2 baños · 250 m²" (portada.js), en el orden en que vengan.
     d.forEach(function (x) {
