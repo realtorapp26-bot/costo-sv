@@ -68,7 +68,6 @@
     n.textContent = l.length === 0 ? 'Hoy no tengo nada publicado con esos filtros. Escribime y te busco en todo el inventario de RE/MAX.'
       : l.length === 1 ? 'Tengo 1 propiedad publicada con esos filtros.' : 'Tengo ' + l.length + ' propiedades publicadas con esos filtros.';
     pintar('cq-lista', l.slice(0, 6));
-    mostrar('cq-ver', l.length > 6);
   }
 
   // ---------- Invertir: calculadora ----------
