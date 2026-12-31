@@ -337,12 +337,18 @@ export interface CaptacionDueno extends CaptacionCampos {
 }
 
 // Lo que devuelve `ia_saldo()`. Todo en dólares.
+// Saldo real: recargas menos lo que cobró Claude (lib/saldoIA.js, en el servidor).
 export interface CreditoIa {
-  saldo: number | null; // null: todavía no anotó ninguna recarga
+  saldo: number;
   cargado: number;
-  gastado: number; // desde el último saldo anotado
+  gastado: number;
   gastado_hoy: number;
   gastado_mes: number;
+  actualizado: string;
+}
+
+// En qué se fue: la cuenta que lleva la web (`ia_saldo`), aproximada.
+export interface DetalleIa {
   por_uso: { para: string; costo: number }[];
   sin_credito: boolean; // Claude contestó que no hay crédito y nada funcionó después
 }

@@ -20,7 +20,7 @@ ok('sin crédito se anota una sola vez', pedidos.length === 1 && pedidos[0].para
 // Todo archivo que llama a Claude tiene que anotar (fichaRemax devuelve el uso a quien lo llama).
 for (const d of ['api', 'lib']) for (const f of readdirSync(d)) {
   const s = readFileSync(`${d}/${f}`, 'utf8');
-  if (!s.includes('api.anthropic.com')) continue;
+  if (!s.includes('api.anthropic.com/v1/messages')) continue;
   ok(`${d}/${f} anota lo que gasta`, f === 'fichaRemax.js' ? /uso: data\.usage/.test(s) : /anotarUso\(/.test(s));
   for (const [, m] of s.matchAll(/'(claude-[a-z0-9.-]+)'/g)) ok(`  precio de ${m}`, m in PRECIOS);
 }

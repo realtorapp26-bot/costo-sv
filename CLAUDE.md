@@ -188,8 +188,10 @@ lado y se manda la lista a Walter por WhatsApp. Sus textos y los mensajes van en
 
 ### Crédito de la IA
 Toda llamada a Claude pasa su `usage` por `anotarUso()` de `lib/usoIA.js` (precios por modelo en `PRECIOS`; `prueba-uso-ia.mjs` falla si falta
-uno). El Dashboard del panel (`CreditoIaCard.tsx`) muestra el saldo en dólares con `ia_saldo()`: lo que Walter anota en `ia_credito` menos
-`uso_ia`. Es una cuenta nuestra: Anthropic no da el saldo por la API.
+uno). El saldo del Dashboard (`CreditoIaCard.tsx`) es real: `GET /api/extraer-datos?credito=1` (con sesión) llama a `lib/saldoIA.js`, que
+resta de las recargas lo que cobró Claude (`cost_report`, en centavos, con ANTHROPIC_ADMIN_KEY solo en el servidor). `cost_report` no trae el
+día UTC en curso: ese y el anterior se completan con `usage_report/messages` y los `PRECIOS`. Las recargas hasta el 31-dic-2026 están fijas en
+`RECARGAS_FIJAS`; las siguientes salen de "Anotar recarga" (`ia_credito`). `ia_saldo()` solo da el desglose por uso. Prueba: `prueba-saldo-ia.mjs`.
 
 ## Probar antes de avisarle a Walter
 

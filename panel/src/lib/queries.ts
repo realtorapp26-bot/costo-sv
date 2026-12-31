@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { limpiarTitulo } from './revisarFicha';
-import type { CreditoIa, CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
+import { cabecerasConSesion } from './importar';
+import type { CreditoIa, DetalleIa, CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
 
 const LEAD_COLS_BASE =
   'id,origen,interes,propiedad_referencia,estado,notas,created_at,contactos(nombre,telefono,correo)';
@@ -592,26 +593,44 @@ export function useBorrarCaptacion() {
   });
 }
 
-// Crédito de la IA de la web. La cuenta la hace la base (`ia_saldo`): lo que
-// anotó Walter menos lo gastado, en dólares.
+// Crédito de la IA de la web: saldo real, calculado en el servidor.
 export function useCreditoIa() {
   return useQuery({
-    queryKey: ['credito-ia'],
+    queryKey: ['credito-ia', 'saldo'],
     queryFn: async (): Promise<CreditoIa> => {
-      const { data, error } = await supabase.rpc('ia_saldo');
-      if (error) throw error;
-      return data as CreditoIa;
+      const r = await fetch('/api/extraer-datos?credito=1', { headers: await cabecerasConSesion(), cache: 'no-store' });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || typeof j?.saldo !== 'number') throw new Error(j?.error || 'El servidor no respondió');
+      return j as CreditoIa;
     },
-    staleTime: 30_000,
+    staleTime: 60_000,
+    refetchInterval: 5 * 60_000,
+    refetchOnWindowFocus: true,
+    // Sin internet también tiene que fallar y avisar, no quedarse en pausa
+    // mostrando el número anterior.
+    networkMode: 'always',
     retry: false,
   });
 }
 
-export function useAnotarCreditoIa() {
+export function useDetalleIa() {
+  return useQuery({
+    queryKey: ['credito-ia', 'detalle'],
+    queryFn: async (): Promise<DetalleIa> => {
+      const { data, error } = await supabase.rpc('ia_saldo');
+      if (error) throw error;
+      return data as DetalleIa;
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+export function useAnotarRecargaIa() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (fila: { tipo: 'recarga' | 'saldo'; monto: number }) => {
-      const { error } = await supabase.from('ia_credito').insert(fila);
+    mutationFn: async (monto: number) => {
+      const { error } = await supabase.from('ia_credito').insert({ tipo: 'recarga', monto });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['credito-ia'] }),

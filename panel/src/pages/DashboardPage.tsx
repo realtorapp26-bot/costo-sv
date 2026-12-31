@@ -4,7 +4,7 @@ import { nombreDe } from '../lib/usuarios';
 import { useCartas, useContratos, useKyc, useLeads, usePropiedades } from '../lib/queries';
 import { ESTADOS, ESTADO_LABEL } from '../lib/enums';
 import { esHoy, diasDesde } from '../lib/format';
-import { CreditoIaCard } from '../components/CreditoIaCard';
+import { AvisoCreditoIa, CreditoIaCard } from '../components/CreditoIaCard';
 import { Badge, Button, Card, StatCard } from '../components/ui';
 
 const SITE = 'https://guerrero-properties.com';
@@ -37,6 +37,8 @@ export function DashboardPage() {
         <h1 className="font-serif text-2xl font-bold text-navy">Hola, {nombreDe(email)}</h1>
         <p className="text-sm text-slate-500">Resumen operativo y accesos rápidos.</p>
       </div>
+
+      <AvisoCreditoIa />
 
       <div className="flex flex-wrap gap-2">
         <Link

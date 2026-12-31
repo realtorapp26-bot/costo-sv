@@ -13,6 +13,7 @@
 import { tituloEsDesdeHtml, informationDesdeHtml } from '../lib/tituloRemax.js';
 import { limpiarTitulo } from '../revisar-ficha.js';
 import { exigirSesion } from '../lib/sesionPanel.js';
+import { responderSaldo } from '../lib/saldoIA.js';
 import { anotarSiFaltaCredito, anotarUso } from '../lib/usoIA.js';
 import {
     MODELO_COPY,
@@ -24,6 +25,13 @@ const registrarUso = (uso) => anotarUso('importar', MODELO_COPY, uso);
 const CATEGORIAS_VALIDAS = ['Vivienda Residencial', 'RE/MAX Exclusive (Lujo)', 'Comercial / Industrial', 'Proyectos y Desarrollos'];
 
 export default async function handler(req, res) {
+    // Saldo real de la IA para el panel (GET ?credito=1). Va en esta función
+    // para no sumar otro archivo a api/ -- ver lib/saldoIA.js.
+    if (req.method === 'GET' && req.query?.credito === '1') {
+        if (await exigirSesion(req, res)) await responderSaldo(res);
+        return;
+    }
+
     if (req.method !== 'POST') {
         res.status(405).json({ error: 'Método no permitido' });
         return;
