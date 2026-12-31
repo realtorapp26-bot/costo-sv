@@ -101,14 +101,14 @@
                 <p><b>Para vos:</b> la demanda de terrenos y proyectos nuevos sigue fuerte. Es buen momento para hacer números si vas a vender un terreno o invertir en preventa.</p>
                 <p class="no-f">Fuente: <a href="https://diarioelsalvador.com/dedinero/construccion-salvadorena-crece-a-doble-digito-y-lidera-centroamerica/889967" target="_blank" rel="noopener">Diario El Salvador, con informe de Grupo Cibest</a></p>
             </article>
-            <article class="no-i">
+            <article class="no-i" data-hasta="2027-01-15">
                 <time datetime="2026-12-22">22 de diciembre de 2026</time>
                 <h3>El FOSAFFI subastará un terreno en Chalchuapa el 15 de enero</h3>
                 <p>Es un lote de 116.70 m² (unas 167 varas cuadradas) en el Complejo Habitacional San Francisco II, en Chalchuapa, Santa Ana Oeste. El precio base es de $16,200 y la subasta será el 15 de enero de 2027 a las 10:00 a. m. Para participar hay que demostrar capacidad de pago.</p>
                 <p><b>Para vos:</b> una subasta puede dejar buen precio. Antes de ofertar, sacá una certificación del inmueble en el CNR y andá a verlo.</p>
                 <p class="no-f">Fuente: <a href="https://www.elsalvador.com/dinero-y-negocios/finanzas-personales/subasta-inmueble-santa-ana-enero-2027/1309882/2026/" target="_blank" rel="noopener">elsalvador.com</a></p>
             </article>
-            <article class="no-i">
+            <article class="no-i" data-hasta="2027-01-03">
                 <time datetime="2026-12-19">19 de diciembre de 2026</time>
                 <h3>El CNR cierra todas sus oficinas del 24 de diciembre al 1 de enero</h3>
                 <p>El Centro Nacional de Registros anunció que todas sus oficinas estarán cerradas por las fiestas de fin de año. Vuelve a atender el lunes 4 de enero de 2027, de 7:30 a. m. a 4:00 p. m.</p>
@@ -144,6 +144,10 @@
                 <p class="no-f">Fuente: <a href="https://www.elsalvadornow.org/2026/05/18/housing-prices-in-el-salvador-double-over-the-past-decade-how-much-does-a-house-cost-today-el-precio-de-las-viviendas-en-el-salvador-se-duplica-en-la-ultima-decada-cuanto-vale-una-ca/" target="_blank" rel="noopener">El Salvador Now, con nota de La Prensa Gráfica</a></p>
             </article>
         </div>
+        <script>
+            // Una noticia con fecha de vencimiento (data-hasta) se quita sola al pasar ese día.
+            document.querySelectorAll('.no-i[data-hasta]').forEach(function (n) { if (new Date() > new Date(n.dataset.hasta + 'T23:59:59-06:00')) n.remove(); });
+        </script>
     </section>
 
     <section class="container ps">

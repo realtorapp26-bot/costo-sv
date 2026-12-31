@@ -484,6 +484,11 @@ window.GP_IDIOMA = (function () {
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    // El año del pie cambia solo.
+    const anio = new Date().getFullYear();
+    const pie = document.querySelector('.footer-bottom p');
+    if (pie && pie.firstChild && anio > 2026) pie.firstChild.nodeValue = pie.firstChild.nodeValue.replace('2026', anio);
+
     // Mensaje contextual de WhatsApp por página
     let waMessage = 'Hola Walter, me gustaría recibir asesoría inmobiliaria.';
     if (path.includes('vender')) waMessage = 'Hola Walter, estoy interesado en vender mi propiedad.';
