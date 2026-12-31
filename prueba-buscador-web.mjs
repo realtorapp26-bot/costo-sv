@@ -8,6 +8,7 @@ const ix = [
   P('Cabaña Amueblada en Alquiler, los Naranjos', 'Los Naranjos, Sonsonate', '$1,500', 'Casa/Villa', { habitaciones: 2 }),
   P('Rancho de playa en venta en Costa del Sol', 'Costa del Sol, La Paz', '$950,000.00', 'Rancho de playa', { habitaciones: 6 }),
   P('Terreno en Miramundo, la Palma', 'La Palma, Ahuachapán', '$250,000', 'Lote/Terreno'),
+  P('Casa de playa con piscina y 4 habitaciones en La Zunganera, San Luis Talpa', 'San Luis Talpa, La Paz', '$270,000', 'Casa/Villa', { habitaciones: 4 }),
 ].map(B.indexar);
 const n = (q) => B.filtrar(ix, B.entender(q)).map((x) => x.p.titulo.slice(0, 12)).join('|');
 let mal = 0;
@@ -17,15 +18,21 @@ ok('casa en escalon menos de 300k', '');
 ok('terrnos en juayua', 'Terreno en V');
 ok('alquiler', 'Cabaña Amueb');       // la ficha dice "venta": manda el título
 ok('casas hasta $100,000', '');        // un alquiler de $1,500 no es una casa de menos de 100 mil
-ok('casa de playa', 'Rancho de pl');
+ok('casa de playa', 'Rancho de pl|Casa de play');
 ok('chalatenango', 'Terreno en M');
 ok('ahuachapan', '');                  // Miramundo está en Chalatenango
 ok('3 habitaciones escalón', 'Casa en Vent');
+for (const q of ['la Zunganera', 'la sunganera', 'zunganeera', 'zungan', 'sungane', 'casa en la zunganera']) ok(q, 'Casa de play');
+ok('rancho en kosta del sol', 'Rancho de pl');
+ok('terreno en guayua', 'Terreno en V');
+ok('cabania en los narangos', 'Cabaña Amueb');
+ok('necesito una casa bonita en escalon', 'Casa en Vent');
+for (const [q, c] of [['la sunganera', 'la Zunganera'], ['terreno en guayua', 'terreno en Juayúa'], ['casa en escalon', ''], ['quiero comprar una casa de playa', '']]) if (B.correccion(q) !== c) { mal++; console.error(`❌ corrección "${q}": ${B.correccion(q)}`); }
 ok('lujo', 'Rancho de pl');            // Colección Élite: en venta desde $950,000
 ok('casa de playa de lujo', 'Rancho de pl');
 ok('casa de lujo en escalon', '');
 ok('teren sub 300 mii', 'Terreno en V|Terreno en M'); // rumano
-ok('casă de vânzare până la 400 mii', 'Casa en Vent');
+ok('casă de vânzare până la 400 mii', 'Casa en Vent|Casa de play');
 const f = { op: 'venta', tipo: 'terreno', zona: 'Juayúa', min: 0, max: 100000, hab: 0, resto: [] };
 if (JSON.stringify(B.deUrl('?' + B.url(f).split('?')[1])) !== JSON.stringify(f)) { mal++; console.error('❌ la dirección no conserva los filtros'); }
 console.log(mal ? `${mal} prueba(s) fallaron` : '✅ Buscador público: todo bien');

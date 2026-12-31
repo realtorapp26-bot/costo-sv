@@ -337,7 +337,7 @@
     <script src="config.js?v=2"></script>
     <script src="formato.js?v=2"></script>
     <script src="app.js?v=4"></script>
-    <script src="buscador.js?v=5"></script>
+    <script src="buscador.js?v=6"></script>
     <script>
         (function () {
             const CFG = window.SITE_CONFIG || {};
@@ -688,6 +688,9 @@
                 const buscador = el('buscador-propiedades');
                 const buscarTexto = () => {
                     if (!indice) return;
+                    // Si estaba mal escrito, la caja queda con la palabra corregida.
+                    const bien = B.correccion(buscador.value);
+                    if (bien) buscador.value = bien;
                     const f = B.entender(buscador.value);
                     filtros = f; // lo escrito reemplaza la búsqueda anterior
                     aplicar();

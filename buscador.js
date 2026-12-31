@@ -45,7 +45,8 @@
     { n: 'Santa Ana', k: ['santa ana santa ana', 'arizona santa ana'] , b: ['santa ana'] },
     { n: 'San Miguel', k: ['san miguel san miguel', 'riverside park', 'agua fria san miguel'], b: ['san miguel'] },
     { n: 'La Unión', k: ['la union'] },
-    { n: 'La Paz', k: ['la paz', 'costa del sol'] },
+    { n: 'La Zunganera', k: ['zunganera'] },
+    { n: 'La Paz', k: ['la paz', 'costa del sol', 'zunganera'] },
     { n: 'Chalatenango', k: ['chalatenango', 'la palma', 'san ignacio', 'miramundo'] },
     { n: 'La Palma', k: ['la palma', 'miramundo'] },
     { n: 'San Ignacio', k: ['san ignacio'] },
@@ -68,7 +69,7 @@
     alquiler: ['alquiler', 'alquilar', 'alquilo', 'renta', 'rentar', 'rent', 'rental', 'louer', 'location', 'inchiriere', 'inchiriat', 'inchiriez', 'chirie'],
     venta: ['venta', 'vender', 'comprar', 'compra', 'compro', 'sale', 'buy', 'acheter', 'vente', 'vendre', 'vanzare', 'cumpar', 'cumparare'],
   };
-  var VACIAS = ['en', 'de', 'del', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'un', 'una', 'y', 'a', 'que', 'busco', 'quiero', 'cerca', 'the', 'in', 'for', 'with', 'of', 'el salvador', 'colonia', 'col', 'zona', 'frente', 'al', 'dans', 'avec', 'pour', 'une', 'des', 'du', 'le', 'les', 'au', 'je', 'cherche', 'cu', 'si', 'pe', 'pentru', 'langa', 'caut', 'vreau'];
+  var VACIAS = ['en', 'de', 'del', 'la', 'el', 'los', 'las', 'con', 'para', 'por', 'un', 'una', 'y', 'a', 'que', 'busco', 'quiero', 'cerca', 'the', 'in', 'for', 'with', 'of', 'el salvador', 'colonia', 'col', 'zona', 'necesito', 'buscando', 'comprarme', 'bonita', 'bonito', 'barata', 'barato', 'baratas', 'baratos', 'economica', 'economico', 'propiedad', 'propiedades', 'algo', 'tienen', 'tenes', 'hay', 'dolares', 'usd', 'frente', 'al', 'dans', 'avec', 'pour', 'une', 'des', 'du', 'le', 'les', 'au', 'je', 'cherche', 'cu', 'si', 'pe', 'pentru', 'langa', 'caut', 'vreau'];
 
   var precioNum = function (p) {
     var m = String(p == null ? '' : p).replace(/,/g, '').match(/\d+(\.\d+)?/);
@@ -101,6 +102,7 @@
   // Prepara una propiedad una sola vez: zonas, tipos, operación y precio.
   function indexar(p) {
     p = ajustar(p);
+    aprender(p.titulo); aprender(p.ubicacion);
     var t = norm(p.titulo), u = norm(p.ubicacion), todo = (t + ' ' + u).replace(/[.,]/g, ' ').replace(/\s+/g, ' ');
     var det = norm(p.tipo_propiedad_detalle);
     var precio = precioNum(p.precio);
@@ -131,12 +133,44 @@
   ZONAS.forEach(function (z) { z.k.concat(z.b || []).forEach(function (k) { VOCAB = VOCAB.concat(k.split(' ')); }); });
   VOCAB = VOCAB.filter(function (w, i, a) { return w.length >= 5 && a.indexOf(w) === i; });
 
+  // Además de las zonas y los tipos, el buscador aprende las palabras de los
+  // títulos y ubicaciones publicados: "sunganera" encuentra La Zunganera aunque
+  // nadie la haya puesto en una lista. VISTAS guarda cómo se escriben bien.
+  var VISTAS = {};
+  function aprender(texto) {
+    String(texto || '').split(/[^A-Za-zÀ-ÿ]+/).forEach(function (o) {
+      var w = norm(o); if (w.length < 4) return;
+      // Se prefiere la forma con tilde ("Juayúa" antes que "Juayua").
+      if (!VISTAS[w] || (/[áéíóúñ]/i.test(o) && !/[áéíóúñ]/i.test(VISTAS[w]))) VISTAS[w] = o;
+    });
+  }
+  // Cómo suena: así "sunganera", "sivar/zivar", "yano/llano" o "balle/valle" son iguales.
+  function suena(w) {
+    return w.replace(/ch/g, '#').replace(/h/g, '').replace(/qu(?=[ei])/g, 'k').replace(/c(?=[ei])/g, 's').replace(/[cq]/g, 'k')
+      .replace(/z|x/g, 's').replace(/v|w/g, 'b').replace(/ll/g, 'y').replace(/g(?=[ei])/g, 'j').replace(/gu(?=[ei])/g, 'g').replace(/(.)\1+/g, '$1');
+  }
   function corregir(w) {
-    if (w.length < 5 || VOCAB.indexOf(w) >= 0 || /\d/.test(w)) return w;
-    if (VOCAB.some(function (v) { return v.indexOf(w) === 0; })) return w; // todavía está escribiendo
+    if (w.length < 4 || VISTAS[w] || VOCAB.indexOf(w) >= 0 || VACIAS.indexOf(w) >= 0 || /\d/.test(w)) return w;
+    var todas = VOCAB.concat(Object.keys(VISTAS).filter(function (v) { return VOCAB.indexOf(v) < 0; }));
+    if (todas.some(function (v) { return v.indexOf(w) === 0; })) return w; // todavía está escribiendo
+    var s = suena(w), i;
+    for (i = 0; i < todas.length; i++) if (suena(todas[i]) === s) return todas[i];
+    if (s.length >= 5) for (i = 0; i < todas.length; i++) if (suena(todas[i]).indexOf(s) === 0) return todas[i];
+    if (w.length < 5) return w;
     var mejor = w, d = w.length >= 8 ? 3 : 2;
-    VOCAB.forEach(function (v) { var x = distancia(w, v); if (x < d) { d = x; mejor = v; } });
+    todas.forEach(function (v) { if (v.length < 4) return; var x = distancia(s, suena(v)); if (x < d) { d = x; mejor = v; } });
     return mejor;
+  }
+  // "¿Quisiste decir…?": la búsqueda bien escrita, o '' si no hacía falta corregir.
+  function correccion(q) {
+    var cambio = false;
+    var r = String(q || '').trim().split(/\s+/).map(function (o) {
+      var w = norm(o), c = corregir(w);
+      if (!w || c === w) return o;
+      cambio = true;
+      return VISTAS[c] || c;
+    }).join(' ');
+    return cambio ? r : '';
   }
 
   // Texto libre -> filtros
@@ -280,7 +314,9 @@
 
     var props = filtrar(indice, full);
     if (!props.length && busquedas[0]) props = filtrar(indice, busquedas[0].f);
-    return { f: full, busquedas: busquedas.slice(0, 6), propiedades: props.slice(0, 4).map(function (x) { return x.p; }), total: filtrar(indice, full).length };
+    // Nada con esas palabras: se ofrece lo mismo sin la palabra que nadie usa.
+    if (!busquedas.length && f.resto.length && (f.tipo || f.zona)) { agrega({ op: f.op, tipo: f.tipo, zona: f.zona, max: f.max, min: f.min, hab: f.hab }); if (busquedas[0]) props = filtrar(indice, busquedas[0].f); }
+    return { correccion: correccion(texto), f: full, busquedas: busquedas.slice(0, 6), propiedades: props.slice(0, 4).map(function (x) { return x.p; }), total: filtrar(indice, full).length };
   }
 
   // ---------- caja con sugerencias (combobox) ----------
@@ -295,6 +331,7 @@
       var indice = op.indice(); if (!indice) return;
       ult = sugerir(indice, input.value, op.base ? op.base() : {});
       var h = '', i = 0, vacio = !input.value.trim();
+      if (ult.correccion) h += '<div class="bq-grupo">Quisiste decir: <strong translate="no">' + esc(ult.correccion) + '</strong></div>';
       if (ult.busquedas.length) h += '<div class="bq-grupo">' + (vacio ? 'Zonas con más propiedades' : 'Búsquedas sugeridas') + '</div>' + ult.busquedas.map(function (b) {
         return '<a role="option" class="bq-op" id="' + lista.id + '-' + (i++) + '" href="' + esc(url(b.f)) + '"><i class="fas ' + (b.f.zona ? 'fa-location-dot' : 'fa-magnifying-glass') + '" aria-hidden="true"></i><span>' + esc(b.titulo) + '</span><em>' + b.n + '</em></a>';
       }).join('');
@@ -304,7 +341,7 @@
           + (foto ? '<img src="' + esc(raiz.imgOpt ? raiz.imgOpt(foto, 200, 70) : foto) + '" alt="" loading="lazy">' : '')
           + '<span>' + esc(p.titulo) + '<small>' + esc(p.ubicacion) + '</small></span><b>' + esc(raiz.precioFmt ? raiz.precioFmt(p.precio, indexar(p).op) : p.precio) + '</b></a>';
       }).join('');
-      if (!h) h = '<div class="bq-nada">No tenemos eso publicado hoy. <a href="' + esc(op.whatsapp('Hola Walter, busco: ' + input.value.trim() + '. ¿Me avisás si tenés algo así?')) + '" target="_blank" rel="noopener">Pedíselo a Walter por WhatsApp</a></div>';
+      if (!ult.busquedas.length && !ult.propiedades.length) h += '<div class="bq-nada">No tenemos eso publicado hoy. <a href="' + esc(op.whatsapp('Hola Walter, busco: ' + input.value.trim() + '. ¿Me avisás si tenés algo así?')) + '" target="_blank" rel="noopener">Pedíselo a Walter por WhatsApp</a></div>';
       lista.innerHTML = h; lista.hidden = false; document.body.classList.add('bq-abierta'); activo = -1; input.setAttribute('aria-expanded', 'true');
     }
     function mover(d) {
@@ -325,5 +362,5 @@
     return { cerrar: cerrar, pintar: pintar };
   }
 
-  raiz.BuscadorGP = { norm: norm, ficha: ficha, esc: esc, dinero: dinero, indexar: indexar, entender: entender, filtrar: filtrar, sugerir: sugerir, titulo: titulo, url: url, deUrl: deUrl, contarZonas: contarZonas, montar: montar, TIPOS: TIPOS, ZONAS: ZONAS };
+  raiz.BuscadorGP = { norm: norm, ficha: ficha, esc: esc, dinero: dinero, indexar: indexar, entender: entender, correccion: correccion, filtrar: filtrar, sugerir: sugerir, titulo: titulo, url: url, deUrl: deUrl, contarZonas: contarZonas, montar: montar, TIPOS: TIPOS, ZONAS: ZONAS };
 })(typeof window !== 'undefined' ? window : globalThis);
