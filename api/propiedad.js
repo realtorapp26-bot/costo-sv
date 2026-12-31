@@ -634,6 +634,7 @@ function render(p) {
         .ficha-precio-top { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; }
         .ficha-precio-top .ficha-precio { margin: 2px 0 0; }
         .ficha-precio-top .btn { flex: 0 0 auto; }
+        .ficha-precio-botones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .ficha-chips { margin-top: 22px; }
         .ficha-extras { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
         .ficha-extras a, .ficha-extras button { background: none; border: 0; padding: 0; font: inherit; font-size: 0.82rem; color: var(--text-light); text-decoration: none; cursor: pointer; }
@@ -745,7 +746,14 @@ function render(p) {
                     <div class="ficha-precio-label">Precio</div>
                     <div class="ficha-precio">${esc(precioLegible(p.precio, p.tipo_contrato))}</div>
                 </div>
-                <a data-whatsapp data-wa="${esc(waMsg)}" href="${esc(waHref)}" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
+                <div class="ficha-precio-botones">
+                    <button type="button" class="gpf-corazon gpf-ficha" data-fav-ficha translate="no"
+                            data-fav-id="${esc(slug)}" data-fav-titulo="${esc(p.titulo)}" data-fav-precio="${esc(precioLegible(p.precio, p.tipo_contrato))}"
+                            data-fav-url="${esc(url)}" data-fav-foto="${esc(foto0)}" data-fav-zona="${esc(p.ubicacion || '')}"
+                            data-fav-tipo="${esc(tipoFmt(p.tipo_propiedad_detalle))}" data-fav-hab="${esc(p.habitaciones || '')}"
+                            data-fav-banos="${esc(p.banos || '')}" data-fav-area="${esc(areaFmt(p.m2) || '')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="gpf-txt">Guardar</span></button>
+                    <a data-whatsapp data-wa="${esc(waMsg)}" href="${esc(waHref)}" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Preguntar por WhatsApp</a>
+                </div>
             </div>
         </div>
 
@@ -930,6 +938,7 @@ function render(p) {
          bajaban en todas. Con defer deja de competir por el ancho de banda
          mientras se pinta la página. -->
     <script src="/dossier.js?v=1" defer></script>
+    <script src="/favoritos.js?v=1" defer></script>
 </body>
 </html>`;
 }

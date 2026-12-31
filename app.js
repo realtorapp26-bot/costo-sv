@@ -445,7 +445,10 @@ window.GP_IDIOMA = (function () {
     (root || document).querySelectorAll('a[data-whatsapp]').forEach((a) => {
       if (a.dataset.waListo) return; // no duplicar el listener de click
       a.dataset.waListo = '1';
-      const mensaje = mensajeEnIdioma(a.getAttribute('data-wa') || waMessage || 'Hola Walter, me gustaría recibir asesoría inmobiliaria.');
+      // data-wa-tal-cual: el mensaje ya viene en el idioma de la persona
+      // (favoritos.js arma la lista de casas guardadas); no se reescribe.
+      const crudo = a.getAttribute('data-wa') || waMessage || 'Hola Walter, me gustaría recibir asesoría inmobiliaria.';
+      const mensaje = a.hasAttribute('data-wa-tal-cual') ? crudo : mensajeEnIdioma(crudo);
       a.href = waLink(mensaje); // respaldo por si el click no llega a dispararse por JS
       if (!esMobile) { a.target = '_blank'; a.rel = 'noopener'; }
       a.addEventListener('click', (e) => {

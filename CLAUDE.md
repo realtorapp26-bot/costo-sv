@@ -179,6 +179,13 @@ el tope del 10 % de prima) y las propiedades publicadas que entran. Los datos of
 `costo-vida.js` Y en la sección "Datos oficiales" del HTML: se cambian juntos; `node prueba-costo-vida.mjs` falla si no coinciden. Textos
 nuevos de esa página: traducirlos en `lib/traduccionesAMano.js`.
 
+### Favoritos y comparador
+`favoritos.js` (en `propiedades.html`, `index.html` y la ficha de `api/propiedad.js`): corazón en cada `.prop-card` y `.pc` (lee los datos
+de la tarjeta ya pintada, también las que llegan después), botón "Guardar" en la ficha (`[data-fav-ficha]` con los datos en `data-fav-*`).
+Sin cuentas: la lista vive en `localStorage` (`gp_favoritos_v1`, máx. 40). El botón "♥ Guardadas" abre la lista, se comparan 2 o 3 lado a
+lado y se manda la lista a Walter por WhatsApp. Sus textos y los mensajes van en los 4 idiomas DENTRO de `favoritos.js` (con
+`translate="no"`); el enlace lleva `data-wa-tal-cual` para que `app.js` no reescriba el mensaje. Los estilos también van en el archivo.
+
 ## Probar antes de avisarle a Walter
 
 Puppeteer local contra `file://` (no hace falta levantar un servidor) + la

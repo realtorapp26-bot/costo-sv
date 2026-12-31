@@ -169,6 +169,15 @@
       ]
     },
     {
+      "source": "/favoritos.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/costo-vida.js",
       "headers": [
         {
