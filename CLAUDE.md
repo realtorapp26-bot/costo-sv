@@ -179,6 +179,10 @@ el tope del 10 % de prima) y las propiedades publicadas que entran. Los datos of
 `costo-vida.js` Y en la sección "Datos oficiales" del HTML: se cambian juntos; `node prueba-costo-vida.mjs` falla si no coinciden. Textos
 nuevos de esa página: traducirlos en `lib/traduccionesAMano.js`.
 
+### Mapa interactivo y plano en una ficha
+`MAPA_INTERACTIVO` en `api/propiedad.js` (por slug): mapa de Google My Maps insertado, enlace 3D de Google Earth y plano de curvas de nivel.
+Hoy solo la finca de Guayaltepe. Walter lo pidió el 31-dic-2026. No publicar coordenadas ni matrícula en la imagen del plano.
+
 ### Favoritos y comparador
 `favoritos.js` (en `propiedades.html`, `index.html` y la ficha de `api/propiedad.js`): corazón en cada `.prop-card` y `.pc` (lee los datos
 de la tarjeta ya pintada, también las que llegan después), botón "Guardar" en la ficha (`[data-fav-ficha]` con los datos en `data-fav-*`).

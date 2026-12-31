@@ -70,6 +70,18 @@ const esc = (s) => String(s == null ? '' : s)
 // desde un servidor de afuera responde 200 y 559 KB; desde su máquina, nada.
 // Cualquier visitante con un antivirus parecido vería lo mismo, y los dominios
 // de oficinas sueltas son los que se marcan: son sitios chicos, no un CDN.
+// Mapa interactivo (Google My Maps, con el lindero) y plano de curvas de nivel
+// de las propiedades que los tienen. Reemplaza al pin simple de "Ubicación".
+// Walter pidió mostrarlos en la finca el 31-dic-2026. El plano se publica sin
+// coordenadas ni número de matrícula; el PDF completo lo manda él.
+const MAPA_INTERACTIVO = {
+  'finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah': {
+    mid: '1PWvoHBr-JHsLSUzpn-DNPWO8M1-Zxfs',
+    centro: '13.9310,-89.9110',
+    earth: 'https://earth.google.com/web/@13.9310,-89.9110,600a,3300d,35y,0h,45t,0r/data=CgRCAggBMigKJgokCiAxUFd2b0hCci1KSHNMU1V6cG4tRE5QV084TTEtWnhmcyACOgMKATBCAggASggIy6zmpgUQAQ',
+    plano: { src: '/assets/finca-guayaltepe/curvas-de-nivel.webp', w: 1600, h: 1501 },
+  },
+};
 const IMG_OPT_DOMINIOS = /(^|\.)(remaxcaribbeanandcentralamerica\.azureedge\.net|iseoyfiteeobzvtfjhoe\.supabase\.co|images\.remax-ccamls\.com|remax-central\.com\.sv|remaxaltius\.com|remaxcentrum\.com)$/i;
 const IMG_OPT_TAMANOS = [160, 280, 400, 600, 800, 1080, 1600, 1920];
 const imgOptTamano = (w) => IMG_OPT_TAMANOS.find((t) => t >= (w || 800)) || IMG_OPT_TAMANOS[IMG_OPT_TAMANOS.length - 1];
@@ -382,7 +394,26 @@ function render(p) {
                 </div>` : '';
 
   const tieneMapa = p.latitud != null && p.longitud != null;
-  const mapaHtml = tieneMapa ? `<div class="ficha-seccion">
+  const mapaInt = Object.hasOwn(MAPA_INTERACTIVO, slug) ? MAPA_INTERACTIVO[slug] : null;
+  const mapaIntHtml = mapaInt ? `<div class="ficha-seccion">
+                    <h2>Recorré la finca en el mapa</h2>
+                    <p class="ficha-mapa-nota">Mové y acercá el mapa. La línea amarilla es el lindero aproximado.</p>
+                    <div class="ficha-mapa ficha-mapa-int">
+                        <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+                                src="https://www.google.com/maps/d/embed?mid=${mapaInt.mid}&ll=${encodeURIComponent(mapaInt.centro)}&z=15"
+                                title="Mapa interactivo de la finca"></iframe>
+                    </div>
+                    <div class="ficha-mapa-links">
+                        <a class="ficha-mapa-link" href="${esc(mapaInt.earth)}" target="_blank" rel="noopener"><i class="fas fa-earth-americas"></i> Ver en 3D en Google Earth</a>
+                        <a class="ficha-mapa-link" href="https://www.google.com/maps/d/viewer?mid=${mapaInt.mid}" target="_blank" rel="noopener"><i class="fas fa-map-location-dot"></i> Abrir en Google Maps</a>
+                    </div>
+                </div>
+                <div class="ficha-seccion">
+                    <h2>Plano de curvas de nivel</h2>
+                    <a href="${mapaInt.plano.src}" target="_blank" rel="noopener"><img class="ficha-plano" loading="lazy" decoding="async" src="${mapaInt.plano.src}" width="${mapaInt.plano.w}" height="${mapaInt.plano.h}" alt="Plano de curvas de nivel de la finca"></a>
+                    <p class="ficha-mapa-nota">Azul es lo más bajo y café lo más alto. Tocá el plano para verlo en grande. Es una estimación con datos de satélite, no un levantamiento topográfico.</p>
+                </div>` : '';
+  const mapaHtml = mapaInt ? mapaIntHtml : tieneMapa ? `<div class="ficha-seccion">
                     <h2>Ubicación</h2>
                     <div class="ficha-mapa">
                         <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
@@ -644,6 +675,10 @@ function render(p) {
         .ficha-mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .ficha-mapa-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--primary); text-decoration: none; font-weight: 500; }
         .ficha-mapa-link:hover { color: var(--gold); }
+        .ficha-mapa-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+        .ficha-mapa-nota { color: var(--text-light); font-size: 0.92rem; line-height: 1.5; margin: 0 0 12px; }
+        .ficha-plano { display: block; width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px; }
+        @media (max-width: 600px) { .ficha-mapa-int { aspect-ratio: 4 / 5; } }
         .ficha-video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: #000; }
         .ficha-video iframe, .ficha-video .yt-facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .yt-facade { display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; cursor: pointer; padding: 0; }
