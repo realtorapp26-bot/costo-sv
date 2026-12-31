@@ -147,7 +147,7 @@ export function ConsolaVercel() {
                   </div>
                 )}
                 <p className="mt-3 text-xs text-slate-500">
-                  Ciclo del {fecha(g.inicio)} al {fecha(g.fin)}. Vercel informa por día cerrado, así que lo de hoy aparece mañana.
+                  Ciclo del {fecha(g.inicio)} al {fecha(g.fin)}. Lo de hoy puede estar incompleto.
                 </p>
                 <a href={USO} target="_blank" rel="noopener" className="mt-3 inline-block text-sm font-semibold text-navy underline">
                   Abrir el detalle en Vercel
