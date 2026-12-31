@@ -319,7 +319,9 @@ function render(p) {
   const contrato = p.tipo_contrato === 'alquiler' ? 'Alquiler' : 'Venta';
   const tituloCorto = tituloCortoFicha(p);
 
-  const descripcion = (p.copy_venta || p.descripcion_original || '').trim();
+  // El texto crudo de RE/MAX puede traer el teléfono o correo de otro agente.
+  const descripcion = (p.copy_venta || String(p.descripcion_original || '')
+    .replace(/(?:\+?\(?503\)?[\s-]*)?\b[267]\d{3}[\s-]?\d{4}\b/g, '').replace(/\S+@\S+\.\w+/g, '')).trim();
   const recorte = (t, n) => {
     const s = String(t).replace(/\s+/g, ' ').trim();
     if (s.length <= n) return s;
@@ -704,7 +706,8 @@ function render(p) {
                 <a href="/comprar.html">Comprar</a>
                 <a href="/vender.html">Vender</a>
                 <a href="/invertir.html">Invertir</a>
-                <a href="/costo-vida.html">Costo de Vida</a>
+                <a href="/costo-vida.html" data-menu="extra">Costo de Vida</a>
+                <a href="/noticias.html">Noticias</a>
                 <a href="/sobre-mi.html">Sobre mí</a>
                 <a data-whatsapp href="#" class="btn btn-gold btn-whatsapp"><i class="fab fa-whatsapp"></i> Contactar</a>
             </nav>

@@ -156,6 +156,11 @@ archivo. Para ver qué falta: abrir la página con `?lang=fr` y correr
 `gpSinTraducir()` en la consola. `normalizar`, `plantilla` y `tieneRenglones`
 están duplicadas en `idioma.js` y tienen que ser iguales (`prueba-traducir.mjs`).
 
+### Noticias
+`noticias.html` es la única fuente: cada nota es un `<article class="no-i" id="...">`, la más nueva arriba. La portada toma
+las 3 últimas al compilar (`build-listado.mjs`). `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea
+programada publica cada mañana (Walter lo autorizó el 30-dic-2026); `node prueba-noticias.mjs` tiene que pasar antes de subir.
+
 ## Probar antes de avisarle a Walter
 
 Puppeteer local contra `file://` (no hace falta levantar un servidor) + la

@@ -173,6 +173,15 @@ const ESTILO_INDICE = `<style>
 
 // Reemplaza lo que haya entre dos marcadores. Idempotente: se puede correr
 // mil veces sobre el mismo archivo.
+function ultimasNoticias(html, cuantas = 3) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  return [...html.matchAll(/<article class="no-i" id="([^"]+)"([^>]*)>([\s\S]*?)<\/article>/g)]
+    .map(([, id, resto, c]) => ({ id, hasta: (resto.match(/data-hasta="([^"]+)"/) || [])[1], fecha: c.match(/datetime="([^"]+)"/)[1], tiempo: c.match(/<time[\s\S]*?<\/time>/)[0], titulo: c.match(/<h3>([\s\S]*?)<\/h3>/)[1], paraVos: (c.match(/<b>Para vos:<\/b>\s*([^.]*\.)/) || [])[1] || '' }))
+    .filter((n) => !n.hasta || n.hasta >= hoy)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, cuantas)
+    .map((n) => `<a href="noticias.html#${n.id}"${n.hasta ? ` data-hasta="${n.hasta}"` : ''}>${n.tiempo}<strong>${n.titulo}</strong><span>${n.paraVos.replace(/^./, (x) => x.toUpperCase())}</span></a>`).join('');
+}
+
 function entreMarcas(html, marca, contenido) {
   const ini = `<!-- ${marca}:START -->`;
   const fin = `<!-- ${marca}:END -->`;
@@ -215,6 +224,12 @@ export async function generarListados(destino) {
     for (const [clave, contenido] of Object.entries(partes)) {
       html = entreMarcas(html, 'P-' + clave.toUpperCase(), contenido);
       if (!html) throw new Error('index.html: falta el marcador P-' + clave.toUpperCase());
+    }
+    // Las 3 noticias más nuevas salen de noticias.html: al agregar una ahí, la portada se actualiza sola.
+    const rutaNoticias = join(destino, 'noticias.html');
+    if (existsSync(rutaNoticias)) {
+      html = entreMarcas(html, 'P-NOTICIAS', ultimasNoticias(readFileSync(rutaNoticias, 'utf8')));
+      if (!html) throw new Error('index.html: falta el marcador P-NOTICIAS');
     }
     writeFileSync(rutaInicio, html);
     hechos.push(`index.html: portada con ${propiedades.length} propiedades`);

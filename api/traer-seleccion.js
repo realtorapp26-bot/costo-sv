@@ -29,8 +29,8 @@ import { informationDesdeHtml, tituloEsDesdeInformation, pareceIngles, presentab
 import { limpiarTitulo } from '../revisar-ficha.js';
 import {
   MODELO_COPY, PRECIO_INPUT_POR_TOKEN, PRECIO_OUTPUT_POR_TOKEN,
-  datosDeInformation, generarCopyVenta, generarTitulo, costoDeUso, textoDeRespuesta,
-} from '../lib/fichaRemax.js';
+  datosDeInformation, generarCopyVenta, generarTitulo, costoDeUso, textoDeRespuesta, esResidencial } from '../lib/fichaRemax.js';
+import { precioDeInformation } from '../lib/precioRemax.js';
 import { contactoDesdeHtml, traerContacto } from '../lib/contactoRemax.js';
 import { areaConUnidad } from '../lib/areaRemax.js';
 import { fotosDePagina } from '../lib/fotosRemax.js';
@@ -224,6 +224,11 @@ async function enriquecerConPaginaIndividual(propiedad) {
       // se tiraban. De 109 campos disponibles el importador usaba 6.
       ...datosDeInformation(info),
     };
+    // La etiqueta de la tarjeta falla con los alquileres (30-dic-2026: 22
+    // entraron como venta): manda lo que dice la ficha.
+    const deFicha = precioDeInformation(info);
+    if (deFicha && deFicha.contrato) enriquecida.tipo_contrato = deFicha.contrato;
+    if (info && !esResidencial(info)) enriquecida.habitaciones = null;
     // Quién la tiene viene en la misma página: se lee acá para no visitarla
     // otra vez. Es un dato interno del panel, no se publica en la ficha.
     enriquecida.contacto = contactoDesdeHtml(html);
@@ -238,10 +243,10 @@ async function enriquecerConPaginaIndividual(propiedad) {
       enriquecida.copy_venta = copy.texto;
       if (copy.uso) await registrarUsoIa(0, 0, copy.uso);
     } else {
-      // Sin copy la ficha cae a `descripcion_original`, que es la descripcion
-      // completa del listado: queda larga, solo sin secciones.
       console.error('traer-seleccion copy:', propiedad.id_externo, copy.error);
       enriquecida.copy_venta = null;
+      enriquecida.falloTexto = /credit balance/i.test(copy.error || '')
+        ? 'Se acabó el crédito de la IA. Recargalo y volvé a subirla.' : 'No se pudo escribir la descripción.';
     }
     return enriquecida;
   } catch (e) {
@@ -274,8 +279,8 @@ function parsearSeleccion(html, origenHost) {
       titulo: decodificarEntidades(tituloM[1]),
       precio: limpiarPrecio(precioM ? precioM[1] : null),
       ubicacion: ubicacionM ? decodificarEntidades(ubicacionM[1]) : null,
-      habitaciones: habM ? habM[1] : null,
-      banos: banM ? banM[1] : null,
+      habitaciones: habM && habM[1] !== '0' ? habM[1] : null,
+      banos: banM && banM[1] !== '0' ? banM[1] : null,
       foto: fotoM ? fotoM[1] : null,
       link_referencia: `https://${origenHost}${linkPath}`,
       id_externo: idExternoM[1],
@@ -339,6 +344,9 @@ export default async function handler(req, res) {
       res.status(502).json({ error: 'RE/MAX no devolvió la ficha completa.', reintentable: true });
       return;
     }
+    // Sin descripción no se publica: mostraría el texto crudo de RE/MAX, a
+    // veces con el teléfono de otro agente.
+    if (propiedad.falloTexto) { res.status(503).json({ error: propiedad.falloTexto }); return; }
     res.status(200).json({ propiedad });
     return;
   }

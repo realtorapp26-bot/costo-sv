@@ -51,6 +51,8 @@
     { n: 'La Palma', k: ['la palma', 'miramundo'] },
     { n: 'San Ignacio', k: ['san ignacio'] },
     { n: 'Suchitoto', k: ['suchitoto'] },
+    // Agrupa las zonas más buscadas de la capital. Va al final para que la tarjeta muestre la zona propia.
+    { n: 'Santa Elena, Escalón y San Benito', k: ['santa elena', 'madre selva', 'escalon', 'san benito', 'la mascota', 'maquilishuat', 'cumbres de cuscatlan', 'lomas de san francisco', 'lomas de altamira', 'colonia san francisco', 'loma linda', 'nuevo cuscatlan'] },
   ];
 
   var TIPOS = {
@@ -109,7 +111,8 @@
     var tipos = [];
     var esTerreno = /lote|terreno/.test(det);
     var esFinca = /\bfinca|cafetal/.test(t);
-    var esComercial = /edificio|negocio|^comercial$/.test(det) || /comercial|beach club|hotel|uso mixto|local /.test(t);
+    var enAlquiler = norm(p.tipo_contrato) === 'alquiler';
+    var esComercial = /edificio|negocio|oficina|bodega|^comercial$/.test(det) || /comercial|beach club|hotel|uso mixto|local /.test(t) || (enAlquiler && /oficina|clinica|bodega/.test(t));
     if (/apto|condominio|apartamento/.test(det) && !esComercial) tipos.push('apartamento');
     else if (esTerreno && !esFinca) tipos.push('terreno');
     else if (/casa|rancho|multifamiliar/.test(det) && !esFinca && !/^en renta propiedad comercial/.test(t)) tipos.push('casa');
