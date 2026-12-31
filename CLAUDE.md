@@ -161,6 +161,10 @@ están duplicadas en `idioma.js` y tienen que ser iguales (`prueba-traducir.mjs`
 ciudad de precio medio baja, y lo que queda a más de hora y media de San Salvador va al final salvo que pase del millón o sea San Miguel o La Unión. Es la
 estrategia que pidió Walter el 30-dic-2026 según lo que vende. No esconde nada.
 
+### Captación
+`/panel/captacion` (tabla `captacion`): dueños que venden solos, guardados a mano. Encuentra24 y ClasiGuía prohíben en sus
+términos leer sus anuncios con robots: no automatizar esa lectura sin permiso escrito. Los lunes avisa `lib/avisoCaptacion.js`.
+
 ### Noticias
 `noticias.html` es la única fuente: cada nota es un `<article class="no-i" id="...">`, la más nueva arriba. La portada toma
 las 3 últimas al compilar (`build-listado.mjs`). `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea

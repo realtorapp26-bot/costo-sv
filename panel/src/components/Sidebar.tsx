@@ -29,7 +29,7 @@ const GROUPS: Group[] = [
       { label: 'Leads web', icon: 'fas fa-user-group', to: '/leads' },
       { label: 'Búsquedas activas', icon: 'fas fa-magnifying-glass', soon: true },
       { label: 'Publicidad inteligente', icon: 'fas fa-bullhorn', soon: true },
-      { label: 'Captación', icon: 'fas fa-handshake', soon: true },
+      { label: 'Captación', icon: 'fas fa-handshake', to: '/captacion' },
       { label: 'KYC / Cumplimiento', icon: 'fas fa-shield-halved', to: '/kyc' },
       { label: 'Contratos', icon: 'fas fa-file-signature', to: '/contratos' },
       { label: 'Cartas', icon: 'fas fa-envelope-open-text', to: '/cartas' },

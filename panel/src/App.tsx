@@ -10,6 +10,7 @@ import { PropiedadesPage } from './pages/PropiedadesPage';
 import { KycPage } from './pages/KycPage';
 import { ContratosPage } from './pages/ContratosPage';
 import { CartasPage } from './pages/CartasPage';
+import { CaptacionPage } from './pages/CaptacionPage';
 import { BorradoresPage } from './pages/BorradoresPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
@@ -36,7 +37,7 @@ export default function App() {
               <Route path="/propiedades" element={<PropiedadesPage />} />
               <Route path="/busquedas" element={<PlaceholderPage titulo="Búsquedas activas" />} />
               <Route path="/publicidad" element={<PlaceholderPage titulo="Publicidad inteligente" />} />
-              <Route path="/captacion" element={<PlaceholderPage titulo="Captación" />} />
+              <Route path="/captacion" element={<CaptacionPage />} />
               <Route path="/kyc" element={<KycPage />} />
               <Route path="/contratos" element={<ContratosPage />} />
               <Route path="/cartas" element={<CartasPage />} />

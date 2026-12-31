@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { limpiarTitulo } from './revisarFicha';
-import type { CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
+import type { CaptacionCampos, CaptacionDueno, CamposContratoBorrador, Carta, ContratoBorrador, ContratoComercializacion, ContratoEstado, Estado, Interes, ItemInventario, KycClienteTipo, KycEstado, KycSolicitud, LeadConContacto, NuevoOfertaBorrador, OfertaBorrador, Origen, Propiedad, PropiedadContacto, TipoListado } from './types';
 
 const LEAD_COLS_BASE =
   'id,origen,interes,propiedad_referencia,estado,notas,created_at,contactos(nombre,telefono,correo)';
@@ -550,5 +550,44 @@ export function useGuardarContacto() {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['propiedades_contacto'] }),
+  });
+}
+
+// ---------- Captación: dueños que venden por su cuenta ----------
+export function useCaptacion() {
+  return useQuery({
+    queryKey: ['captacion'],
+    queryFn: async (): Promise<CaptacionDueno[]> => {
+      const { data, error } = await supabase.from('captacion').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 15_000,
+    retry: false,
+  });
+}
+
+export function useGuardarCaptacion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, campos }: { id?: string; campos: Partial<CaptacionCampos> }) => {
+      const { data, error } = id
+        ? await supabase.from('captacion').update(campos).eq('id', id).select('id')
+        : await supabase.from('captacion').insert(campos).select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('No se guardó el cambio.');
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['captacion'] }),
+  });
+}
+
+export function useBorrarCaptacion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('captacion').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['captacion'] }),
   });
 }

@@ -316,3 +316,22 @@ export interface PropiedadContacto {
   notas: string | null;
   updated_at: string;
 }
+
+// Dueños que venden por su cuenta y que Walter quiere captar. Los guarda él.
+export type CaptacionEstado = 'nuevo' | 'contactado' | 'visita' | 'captado' | 'descartado';
+export interface CaptacionCampos {
+  dueno: string | null;
+  telefono: string | null;
+  propiedad: string;
+  zona: string | null;
+  precio: number | null;
+  link: string | null;
+  notas: string | null;
+  estado: CaptacionEstado;
+  proximo: string | null;
+  contactado_at: string | null;
+}
+export interface CaptacionDueno extends CaptacionCampos {
+  id: string;
+  created_at: string;
+}

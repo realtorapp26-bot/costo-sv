@@ -228,6 +228,7 @@ async function enriquecerConPaginaIndividual(propiedad) {
     // entraron como venta): manda lo que dice la ficha.
     const deFicha = precioDeInformation(info);
     if (deFicha && deFicha.contrato) enriquecida.tipo_contrato = deFicha.contrato;
+    if (/^(Negocio|Oficina|Bodega|Edificio)$/.test(enriquecida.tipo_propiedad_detalle || '')) enriquecida.categoria = 'Comercial / Industrial';
     if (info && !esResidencial(info)) enriquecida.habitaciones = null;
     // Quién la tiene viene en la misma página: se lee acá para no visitarla
     // otra vez. Es un dato interno del panel, no se publica en la ficha.
