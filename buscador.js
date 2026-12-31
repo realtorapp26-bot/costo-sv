@@ -19,7 +19,7 @@
 
   // n = nombre visible · k = palabras que la identifican (normalizadas)
   var ZONAS = [
-    { n: 'Golden Lake', k: ['golden lake'] },
+    { n: 'Golden Lake', k: ['golden lake'], b: ['goldenlake', 'golden leik', 'golden leyk', 'golden leic', 'golden lei', 'golden layk'] },
     { n: 'Costa del Sol', k: ['costa del sol', 'golden lake', 'la herradura', 'san marcelino', 'amatecampo', 'san luis la paz'] },
     { n: 'Colonia Escalón', k: ['escalon', 'torre jade', 'torre del mirador'] },
     { n: 'San Salvador', k: ['san salvador', 'escalon'] },
@@ -29,7 +29,7 @@
     { n: 'Planes de Renderos', k: ['planes de renderos', 'los planes'] },
     { n: 'Mejicanos', k: ['mejicanos'] },
     { n: 'Nejapa', k: ['nejapa'] },
-    { n: 'Surf City', k: ['surf city', 'el tunco', 'el zonte', 'atami', 'tamanique', 'taquillo', 'playa las flores', 'playa toluca'] },
+    { n: 'Surf City', k: ['surf city', 'el tunco', 'el zonte', 'atami', 'tamanique', 'taquillo', 'playa las flores', 'playa toluca'], b: ['surfcity', 'surf siti', 'surf sity', 'surf citi', 'sur city', 'surfsiti'] },
     { n: 'La Libertad', k: ['la libertad', 'surf city', 'santa tecla', 'zaragoza', 'nuevo cuscatlan'] },
     { n: 'Zaragoza', k: ['zaragoza'] },
     { n: 'San José Villanueva', k: ['san jose villanueva', 'torres floreli'] },
@@ -150,8 +150,9 @@
       .replace(/z|x/g, 's').replace(/v|w/g, 'b').replace(/ll/g, 'y').replace(/g(?=[ei])/g, 'j').replace(/gu(?=[ei])/g, 'g').replace(/(.)\1+/g, '$1');
   }
   function corregir(w) {
+    if (w === 'zol') return 'sol';
     if (w.length < 4 || VISTAS[w] || VOCAB.indexOf(w) >= 0 || VACIAS.indexOf(w) >= 0 || /\d/.test(w)) return w;
-    var todas = VOCAB.concat(Object.keys(VISTAS).filter(function (v) { return VOCAB.indexOf(v) < 0; }));
+    var todas = VOCAB.concat(VACIAS.filter(function (v) { return v.length >= 5; }), Object.keys(VISTAS).filter(function (v) { return VOCAB.indexOf(v) < 0; }));
     if (todas.some(function (v) { return v.indexOf(w) === 0; })) return w; // todavía está escribiendo
     var s = suena(w), i;
     for (i = 0; i < todas.length; i++) if (suena(todas[i]) === s) return todas[i];

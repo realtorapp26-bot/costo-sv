@@ -83,6 +83,7 @@ body.bq-abierta .floating-whatsapp { display: none; }
   .pt .pt-elite { grid-column: 1 / -1; margin-top: 8px; }
   .pt { grid-template-columns: repeat(3, 1fr); min-height: 220px; } .pt a { padding: 12px 4px; font-size: .95rem; }
   .ps { padding-top: 36px; } .pz { gap: 10px; } .pc { flex-basis: 74vw; max-width: 290px; } .pg, .pd { grid-template-columns: 1fr; } .pg > img { min-height: 200px; max-height: 240px; } .pw { align-items: flex-start; }
+  .fb-texto .bq-lista { right: auto; width: calc(100vw - 48px); }
   .fbar { top: 70px; padding: 10px 0; } .fb-texto { flex: 1 1 0; } .fb-mas { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border: 1px solid #94a3b8; border-radius: 10px; background: #fff; font: 500 1rem 'Outfit', sans-serif; color: var(--primary); } .fbar select { display: none; flex: 1 1 45%; max-width: none; } .fbar.abierta select { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .pz img { transition: none; } }

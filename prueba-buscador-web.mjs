@@ -23,7 +23,9 @@ ok('chalatenango', 'Terreno en M');
 ok('ahuachapan', '');                  // Miramundo está en Chalatenango
 ok('3 habitaciones escalón', 'Casa en Vent');
 for (const q of ['la Zunganera', 'la sunganera', 'zunganeera', 'zungan', 'sungane', 'casa en la zunganera']) ok(q, 'Casa de play');
-ok('rancho en kosta del sol', 'Rancho de pl');
+ok('rancho en kosta del zol', 'Rancho de pl');
+ok('golden leik', '');
+ok('terreno varato en guayua', 'Terreno en V');
 ok('terreno en guayua', 'Terreno en V');
 ok('cabania en los narangos', 'Cabaña Amueb');
 ok('necesito una casa bonita en escalon', 'Casa en Vent');
