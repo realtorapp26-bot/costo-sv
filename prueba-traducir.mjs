@@ -1,7 +1,7 @@
 // Pruebas de la traducción. Correr: node prueba-traducir.mjs (no usa red)
 import { readFileSync } from 'node:fs';
 process.env.TRADUCIR_ESPERA_MS = '1';
-const { normalizar, plantilla, textosDeHtml, numerosIntactos, paginaValida } = await import('./lib/traducir.js');
+const { normalizar, plantilla, textosDeHtml, numerosIntactos, paginaValida, leerRespuesta } = await import('./lib/traducir.js');
 let fallos = 0;
 const ver = (n, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) fallos++; console.log(ok ? 'OK   ' : 'FALLA', n, ok ? '' : JSON.stringify(a)); };
 const nav = readFileSync(new URL('./idioma.js', import.meta.url), 'utf8');
@@ -15,6 +15,7 @@ ver('saca textos', textosDeHtml('<title>Casas</title><style>a{}</style><script>v
   ['Tu nombre', 'Casas', 'Hola', 'Walter', 'área']);
 ver('descripcion por renglones', textosDeHtml('<p>Casa linda.\n\nDATOS CLAVE\n• Dos niveles\n• Con jardín</p><p>texto\n   cortado</p>'), ['Casa linda.', 'DATOS CLAVE', '• Dos niveles', '• Con jardín', 'texto cortado']);
 ver('misma regla en el navegador', nav.match(/function tieneRenglones[\s\S]*?return (.*?);/)[1], readFileSync(new URL('./lib/traducir.js', import.meta.url), 'utf8').match(/function tieneRenglones[\s\S]*?return (.*?);/)[1]);
+ver('comilla suelta en la respuesta', leerRespuesta('{\n"1": "Spune „da" acum",\n"2": "bine"\n}'), { 1: 'Spune „da" acum', 2: 'bine' });
 ver('numeros iguales', numerosIntactos('Precio: US$220,000.', 'Prix : US$220,000.'), true);
 ver('numero cambiado', numerosIntactos('Precio: US$220,000.', 'Prix : 220 000 $US.'), false);
 ver('paginas', ['/', '/comprar.html', '/propiedad/casa-1', '/panel.html', '/propiedad/../x', 'https://x.com', '/propiedad/A?b'].map(paginaValida), [true, true, true, false, false, false, false]);
