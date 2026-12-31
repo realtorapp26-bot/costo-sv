@@ -695,7 +695,19 @@ window.GP_IDIOMA = (function () {
     const prev = document.getElementById('lightbox-prev');
     const next = document.getElementById('lightbox-next');
     if (img) {
-      img.src = fotosActuales[idxActual] || '';
+      // Las originales pesan 2 a 3 MB: en celular la foto anterior se quedaba
+      // fija varios segundos. Se pide la versión liviana (1080 en celular, la
+      // misma que ya usa la ficha) y se atenúa la vieja mientras llega la nueva.
+      const orig = fotosActuales[idxActual] || '';
+      const liviana = (f) => (window.imgOpt ? window.imgOpt(f, window.innerWidth > 900 ? 1600 : 1080, 75) : f);
+      img.onload = () => {
+        img.style.opacity = '';
+        const sig = fotosActuales[(idxActual + 1) % fotosActuales.length];
+        if (sig && sig !== orig) new Image().src = liviana(sig);
+      };
+      img.onerror = () => { img.onerror = () => { img.style.opacity = ''; }; img.src = orig; };
+      img.style.opacity = '0.45';
+      img.src = liviana(orig);
       // El visor arrancaba con alt="" fijo: quien usa lector de pantalla no
       // sabia que foto estaba viendo. El titulo lo pasa quien abre el visor
       // (las tarjetas lo tienen en data-share-titulo).

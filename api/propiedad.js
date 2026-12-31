@@ -792,7 +792,7 @@ function render(p) {
             </div>
         </div>
 
-        <img id="ficha-hero" class="ficha-hero-img" src="${esc(imgOpt(foto0, 1080, 75))}" srcset="${esc(heroSrcset)}" sizes="${HERO_SIZES}" fetchpriority="high" decoding="async" alt="${esc(altFoto(p, 1))}" onerror="this.removeAttribute('srcset');this.src='${FOTO_RESPALDO}'" onclick="abrirGaleria()">
+        <img id="ficha-hero" class="ficha-hero-img" src="${esc(imgOpt(foto0, 1080, 75))}" srcset="${esc(heroSrcset)}" sizes="${HERO_SIZES}" fetchpriority="high" decoding="async" alt="${esc(altFoto(p, 1))}" onerror="this.onerror=function(){this.onerror=null;this.src='${FOTO_RESPALDO}'};this.removeAttribute('srcset');this.src='${esc(foto0)}'" onclick="abrirGaleria()">
         ${galeriaThumbs}
 
         ${chips ? `<div class="ficha-chips">${chips}</div>` : ''}
@@ -944,6 +944,14 @@ function render(p) {
             var hero = document.getElementById('ficha-hero');
             var f = FICHA_FOTOS[i] || FICHA_FOTOS[0];
             if (hero) {
+                // El srcset manda sobre el src: si no se quita, el navegador sigue
+                // mostrando la foto 1 aunque cambie el src. Así estuvieron
+                // "congeladas" las fotos del 17-nov al 31-dic-2026.
+                hero.removeAttribute('srcset');
+                hero.removeAttribute('sizes');
+                hero.onerror = function () { hero.onerror = null; hero.src = f; };
+                hero.onload = function () { hero.style.opacity = ''; };
+                hero.style.opacity = '0.45';
                 hero.src = (window.imgOpt ? window.imgOpt(f, 1080, 75) : f);
                 // El alt tiene que seguir a la foto: si no, al cambiar de foto
                 // la descripcion queda hablando de la numero 1 para siempre.
