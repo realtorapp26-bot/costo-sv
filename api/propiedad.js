@@ -124,6 +124,18 @@ async function buscarPropiedad(valor) {
     }
   } catch (_) { /* sigue al fallback */ }
 
+  // Enlace corto con el código de RE/MAX (/propiedad/003284514020): lo usa el
+  // catálogo de WhatsApp, que no acepta enlaces de más de 75 letras.
+  if (/^\d{8,12}$/.test(valor)) {
+    const sinCeros = valor.replace(/^0+/, '');
+    const variantes = [...new Set([valor, ...Array.from({ length: 13 - sinCeros.length }, (_, i) => '0'.repeat(i) + sinCeros)])];
+    const res = await fetch(`${base}?select=*&publicada=eq.true&limit=1&id_externo=in.(${variantes.join(',')})`, { headers });
+    if (res.ok) {
+      const filas = await res.json();
+      if (filas.length) return filas[0];
+    }
+  }
+
   // 2) Fallback por id (sirve mientras no haya slugs o si el slug no matchea)
   if (esUuid) {
     const q = `select=*&publicada=eq.true&limit=1&id=eq.${encodeURIComponent(valor)}`;
@@ -968,8 +980,9 @@ export default async function handler(req, res) {
   // Si entraron por id pero ya hay slug, mandamos a la URL canónica.
   const slugCanonico = propiedad.slug || propiedad.id;
   if (valor !== String(slugCanonico).toLowerCase()) {
-    res.setHeader('Location', `/propiedad/${slugCanonico}`);
-    res.status(301).end();
+    const deWhatsApp = /^\d{8,12}$/.test(valor);
+    res.setHeader('Location', `/propiedad/${slugCanonico}${deWhatsApp ? `?utm_source=whatsapp&utm_medium=catalogo&utm_campaign=catalogo_whatsapp&utm_content=${valor}` : ''}`);
+    res.status(deWhatsApp ? 302 : 301).end();
     return;
   }
 
