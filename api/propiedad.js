@@ -77,7 +77,7 @@ const esc = (s) => String(s == null ? '' : s)
 const MAPA_INTERACTIVO = {
   'finca-cafetalera-y-ganadera-en-venta-guayaltepe-ah': {
     mid: '1PWvoHBr-JHsLSUzpn-DNPWO8M1-Zxfs',
-    centro: '13.9310,-89.9110',
+    centro: '13.9330,-89.9113',
     earth: 'https://earth.google.com/web/@13.9310,-89.9110,600a,3300d,35y,0h,45t,0r/data=CgRCAggBMigKJgokCiAxUFd2b0hCci1KSHNMU1V6cG4tRE5QV084TTEtWnhmcyACOgMKATBCAggASggIy6zmpgUQAQ',
     plano: { src: '/assets/finca-guayaltepe/curvas-de-nivel.webp', w: 1600, h: 1501 },
   },
