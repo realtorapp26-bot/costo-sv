@@ -148,6 +148,7 @@
   function paginaActual() {
     var p = location.pathname;
     if (p === '/index.html') return '/';
+    if (/^\/noticia\//.test(p)) return '/noticias.html'; // mismos textos: no se pagan otra vez
     return /^\/propiedad\/|^\/$|\.html$/.test(p) ? p : p + '.html';
   }
 

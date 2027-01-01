@@ -75,6 +75,18 @@ export default async function handler(req, res) {
     // Sigue igual con solo las páginas fijas — mejor un sitemap parcial que un 500.
   }
 
+  // Cada noticia tiene su página (build-noticias.mjs). Las vencidas no se listan.
+  try {
+    const r = await fetch(`${SITE_URL}/noticias.html`);
+    const hoy = new Date().toISOString().slice(0, 10);
+    for (const [, id, resto, fecha] of (r.ok ? await r.text() : '').matchAll(/<article class="no-i" id="([a-z0-9-]+)"([^>]*)>[\s\S]*?datetime="([0-9-]+)"/g)) {
+      const hasta = (resto.match(/data-hasta="([^"]+)"/) || [])[1];
+      if (!hasta || hasta >= hoy) entradas.push(urlEntry(`${SITE_URL}/noticia/${id}.html`, '0.6', fecha));
+    }
+  } catch (err) {
+    console.error('sitemap: no se pudieron cargar noticias', err);
+  }
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entradas.join('\n')}

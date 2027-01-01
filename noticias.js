@@ -35,8 +35,42 @@
         .then(function () { b.disabled = false; pintar(); });
     };
     pintar();
-    nota.appendChild(b);
+    fila(nota).insertBefore(b, fila(nota).firstChild);
   }
+
+  // Los dos botones van juntos en una fila, debajo de la fuente.
+  function fila(nota) {
+    var f = nota.querySelector('.no-bt');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'no-bt';
+      f.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+      nota.appendChild(f);
+    }
+    return f;
+  }
+
+  // Compartir: cada noticia tiene su página (/noticia/<id>.html, la arma
+  // build-noticias.mjs), así sale con su propia foto y su título.
+  function compartir(nota) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'no-mg';
+    b.innerHTML = '<i class="fas fa-share-nodes" aria-hidden="true"></i><span>Compartir</span>';
+    b.onclick = function () {
+      var url = 'https://guerrero-properties.com/noticia/' + nota.id + '.html';
+      var titulo = nota.querySelector('h1, h3').textContent;
+      if (navigator.share) { navigator.share({ title: titulo, url: url }).catch(function () { /* la persona cerró el menú */ }); return; }
+      if (!navigator.clipboard) { window.prompt('', url); return; }
+      navigator.clipboard.writeText(url).then(function () {
+        var t = b.lastChild;
+        t.textContent = 'Enlace copiado';
+        setTimeout(function () { t.textContent = 'Compartir'; }, 2500);
+      }, function () { window.prompt('', url); });
+    };
+    fila(nota).appendChild(b);
+  }
+  document.querySelectorAll('.no-i[id]').forEach(compartir);
 
   fetch('/api/lead?me_gusta=1')
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })

@@ -34,7 +34,7 @@ const EXCLUIR = new Set([
   // parte del sitio. Hasta hoy se copiaban y quedaban servidos en vivo
   // (guerrero-properties.com/build-static.mjs devolvía 200). No filtraban
   // nada —el repo es público— pero no tienen nada que hacer ahí.
-  'build-static.mjs', 'build-seo.mjs', 'build-listado.mjs', 'predeploy-check.mjs',
+  'build-static.mjs', 'build-seo.mjs', 'build-listado.mjs', 'build-noticias.mjs', 'predeploy-check.mjs',
   // Tipos de revisar-ficha.js para el panel nuevo: no son parte del sitio.
   'revisar-ficha.d.ts',
   'prueba-leadmeta.mjs', 'prueba-fichas.mjs', 'prueba-buscador.mjs', 'prueba-contactos.mjs', 'prueba-respuesta-ia.mjs', 'prueba-emparejar.mjs',
@@ -73,6 +73,15 @@ try {
 } catch (err) {
   console.warn('  ⚠️  No se pudieron generar los listados estáticos: ' + err.message);
   console.warn('     El sitio se publica igual; las listas las seguirá armando el navegador.');
+}
+
+// Una página por noticia, para que al compartirla salga su foto y su título.
+log('Escribiendo una página por noticia ...');
+try {
+  const { generarNoticias } = await import('./build-noticias.mjs');
+  console.log(`  ✅ ${generarNoticias(OUT).length} páginas en /noticia/`);
+} catch (err) {
+  console.warn('  ⚠️  No se pudieron generar las páginas de noticias: ' + err.message);
 }
 
 log('Instalando dependencias del panel ...');

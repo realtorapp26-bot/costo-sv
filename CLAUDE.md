@@ -169,7 +169,8 @@ términos leer sus anuncios con robots: no automatizar esa lectura sin permiso e
 `noticias.html` es la única fuente: cada nota es un `<article class="no-i" id="...">`, la más nueva arriba. Cada una lleva foto de
 `assets/noticias/` (banco propio con fotos de sus propiedades; nunca fotos de periódicos), qué pasó, "Análisis:" y "Para vos:". El corazón lo
 pone `noticias.js` y cuenta en `noticias_me_gusta` vía `/api/lead` (`lib/meGusta.js`); si esa tabla no existe, el botón no sale. La portada toma
-las 3 últimas al compilar (`build-listado.mjs`). `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea
+las 3 últimas al compilar (`build-listado.mjs`). `build-noticias.mjs` arma al compilar una página por nota (`/noticia/<id>.html`) para que al compartirla salga su
+foto (`assets/compartir/noticias/`, un JPG por cada foto del banco) y su título; usa las traducciones de `noticias.html`, sin gastar IA. `data-hasta="AAAA-MM-DD"` la quita sola después de ese día. Una tarea
 programada publica cada mañana (Walter lo autorizó el 30-dic-2026); `node prueba-noticias.mjs` tiene que pasar antes de subir.
 
 ### Costo de Vida
