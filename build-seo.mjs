@@ -68,8 +68,17 @@ const PAGES = {
 };
 
 // Foto propia al compartir el link (WhatsApp, Facebook). Sin entrada acá,
-// la página usa la foto de Walter (BIZ.ogImage).
+// la página usa la foto de Walter (BIZ.ogImage): hoy solo Contacto y Sobre mí.
 const OG_IMAGEN = {
+  'index.html': '%%SITE_URL%%/assets/compartir/inicio.jpg',
+  'privacidad.html': '%%SITE_URL%%/assets/compartir/inicio.jpg',
+  'propiedades.html': '%%SITE_URL%%/assets/compartir/propiedades.jpg',
+  'comprar.html': '%%SITE_URL%%/assets/compartir/comprar.jpg',
+  'vender.html': '%%SITE_URL%%/assets/compartir/vender.jpg',
+  'invertir.html': '%%SITE_URL%%/assets/compartir/invertir.jpg',
+  'noticias.html': '%%SITE_URL%%/assets/compartir/noticias.jpg',
+  'costo-vida.html': '%%SITE_URL%%/assets/compartir/costo-vida.jpg',
+  'centro-historico.html': '%%SITE_URL%%/assets/compartir/centro-historico.jpg',
   'beach-property-el-salvador.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
   'que-casa-comprar-en-el-salvador.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
   'golden-lake.html': '%%SITE_URL%%/assets/golden-lake/portada-casa.jpg',
