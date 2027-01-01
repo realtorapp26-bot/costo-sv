@@ -282,7 +282,7 @@ function paginaNoEncontrada(slug, sugeridas, pistas) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Propiedad no disponible | Walter Guerrero RE/MAX Elite</title>
-<link rel="stylesheet" href="/styles.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <style>
   .nd-wrap { max-width: 1100px; margin: 0 auto; padding: 90px 20px 70px; }
   .nd-head { text-align: center; max-width: 640px; margin: 0 auto 50px; }
@@ -598,8 +598,8 @@ function render(p) {
     <meta name="twitter:description" content="${esc(metaDesc)}">
     <meta name="twitter:image" content="${esc(foto0)}">
     <meta name="theme-color" content="#0f172a">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/favicon.svg">
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

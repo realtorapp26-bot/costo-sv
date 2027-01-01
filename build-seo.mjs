@@ -146,8 +146,8 @@ function bloque(file, title, desc, label) {
     <meta name="twitter:description" content="${d}">
     <meta name="twitter:image" content="${OG_IMAGEN[file] || BIZ.ogImage}">
     <meta name="theme-color" content="#0f172a">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <script type="application/ld+json">${jsonld(file, title, desc, label)}</script>
     <!-- SEO-META:END -->`;
 }
